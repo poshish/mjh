@@ -1,0 +1,77 @@
+{
+  "id": "all-the-things-you-are",
+  "title": "All the Things You Are",
+  "composer": "Jerome Kern",
+  "key": "Ab",
+  "beatsPerBar": 4,
+  "image": "songs/all-the-things-you-are.jpg",
+  "note": "Chords transcribed from the bass-clef chart photo (36 bars). Roots are key-relative: r = scale degree (with # / b) of the song key, so the whole tune transposes by changing one setting.",
+  "sections": [
+    { "id": "A1", "start": 1, "end": 8 },
+    { "id": "A2", "start": 9, "end": 16 },
+    { "id": "B", "start": 17, "end": 24 },
+    { "id": "A3", "start": 25, "end": 36 }
+  ],
+  "zones": [
+    { "start": 1, "end": 5, "center": "1" },
+    { "start": 6, "end": 8, "center": "3" },
+    { "start": 9, "end": 13, "center": "5" },
+    { "start": 14, "end": 20, "center": "7" },
+    { "start": 21, "end": 23, "center": "#5" },
+    { "start": 24, "end": 36, "center": "1" }
+  ],
+  "groups": [
+    { "type": "ii-V-I", "start": 2, "end": 4 },
+    { "type": "ii-V-I", "start": 6, "end": 8 },
+    { "type": "ii-V-I", "start": 10, "end": 12 },
+    { "type": "ii-V-I", "start": 14, "end": 16 },
+    { "type": "ii-V-I", "start": 17, "end": 20 },
+    { "type": "ii-V-I", "start": 21, "end": 23 },
+    { "type": "ii-V-I", "start": 26, "end": 28 },
+    { "type": "ii-V-I", "start": 33, "end": 35 },
+    { "type": "turnaround", "start": 24, "end": 24, "label": "V+7/vi → Fm7" },
+    { "type": "turnaround", "start": 36, "end": 36, "label": "turnaround → Fm7" }
+  ],
+  "bars": [
+    [{ "r": "6", "q": "m7" }],
+    [{ "r": "2", "q": "m7" }],
+    [{ "r": "5", "q": "7" }],
+    [{ "r": "1", "q": "maj7" }],
+    [{ "r": "4", "q": "maj7" }],
+    [{ "r": "#4", "q": "m7" }, { "r": "7", "q": "7" }],
+    [{ "r": "3", "q": "maj7" }],
+    [{ "r": "3", "q": "maj7" }],
+
+    [{ "r": "3", "q": "m7" }],
+    [{ "r": "6", "q": "m7" }],
+    [{ "r": "2", "q": "7" }],
+    [{ "r": "5", "q": "maj7" }],
+    [{ "r": "1", "q": "maj7" }],
+    [{ "r": "#1", "q": "m7b5" }, { "r": "#4", "q": "7b9" }],
+    [{ "r": "7", "q": "maj7" }],
+    [{ "r": "7", "q": "maj7" }],
+
+    [{ "r": "#1", "q": "m7" }],
+    [{ "r": "#4", "q": "7" }],
+    [{ "r": "7", "q": "maj7" }],
+    [{ "r": "7", "q": "maj7" }],
+    [{ "r": "#6", "q": "m7b5" }],
+    [{ "r": "#2", "q": "7b9" }],
+    [{ "r": "#5", "q": "maj7" }],
+    [{ "r": "3", "q": "7+", "rn": "V+7/vi" }],
+
+    [{ "r": "6", "q": "m7" }],
+    [{ "r": "2", "q": "m7" }],
+    [{ "r": "5", "q": "7" }],
+    [{ "r": "1", "q": "maj7" }],
+    [{ "r": "4", "q": "maj7" }],
+    [{ "r": "4", "q": "m7" }],
+    [{ "r": "3", "q": "m7" }],
+    [{ "r": "#2", "q": "o7", "ltOf": "prev", "rn": "vii°7 (HM)", "rnAlt": "♯ii°7 passing" }],
+    [{ "r": "2", "q": "m7" }],
+    [{ "r": "5", "q": "7" }],
+    [{ "r": "1", "q": "maj7" }],
+    [{ "r": "7", "q": "m7b5", "rn": "iiø7/vi" }, { "r": "3", "q": "7b9", "rn": "V7♭9/vi" }]
+  ],
+  "melody": []
+}

@@ -1,0 +1,7 @@
+.work/
+.DS_Store
+node_modules/
+# Book page photos are copyrighted sheet music: keep them local, never publish
+*.jpeg
+*.jpg
+app/dist/

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Jazz Hands</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><path d="M9.2 9a3 3 0 1 1 4.6 2.5c-1 .7-1.8 1.2-1.8 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="18" r="1.4"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 17l5-5 3 3 2-2 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="shell">
+<div class="col">
+<div class="sticky" id="sticky">
+  <div class="ctl ctl1">
+    <button id="play" class="primary" aria-label="Play" title="Play / pause (Space)"><svg class="ic"><use href="#i-play"/></svg><span class="lbl">Play</span></button>
+    <button id="stop" class="sq" aria-label="Stop and return to bar 1" title="Stop and return to bar 1 (Esc)"><svg class="ic"><use href="#i-stop"/></svg></button>
+    <div class="grp tempo" role="group" aria-label="Tempo">
+      <button id="bpmdown" class="sq" aria-label="Slower by 5" title="Slower ( [ )">−</button>
+      <input id="bpmnum" type="number" min="30" max="260" value="80" aria-label="Tempo in beats per minute" inputmode="numeric">
+      <button id="bpmup" class="sq" aria-label="Faster by 5" title="Faster ( ] )">+</button>
+      <input id="bpm" type="range" min="30" max="260" value="80" aria-label="Tempo slider">
+    </div>
+    <div class="grp keygrp" role="group" aria-label="Key">
+      <button id="keydown" class="sq" aria-label="Down a semitone" title="Down a semitone (↓)">−½</button>
+      <select id="key" aria-label="Key" title="Key. A change while playing starts at the next bar."></select>
+      <button id="keyup" class="sq" aria-label="Up a semitone" title="Up a semitone (↑)">+½</button>
+      <button id="key4" class="sq w" aria-label="Up a fourth" title="Up a fourth, cycle of 4ths (→ or N)">+4th</button>
+    </div>
+    <label class="grp kmode" title="What happens to the key each time the whole tune loops round">
+      <select id="keymode" aria-label="Key on each chorus">
+        <option value="fixed">Chorus: stay</option>
+        <option value="fourths">Chorus: +4th</option>
+        <option value="semitone">Chorus: +½</option>
+        <option value="random">Chorus: random</option>
+      </select>
+    </label>
+    <span id="songtitle" class="songtitle"></span>
+  </div>
+
+  <div class="ctl ctl2">
+    <div class="chips" id="loopchips" role="group" aria-label="Loop">
+      <button class="chip" data-loop="group" aria-label="Loop this ii–V–I"><span class="s">ii–V–I</span><span class="l">This ii–V–I</span></button>
+      <button class="chip" data-loop="section" aria-label="Loop this section"><span class="s">Section</span><span class="l">This section</span></button>
+      <button class="chip" data-loop="zone" aria-label="Loop this key center"><span class="s">Center</span><span class="l">This key center</span></button>
+      <button class="chip" data-loop="chorus" aria-label="Loop the whole tune"><span class="s">Tune</span><span class="l">Whole tune</span></button>
+    </div>
+    <div class="grp lvl" role="group" aria-label="Level">
+      <button id="levelprev" class="sq" aria-label="Previous level" title="Previous level"><svg class="ic"><use href="#i-left"/></svg></button>
+      <button id="levelface" class="face" aria-haspopup="true" aria-expanded="false" title="Choose a level (keys 1–9)">
+        <span class="l1"><span id="levelnum"></span><span id="levelname"></span></span>
+        <span class="l2"><span id="levelchip" class="stchip"></span><span id="levelwhy" class="why"></span></span>
+      </button>
+      <button id="levelnext" class="sq" aria-label="Next level" title="Next level"><svg class="ic"><use href="#i-right"/></svg></button>
+    </div>
+    <div class="legend" id="legend" aria-label="Colour legend"></div>
+    <button id="morebtn" class="sq" aria-label="Settings and MIDI" aria-haspopup="true" aria-expanded="false" title="Settings and MIDI"><svg class="ic"><use href="#i-more"/></svg></button>
+    <button id="helpbtn" class="sq" aria-label="Keyboard shortcuts and colour legend" aria-haspopup="true" aria-expanded="false" title="Shortcuts and legend (?)"><svg class="ic"><use href="#i-help"/></svg></button>
+  </div>
+
+  <div id="levelmenu" class="pop" role="dialog" aria-label="Choose a level" hidden></div>
+
+  <div id="settings" class="pop" role="dialog" aria-label="Settings and MIDI" hidden>
+    <h2>Practice</h2>
+    <div class="srow">
+      <label><input type="checkbox" id="countin"> Count-in, one bar <kbd>C</kbd></label>
+      <label><input type="checkbox" id="click"> Metronome click <kbd>M</kbd></label>
+      <label><input type="checkbox" id="hear"> Hear the chord shapes <kbd>H</kbd></label>
+      <label><input type="checkbox" id="rn"> Roman numerals on the chart <kbd>R</kbd></label>
+      <label><input type="checkbox" id="preview"> Preview the next chord on the keys</label>
+      <label id="melrow" hidden><input type="checkbox" id="melodyon"> Show melody</label>
+      <label><input type="checkbox" id="announce"> Announce each chord change to a screen reader</label>
+    </div>
+    <div class="srow">
+      <label class="kmode2">Chorus key <select id="keymode2"><option value="fixed">Stay in the key</option><option value="fourths">Up a 4th each chorus</option><option value="semitone">Up a semitone each chorus</option><option value="random">Random key each chorus</option></select></label>
+      <label>Loop <select id="loop">
+        <option value="chorus">Whole tune</option>
+        <option value="section">This section</option>
+        <option value="zone">This key center</option>
+        <option value="group">This ii–V–I</option>
+        <option value="off">Play once</option>
+      </select></label>
+      <label class="tempo2">Tempo <input id="bpm2" type="range" min="30" max="260" value="80" aria-label="Tempo slider"></label>
+    </div>
+    <h2>Chart photo</h2>
+    <div class="srow">
+      <button id="photobtn"><svg class="ic"><use href="#i-photo"/></svg> <span id="photobtntxt">Show the original chart photo</span></button>
+    </div>
+    <h2>MIDI keyboard</h2>
+    <div class="srow">
+      <label>Input <select id="midisel"><option>—</option></select></label>
+      <span id="midistatus" class="muted"></span>
+    </div>
+    <div class="srow">
+      <label><input type="checkbox" id="qwerty"> Play notes with the computer keys A–K (turns off the letter shortcuts)</label>
+    </div>
+    <h2>Melody (optional)</h2>
+    <p class="muted">No melody is bundled. Record one by playing it on a MIDI keyboard (or the computer keys) along with the click.</p>
+    <div class="srow">
+      <button id="rec">Record melody</button>
+      <button id="melcopy">Copy melody JSON</button>
+      <button id="melclear">Clear</button>
+      <span id="melstatus" class="muted"></span>
+    </div>
+  </div>
+
+  <div id="help" class="pop" role="dialog" aria-label="Keyboard shortcuts and legend" hidden>
+    <h2>Keyboard shortcuts</h2>
+    <dl class="keys" id="shortcuts"></dl>
+    <h2>Colours on the keys</h2>
+    <div id="helplegend" class="legend big"></div>
+    <p id="helpnote" class="muted"></p>
+  </div>
+
+  <div id="levelcap" class="levelcap" hidden><span id="capchip" class="stchip"></span><span id="capnote" class="note"></span><button id="capmore" class="more" aria-expanded="false" aria-controls="capfull">details</button></div>
+  <div id="capfull" class="pop capfull" role="dialog" aria-label="About this level" hidden><p id="capfulltext"></p></div>
+
+  <div class="band" id="band">
+    <div class="now" id="nowcard">
+      <div id="chordname" class="cn" aria-hidden="true"></div>
+      <div class="cside">
+        <div class="rnl"><span id="chordrn" class="rnmain"></span><span id="chordrnalt" class="rnalt"></span><span id="tags" class="tags" hidden></span></div>
+        <div id="zoneline" class="zoneline"></div>
+              </div>
+    </div>
+    <div class="next" id="nextbox" aria-hidden="true">
+      <div class="nl1"><span class="nlabel">Next</span><span id="nextname" class="nname"></span><span id="nextrn" class="nrn"></span></div>
+      <div id="nextshape" class="nshape"></div>
+    </div>
+    <div class="beatwrap">
+      <div class="beats" id="beats" aria-hidden="true"></div>
+      <div id="barinfo" class="barinfo"></div>
+      <div id="bigcount" class="bigcount" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div class="kwrap">
+    <div id="kbd" class="kbd"></div>
+  </div>
+
+  <div class="zwrap"><div id="zmap" class="zmap"></div><div id="zflash" class="zflash"></div></div>
+
+</div>
+
+<main id="main">
+  <div id="chart" class="chart"></div>
+  <p class="hintfoot muted">Click a bar, or focus it and press Enter, to jump there. Arrow keys move between bars.</p>
+</main>
+</div>
+
+<aside id="photo" class="photo" aria-label="Original chart photo">
+  <button id="photoclose">Close photo</button>
+  <img id="photoimg" alt="Photo of the All the Things You Are lead sheet">
+</aside>
+</div>
+
+<div id="announcer" class="sr" aria-live="polite" aria-atomic="true"></div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
