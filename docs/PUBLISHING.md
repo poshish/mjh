@@ -18,13 +18,13 @@ git commit -m "My Jazz Hands: first version"
 Then either (GitHub CLI installed and logged in):
 
 ```bash
-gh repo create shihpw/mjh --public --source=. --push
+gh repo create poshish/mjh --public --source=. --push
 ```
 
 or create an empty public repo `mjh` at github.com/new (no README), then:
 
 ```bash
-git remote add origin https://github.com/shihpw/mjh.git
+git remote add origin https://github.com/poshish/mjh.git
 git push -u origin main
 ```
 
@@ -33,8 +33,8 @@ git push -u origin main
 ## 2. Turn on Pages
 
 Repo → Settings → Pages → Source: *Deploy from a branch* → Branch `main`, folder `/ (root)` → Save.
-Or with the CLI: `gh api -X POST repos/shihpw/mjh/pages -f "source[branch]=main" -f "source[path]=/"`.
-It appears at https://shihpw.github.io/mjh/ after about a minute.
+Or with the CLI: `gh api -X POST repos/poshish/mjh/pages -f "source[branch]=main" -f "source[path]=/"`.
+It appears at https://poshish.github.io/mjh/ after about a minute.
 
 ## 3. Namecheap DNS for mjh.shih.pw
 
@@ -42,12 +42,12 @@ Namecheap → Domain List → **shih.pw → Manage → Advanced DNS → Add New 
 
 | Type | Host | Value | TTL |
 |---|---|---|---|
-| CNAME Record | `mjh` | `shihpw.github.io.` | Automatic |
+| CNAME Record | `mjh` | `poshish.github.io.` | Automatic |
 
 - Nameservers must be *Namecheap BasicDNS* (Domain tab). If the domain uses other nameservers, add the record where DNS is hosted.
 - Delete any existing A / URL-redirect / CNAME record for host `mjh` first (a host can't have both).
 - Don't use the Namecheap "URL Redirect" record — it breaks HTTPS.
-- Check propagation (minutes to a few hours): `dig mjh.shih.pw CNAME +short` → `shihpw.github.io.`
+- Check propagation (minutes to a few hours): `dig mjh.shih.pw CNAME +short` → `poshish.github.io.`
 
 ## 4. Custom domain + HTTPS on GitHub
 
