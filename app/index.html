@@ -21,7 +21,8 @@
 <div class="shell">
 <div class="col">
 <div class="sticky" id="sticky">
-  <div class="ctl ctl1">
+  <div class="ctls" id="ctls">
+  <div class="ctl ctl1" id="ctl1">
     <button id="play" class="primary" aria-label="Play" title="Play / pause (Space)"><svg class="ic"><use href="#i-play"/></svg><span class="lbl">Play</span></button>
     <button id="stop" class="sq" aria-label="Stop and return to bar 1" title="Stop and return to bar 1 (Esc)"><svg class="ic"><use href="#i-stop"/></svg></button>
     <div class="grp tempo" role="group" aria-label="Tempo">
@@ -47,7 +48,7 @@
     <span id="songtitle" class="songtitle"></span>
   </div>
 
-  <div class="ctl ctl2">
+  <div class="ctl ctl2" id="ctl2">
     <div class="chips" id="loopchips" role="group" aria-label="Loop">
       <button class="chip" data-loop="group" aria-label="Loop this ii–V–I"><span class="s">ii–V–I</span><span class="l">This ii–V–I</span></button>
       <button class="chip" data-loop="section" aria-label="Loop this section"><span class="s">Section</span><span class="l">This section</span></button>
@@ -67,6 +68,8 @@
     <button id="helpbtn" class="sq" aria-label="Keyboard shortcuts and colour legend" aria-haspopup="true" aria-expanded="false" title="Shortcuts and legend (?)"><svg class="ic"><use href="#i-help"/></svg></button>
   </div>
 
+  </div>
+
   <div id="levelmenu" class="pop" role="dialog" aria-label="Choose a level" hidden></div>
 
   <div id="settings" class="pop" role="dialog" aria-label="Settings and MIDI" hidden>
@@ -77,6 +80,8 @@
       <label><input type="checkbox" id="hear"> Hear the chord shapes <kbd>H</kbd></label>
       <label><input type="checkbox" id="rn"> Roman numerals on the chart <kbd>R</kbd></label>
       <label><input type="checkbox" id="preview"> Preview the next chord on the keys</label>
+      <label title="Off: a chord tone in any octave counts. On: it must be the exact key shown."><input type="checkbox" id="exact"> Exact octave (expert)</label>
+      <p id="matchrule" class="muted matchrule"></p>
       <label id="melrow" hidden><input type="checkbox" id="melodyon"> Show melody</label>
       <label><input type="checkbox" id="announce"> Announce each chord change to a screen reader</label>
     </div>
@@ -119,18 +124,21 @@
     <h2>Colours on the keys</h2>
     <div id="helplegend" class="legend big"></div>
     <p id="helpnote" class="muted"></p>
+    <p id="helprule" class="muted"></p>
   </div>
 
   <div id="levelcap" class="levelcap" hidden><span id="capchip" class="stchip"></span><span id="capnote" class="note"></span><button id="capmore" class="more" aria-expanded="false" aria-controls="capfull">details</button></div>
   <div id="capfull" class="pop capfull" role="dialog" aria-label="About this level" hidden><p id="capfulltext"></p></div>
 
+  <div class="stage">
   <div class="band" id="band">
     <div class="now" id="nowcard">
       <div id="chordname" class="cn" aria-hidden="true"></div>
       <div class="cside">
         <div class="rnl"><span id="chordrn" class="rnmain"></span><span id="chordrnalt" class="rnalt"></span><span id="tags" class="tags" hidden></span></div>
         <div id="zoneline" class="zoneline"></div>
-              </div>
+        <div id="nownotes" class="nownotes"></div>
+      </div>
     </div>
     <div class="next" id="nextbox" aria-hidden="true">
       <div class="nl1"><span class="nlabel">Next</span><span id="nextname" class="nname"></span><span id="nextrn" class="nrn"></span></div>
@@ -145,6 +153,9 @@
 
   <div class="kwrap">
     <div id="kbd" class="kbd"></div>
+    <div id="kedgeL" class="kedge-l"></div>
+    <div id="kedgeR" class="kedge-r"></div>
+  </div>
   </div>
 
   <div class="zwrap"><div id="zmap" class="zmap"></div><div id="zflash" class="zflash"></div></div>
@@ -152,8 +163,33 @@
 </div>
 
 <main id="main">
-  <div id="chart" class="chart"></div>
-  <p class="hintfoot muted">Click a bar, or focus it and press Enter, to jump there. Arrow keys move between bars.</p>
+  <div class="work">
+    <aside class="info" aria-label="Song map and guide tones">
+      <details id="info" class="infod" open>
+        <summary><span class="sumlab">Info panel</span><span id="sumnow" class="sumnow"></span></summary>
+        <div class="ibody">
+          <section class="isec" aria-labelledby="ih-now">
+            <h2 id="ih-now">Now</h2>
+            <div id="infonow" class="infonow"></div>
+            <p id="infochange" class="infochange" hidden></p>
+          </section>
+          <section class="isec" aria-labelledby="ih-centers">
+            <h2 id="ih-centers">Key centers in this key</h2>
+            <ol id="ribbon" class="ribbon"></ol>
+          </section>
+          <section class="isec" aria-labelledby="ihead-list">
+            <h2 id="ihead-list">ii–V–I in this key</h2>
+            <ul id="glist" class="glist"></ul>
+            <p class="muted igl-note">Click one to jump there and loop it.</p>
+          </section>
+        </div>
+      </details>
+    </aside>
+    <div class="chartcol">
+      <div id="chart" class="chart"></div>
+      <p class="hintfoot muted">Click a bar, or focus it and press Enter, to jump there. Arrow keys move between bars.</p>
+    </div>
+  </div>
 </main>
 </div>
 

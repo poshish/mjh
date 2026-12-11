@@ -1,7 +1,8 @@
 import { KEYS, keyById, keyLabel, pcOf, noteName } from './theory.js';
 const dn = (n) => noteName(n.display ?? n.name);   // key labels use the single-accidental `display` spelling when the engine gives one
-import { loadSong, zoneName, shiftFor, chordNameIn } from './song.js';
-import { buildPlan, LEVELS } from './voicing.js';
+import { loadSong, zoneName, zoneTonicPc, shiftFor, chordNameIn, groupChords, groupMode, groupRoles, groupTarget, groupEvents, guideTones, centerMove } from './song.js';
+import { buildPlan, LEVELS, LEVEL, displayNote } from './voicing.js';
+import { matchState } from './match.js';
 import { Transport } from './transport.js';
 import { Keyboard, noteLabel } from './keyboard.js';
 import { Chart, setChordText, groupLabel } from './chart.js';
@@ -38,6 +39,7 @@ const S = {
   click: store.get('click', true, isBool),
   hear: store.get('hear', false, isBool),
   rn: store.get('rn', true, isBool),
+  exactOctave: store.get('exactOctave', false, isBool),   // expert: a chord tone in another octave counts as wrong
   preview: store.get('preview', true, isBool),
   melodyOn: store.get('melodyOn', true, isBool),
   announce: store.get('announce', false, isBool),
@@ -95,7 +97,7 @@ const getPlan = (keyId, level) => {
 };
 
 // ---------------- components ----------------
-const keyboard = new Keyboard($('kbd'), { low: 24, high: 95 });
+const keyboard = new Keyboard($('kbd'), { edgeL: $('kedgeL'), edgeR: $('kedgeR') });
 const chart = new Chart($('chart'), $('zmap'), song, { onBar: (b) => jumpToBar(b) });
 chart.topOffset = () => $('sticky').offsetHeight + 8;
 new ResizeObserver(() => document.documentElement.style.setProperty('--sticky-h', $('sticky').offsetHeight + 'px')).observe($('sticky'));
@@ -223,6 +225,16 @@ function showCountIn(n) {
   if (n > 0) { paintBeats(n - 1, 'count'); $('barinfo').textContent = 'Count-in'; }
 }
 
+/** Pitch class the LOWEST pressed note must have, per level (null = octave- and inversion-agnostic). */
+function lowestRule(s) {
+  const low = [...s.notes].sort((a, b) => a.midi - b.midi)[0];
+  if (!low) return null;
+  if (S.level === LEVEL.CLOSED) return low.midi % 12;                 // the chosen inversion
+  if (S.level === LEVEL.ROOTLESS && low.role === 'R') return low.midi % 12; // the bass root
+  return null;
+}
+const LOWNAME = (s) => { const low = [...s.notes].sort((a, b) => a.midi - b.midi)[0]; return dn(low) + (S.level === LEVEL.ROOTLESS ? ' (the bass)' : ' (the lowest note of the shape)'); };
+
 function render() {
   const key = keyById(S.uiKeyId);
   const beat = transport.pos;
@@ -231,7 +243,8 @@ function render() {
   const nx = S.preview ? nextInfo(plan, beat) : null;
   const nowMidis = new Set(s.notes.map((n) => n.midi));
   const mel = S.melodyOn && hasMelody() ? melodyNotes(beat) : [];
-  keyboard.update({ now: s.notes, next: nx ? nx.shape.notes.filter((n) => !nowMidis.has(n.midi)) : [], pressed: S.pressed, melody: mel });
+  const lowestPc = lowestRule(s);
+  keyboard.update({ now: s.notes, next: nx ? nx.shape.notes.filter((n) => !nowMidis.has(n.midi)) : [], pressed: S.pressed, melody: mel, exactOctave: S.exactOctave });
   const nextEv = nextInfo(plan, beat)?.ev ?? null;
   chart.setBeat(beat, ev, nextEv, transport.playing);
 
@@ -250,8 +263,6 @@ function render() {
   }
   if (s.voicing === 'A' || s.voicing === 'B') addTag('Type ' + s.voicing);
   else if (s.voicing === 'dim7') addTag('°7: all four tones');
-  const off = s.notes.filter((n) => n.offKeyboard).sort((a, b) => a.midi - b.midi)[0];
-  if (off) addTag(`${off.midi < 60 ? '↓' : '↑'} ${dn(off)}${Math.floor(off.midi / 12) - 1} off keyboard: use octave ${off.midi < 60 ? '↓' : '↑'}`, 'off');
   tags.hidden = !tags.children.length;
 
   // queued key change (shown in the key-center line, never over the keyboard)
@@ -308,10 +319,14 @@ function render() {
   lastZoneId = z.id;
 
   // did the player match the shape?
-  const need = new Set(s.notes.map((n) => n.midi % 12));
-  const have = new Set([...S.pressed].map((m) => m % 12));
-  const ok = S.pressed.size > 0 && [...need].every((p) => have.has(p));
-  $('nowcard').classList.toggle('match', ok);
+  const mres = matchState(s.notes.map((n) => n.midi), S.pressed, { exactOctave: S.exactOctave, lowest: lowestPc });
+  $('nowcard').classList.toggle('match', mres.ok);
+  if (!mres.lowestOk && S.pressed.size) addTag(`lowest note should be ${LOWNAME(s)}`, 'off');
+  tags.hidden = !tags.children.length;
+  // the notes as text (R13)
+  const octN = (n) => Math.floor(n.midi / 12) - 1;
+  $('nownotes').textContent = 'Play: ' + [...s.notes].sort((a, b) => a.midi - b.midi).map((n) => dn(n) + octN(n)).join(' · ');
+  updateInfo(ev, key, beat);
 
   // optional screen-reader announcement, only when the chord/shape changes
   if (S.announce) {
@@ -320,10 +335,131 @@ function render() {
   }
 }
 
+
+// ---------------- info panel (key centers, ii-V-I list, now, what changed) ----------------
+const hh = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; parent?.append(e); return e; };
+const dnote = (n, key) => noteName(displayNote(n, key));
+const bars = (a, b) => (a === b ? `bar ${a}` : `bars ${a}–${b}`);
+const centerId = (z) => z.center.deg + ':' + z.center.acc;
+let ribbonEls = [], groupEls = [], infoSig = '';
+const ii = () => (S.rn ? 'ii–V–I' : '2–5–1');
+const groupTitle = (g, key) => {
+  if (g.type === 'turnaround') return `turnaround → ${groupTarget(song, g, key)}`;
+  const mode = groupMode(song, g), z = zoneName(song.zoneOf(g.end), key), I = S.rn ? 'I' : '1', ii2 = S.rn ? 'ii–V' : '2–5';
+  if (mode === 'minor-to-major') return `${ii()} in ${z}, minor ${ii2} into a major ${I}`;
+  return `${mode} ${ii()} in ${z}`;
+};
+
+/** Rebuild the parts of the info panel that depend on the key or on the Roman-numeral setting. */
+function buildInfo() {
+  const key = keyById(S.uiKeyId);
+  infoSig = '';
+  $('ihead-list').textContent = S.rn ? 'ii–V–I in this key' : '2–5–1 in this key';
+  // key-center ribbon: the distinct centers in order of first appearance
+  const rib = $('ribbon'); rib.textContent = ''; ribbonEls = [];
+  const seen = new Map();
+  for (const z of song.zones) { const id = centerId(z); if (!seen.has(id)) seen.set(id, { id, zones: [], color: z.color }); seen.get(id).zones.push(z); }
+  [...seen.values()].forEach((c, i) => {
+    const li = hh('li', '', rib);
+    const b = hh('button', 'rcenter', li); b.type = 'button'; b.style.setProperty('--zc', c.color);
+    hh('span', 'rname', b, zoneName(c.zones[0], key));
+    hh('span', 'rbars', b, c.zones.map((z) => `${z.start}–${z.end}`).join(', '));
+    b.setAttribute('aria-label', `Key center ${zoneName(c.zones[0], key)} major, bars ${c.zones.map((z) => `${z.start} to ${z.end}`).join(' and ')}. Jump there.`);
+    b.addEventListener('click', () => jumpToBar(c.zones[0].start));
+    ribbonEls.push({ id: c.id, li, b });
+    if (i < seen.size - 1) hh('li', 'rarrow', rib, '→').setAttribute('aria-hidden', 'true');
+  });
+  // ii-V-I list
+  const gl = $('glist'); gl.textContent = ''; groupEls = [];
+  for (const g of song.groups) {
+    const li = hh('li', '', gl);
+    const b = hh('button', 'gitem', li); b.type = 'button';
+    hh('span', 'gchords', b, groupChords(song, g, key).map((c) => c.name).join('  –  '));
+    const top = hh('span', 'gtop', b);
+    hh('span', 'gbars', top, bars(g.start, g.end));
+    hh('span', 'gmode', top, groupTitle(g, key));
+    b.setAttribute('aria-label', `${groupTitle(g, key)}, ${bars(g.start, g.end)}: ${groupChords(song, g, key).map((c) => c.name).join(', ')}. Jump here and loop it.`);
+    b.addEventListener('click', () => {
+      S.loopMode = 'group'; store.set('loop', 'group');
+      computeLoop(g.start); transport.seek((g.start - 1) * song.bpb); paintLoop(); render();
+    });
+    groupEls.push({ g, b });
+  }
+}
+
+function updateInfo(ev, key, beat) {
+  const sig = `${ev.idx}|${S.uiKeyId}|${S.rn}|${transport.loop.start}-${transport.loop.end}-${transport.loop.enabled}|${S.keyMode}`;
+  if (sig === infoSig) return;
+  infoSig = sig;
+  const z = ev.zone;
+  ribbonEls.forEach(({ id, b }) => { const on = id === centerId(z); b.classList.toggle('cur', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  groupEls.forEach(({ g, b }) => { const on = ev.group === g; b.classList.toggle('cur', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  // Now
+  const now = $('infonow'); now.textContent = '';
+  const name = chordNameIn(ev, key);
+  const top = hh('div', 'inowtop', now);
+  const cn = hh('span', 'inowchord', top); setChordText(cn, name);
+  let role = null, roleTxt;
+  if (ev.group) {
+    const g = ev.group, chords = groupChords(song, g, key), roles = groupRoles(chords, g);
+    role = roles[chords.findIndex((c) => c.name === name)] ?? null;
+    const R = { ii: S.rn ? 'ii' : '2', V: S.rn ? 'V' : '5', I: S.rn ? 'I' : '1' };
+    roleTxt = role ? `${S.rn ? '' : 'Chord '}${R[role]}${S.rn ? ' chord' : ''} of the ${groupTitle(g, key)}` : `Part of the ${groupTitle(g, key)}`;
+  } else roleTxt = 'Not in a ' + ii();
+  hh('span', 'inowrole', top, roleTxt);
+  if (S.rn && ev.rn) hh('span', 'inowrn', top, ev.rn);
+  const next = song.events[ev.idx + 1] ?? (transport.loop.enabled ? song.eventAtBeat(transport.loop.start) : null);
+  const wraps = !!next && next.beat0 <= ev.beat0;
+  const gt = guideTones(ev, wraps && S.keyMode !== 'fixed' ? null : next, key);
+  const tones = hh('div', 'itones', now);
+  tones.append(document.createTextNode('Guide tones: 3rd '), hh('b', '', null, dnote(gt.third, key)), document.createTextNode(' · 7th '), hh('b', '', null, dnote(gt.seventh, key)));
+  if (gt.fall) hh('div', 'ifall', now, `The 7th, ${dnote(gt.fall.from, key)}, falls a half step to ${dnote(gt.fall.to, key)}, the 3rd of ${gt.fall.chord}.`);
+  // one-line summary (always visible under 1000px, above the chart)
+  $('sumnow').textContent = `Now: ${name} · 3rd ${dnote(gt.third, key)} → 7th ${dnote(gt.seventh, key)}${gt.fall ? ` (falls to ${dnote(gt.fall.to, key)})` : ''}`;
+  // keep the current ii-V-I in view inside the sticky aside
+  const aside = document.querySelector('.info'), curG = groupEls.find((x) => x.g === ev.group);
+  if (curG && aside.scrollHeight > aside.clientHeight + 2 && infoMq.matches) {
+    const t = curG.b.offsetTop, bt = t + curG.b.offsetHeight;
+    if (t < aside.scrollTop || bt > aside.scrollTop + aside.clientHeight) aside.scrollTop = Math.max(0, t - 120);
+  }
+  // What changed: the first bar of a new key center
+  const ch = $('infochange');
+  const prev = song.events[ev.idx - 1] ?? song.events[song.events.length - 1];
+  const fromPc = zoneTonicPc(prev.zone, key), toPc = zoneTonicPc(z, key);
+  if (ev.bar === z.start && fromPc !== toPc) {
+    ch.textContent = `What changed: the key center moves from ${zoneName(prev.zone, key)} to ${zoneName(z, key)} (${centerMove(fromPc, toPc)}). The notes of the scale shift with it.`;
+    ch.hidden = false;
+  } else { ch.textContent = ''; ch.hidden = true; }
+}
+
+// info panel: wide = a sticky aside beside the chart with a collapse control (remembered); narrow = a <details> right under the header
+const infoMq = window.matchMedia('(min-width: 1000px)');
+function paintInfoLayout() { $('info').open = infoMq.matches ? store.get('infoOpen', true, isBool) : false; }
+infoMq.addEventListener('change', paintInfoLayout);
+$('info').addEventListener('toggle', () => { if (infoMq.matches) store.set('infoOpen', $('info').open); });
+paintInfoLayout();
+
+// header: <=800px wide the loop/level row scrolls away (above the sticky part); settings + help join the first row
+const narrowMq = window.matchMedia('(max-width: 800px)');
+function paintHeaderLayout() {
+  const ctl2 = $('ctl2'), ctl1 = $('ctl1');
+  if (narrowMq.matches) {
+    ctl2.classList.add('flow');
+    $('sticky').before(ctl2);
+    ctl1.append($('morebtn'), $('helpbtn'));
+  } else {
+    ctl2.classList.remove('flow');
+    $('ctls').append(ctl2);
+    ctl2.append($('morebtn'), $('helpbtn'));
+  }
+}
+narrowMq.addEventListener('change', () => { paintHeaderLayout(); keyboard.build() && keyboard.apply(); });
+paintHeaderLayout();
+
 function applyKeyUi() {
   const key = keyById(S.uiKeyId);
-  keyboard.reset();
   chart.setKey(key);
+  buildInfo();
   $('key').value = S.pendingKey ?? S.keyId;
   document.title = `My Jazz Hands: ${song.title} in ${keyLabel(key)}`;
 }
@@ -361,7 +497,6 @@ $('key4').addEventListener('click', () => shiftKey(5));
 function setLevel(i) {
   i = (i + LV.length) % LV.length;
   S.level = LV[i].id; store.set('levelId', S.level);
-  keyboard.reset();
   paintLevel(); render();
 }
 function paintLevel() {
@@ -440,7 +575,8 @@ const bind = (id, k, after) => { $(id).checked = S[k]; $(id).addEventListener('c
 bind('countin', 'countIn', () => { transport.countIn = S.countIn; });
 bind('click', 'click', () => { transport.clickOn = S.click; });
 bind('hear', 'hear');
-bind('rn', 'rn', () => chart.showRN(S.rn));
+bind('rn', 'rn', () => { chart.showRN(S.rn); buildInfo(); render(); });
+bind('exact', 'exactOctave', render);
 bind('preview', 'preview', render);
 bind('melodyon', 'melodyOn', render);
 bind('announce', 'announce', () => { lastAnnounce = ''; if (!S.announce) $('announcer').textContent = ''; else render(); });
@@ -515,17 +651,25 @@ for (const [k, t] of SHORTCUTS) {
   $('shortcuts').append(dt, dd);
 }
 const LEGEND = [['R', '1'], ['3', '♭3 · 3'], ['5', '5'], ['7', '♭7 · 7'], ['9', '9'], ['13', '13']];
+function paintMatchRule() {
+  const nm = (id) => levelName(LV.find((l) => l.id === id) ?? { name: '' });
+  const t = `What the tick checks: levels 1-${LV.length > 2 ? LV.findIndex((l) => l.id === LEVEL.CLOSED) : 0} any octave, extra notes allowed. `
+    + `"${nm(LEVEL.CLOSED)}": the lowest note you play must be the shape's lowest note (the inversion). `
+    + `"${nm(LEVEL.ROOTLESS)}": the lowest note must be the bass root. Exact octave: every key must be the one shown.`;
+  $('matchrule').textContent = t; if ($('helprule')) $('helprule').textContent = t;
+}
 function paintLegend() {
+  paintMatchRule();
   for (const host of [$('legend'), $('helplegend')]) {
     host.textContent = '';
-    const items = LEGEND.concat(hasMelody() ? [['M', 'melody']] : []);
+    const items = LEGEND.concat(hasMelody() ? [['M', 'melody']] : []).concat(host === $('helplegend') ? [['oct', 'right note, other octave ⇅']] : []);
     for (const [role, text] of items) {
       const it = document.createElement('span'); it.className = 'lg lg-' + role;
       const sw = document.createElement('i'); sw.className = 'sw'; it.append(sw, document.createTextNode(text)); host.append(it);
     }
   }
   $('helpnote').textContent = 'Every coloured key also carries its interval and note name. Root = small square on top.' + (hasMelody() ? ' Melody = ring.' : '')
-    + ' Dashed double outline = next chord. Dot = you are pressing it. ✕ = a note that is not in the shape. Bold C4 is middle C.';
+    + ' Dashed double outline = next chord. Dot = you are pressing it. ✕ = a note that is not in the shape. ⇅ amber = a note of the shape, but in another octave (counts as right unless Exact octave is on). Hatched teal key = the right note in another octave. A chip beside the keyboard = a note outside C3-C6. Bold C4 is middle C.';
 }
 
 let lastInput = 'kbd';

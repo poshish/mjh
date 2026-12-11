@@ -14,18 +14,10 @@ The owner is a learner who will trust what the app teaches. **A wrong or imitate
 5. **Look at it**: any UI change is verified in a real browser (Playwright screenshot at desktop and half-screen width) and critiqued.
 6. Don't copy copyrighted text/notation from sources — paraphrase, cite, link.
 
-## Roles (see `harness/roles/`)
-| Role | Model tier | Does |
-|---|---|---|
-| music-researcher | mid (sonnet) | Finds and cites sources, rates confidence, never guesses |
-| pedagogy-reviewer | mid (sonnet) | Expert musician: checks the app's levels/voicings against `practice-spec.md` and actual playability at the keyboard |
-| engine-builder | mid (sonnet) | Implements rules in `src/voicing.js`/`theory.js` + tests |
-| ux-designer | mid (sonnet) | Task flow, learnability, practice-at-the-piano ergonomics, accessibility |
-| visual-designer | mid (sonnet) | Hierarchy, colour, typography, density at half-screen next to sheet music |
-| qa-verifier | low–mid (haiku → sonnet) | Runs tests, drives the browser, screenshots, checks claims vs spec |
-| critic / arbiter | high (opus) — rarely | Only to settle disputes or for a final audit |
-
-Default to **mid**. Use low for mechanical checks. Escalate to high only with a stated reason.
+## Roles and tiers (see `harness/ROSTER.md`, `harness/roles/`, `harness/modes.md`, `harness/skills/`)
+Nine roles, each staffed at T1 haiku / T2 sonnet (default) / T3 opus. Fable is never used. T3 needs a written reason.
+Roles: product-manager, music-theory-researcher, tech-pm, developer, expert-musician, ux-designer, visual-designer, qa-verifier, critic.
+Pick the tier from the size table in ROSTER.md. Builders never sign off their own work.
 
 ## Loop (definition of done in `docs/HARNESS.md`)
 research → decide (write to `docs/practice-spec.md` / `docs/decisions/`) → build (disjoint files per agent) →

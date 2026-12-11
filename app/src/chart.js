@@ -1,6 +1,6 @@
 // Chord chart: bars are real buttons (roving tabindex), 4 per row down to 520px, quiet key-centre stripes,
 // ii-V-I / turnaround brackets with a label on every wrapped row, one neutral "current bar" signal.
-import { zoneName, chordNameIn } from './song.js';
+import { zoneName, chordNameIn, groupTarget } from './song.js';
 
 // Low-chroma key-centre stripes: deliberately NOT the chord-tone hues used on the keyboard.
 export const ZONE_COLORS = ['#98a2b3', '#b2a089', '#93ab9f', '#aa9cb0', '#b3ac86', '#8fa9b0'];
@@ -24,7 +24,11 @@ export function setChordText(span, name) {
 }
 
 export function groupLabel(song, g, key, short = false) {
-  if (g.label) return g.label;
+  if (g.label) {
+    // a label that names where the group resolves ("... → Fm7") is rebuilt from the chords in THIS key; never a fixed chord name
+    const i = g.label.indexOf('→');
+    return i < 0 ? g.label : `${g.label.slice(0, i).trim()} → ${groupTarget(song, g, key)}`;
+  }
   return `${g.type.replace(/-/g, '–')}${short ? ' · ' : ' in '}${zoneName(song.zoneOf(g.end), key)}`;
 }
 
