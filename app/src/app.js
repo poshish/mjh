@@ -42,6 +42,7 @@ const S = {
   exactOctave: store.get('exactOctave', false, isBool),   // expert: a chord tone in another octave counts as wrong
   preview: store.get('preview', true, isBool),
   melodyOn: store.get('melodyOn', true, isBool),
+  melodyExplicit: store.get('melodyExplicit', false, isBool),   // did the learner ever choose melody on/off themselves?
   announce: store.get('announce', false, isBool),
   qwerty: store.get('qwerty', false, isBool),
   rec: false,
@@ -51,8 +52,9 @@ S.uiKeyId = S.startKey = S.keyId;
 if (!KEYS.some((k) => k.id === S.keyId)) S.keyId = S.uiKeyId = song.key;
 if (!LOOP_ORDER.includes(S.loopMode)) S.loopMode = 'chorus';
 
-// melody = [{at (absolute beat), midi (in the song's own key), dur}]
-let melody = (Array.isArray(song.melody) ? song.melody : []).map((n) => ({ at: (n.bar - 1) * song.bpb + (n.beat - 1), midi: n.midi, dur: n.dur }));
+// melody = [{at (absolute beat), midi (in the song's own key), dur, conf}]. `conf`: 'verified' | 'convention' | 'guess'
+// (bundled research data, docs/research/v3-melody.md) or 'recorded' (the learner's own playing - a fact, not a guess).
+let melody = (Array.isArray(song.melody) ? song.melody : []).map((n) => ({ at: (n.bar - 1) * song.bpb + (n.beat - 1), midi: n.midi, dur: n.dur, conf: n.conf ?? 'guess' }));
 const okMel = (v) => Array.isArray(v) && v.every((n) => n && Number.isFinite(n.at) && Number.isFinite(n.midi) && Number.isFinite(n.dur));
 const savedMel = store.get('melody.' + song.id, null, okMel);
 if (savedMel && savedMel.length) melody = savedMel;
@@ -169,7 +171,12 @@ function nextInfo(plan, beat) {
 }
 function melodyNotes(beat) {
   const sh = shiftFor(song, keyById(S.uiKeyId));
-  return melody.filter((n) => beat >= n.at - 1e-6 && beat < n.at + n.dur - 1e-6).map((n) => ({ midi: n.midi + sh, role: 'M' }));
+  return melody.filter((n) => beat >= n.at - 1e-6 && beat < n.at + n.dur - 1e-6).map((n) => ({ midi: n.midi + sh, role: 'M', conf: n.conf }));
+}
+/** The whole melody, bar/beat-shaped and shifted into the key currently shown (for the chart's melody lane). */
+function melodyForChart() {
+  const sh = shiftFor(song, keyById(S.uiKeyId));
+  return melody.map((n) => ({ bar: Math.floor(n.at / song.bpb) + 1, beat: (n.at % song.bpb) + 1, dur: n.dur, midi: n.midi + sh, conf: n.conf }));
 }
 /** Bar number (1-based) where a key change requested now will start. */
 function nextBarLine() {
@@ -272,10 +279,9 @@ function render() {
   else if (transport.playing && S.keyMode !== 'fixed' && S.loopMode === 'chorus' && ev.bar > song.barCount - 4) { chipKey = chorusNextKey(false); chipBar = transport.loop.start / song.bpb + 1; }
   if (chipKey === S.uiKeyId) chipKey = null;
 
-  // key-center line, with a one-bar warning before it changes
+  // key-center line, with a one-bar warning before it changes. A key centre is a NAME, never a colour (docs/v3/DESIGN-SYSTEM.md §2.2).
   const z = ev.zone, zn = zoneName(z, key);
   const zl = $('zoneline'); zl.textContent = '';
-  const sw = document.createElement('i'); sw.style.background = z.color;
   let cue = null;
   if (transport.playing) {
     let nb = ev.bar + 1;
@@ -288,11 +294,10 @@ function render() {
     zl.append(document.createTextNode(`Next key: ${keyLabel(keyById(chipKey))} at bar ${chipBar ?? 1}`));
   } else if (cue) {
     zl.classList.add('cue');
-    const c = document.createElement('i'); c.style.background = cue.color;
-    zl.append(c, document.createTextNode(`Next: ${zoneName(cue, key)} major`));
+    zl.append(document.createTextNode(`Next: ${zoneName(cue, key)} major`));
   } else {
     zl.classList.remove('cue');
-    zl.append(sw, document.createTextNode(`${zn} major`));
+    zl.append(document.createTextNode(`KEY ${zn}`));
     if (ev.group) zl.append(document.createTextNode(' · ' + groupLabel(song, ev.group, key)));
   }
 
@@ -358,10 +363,10 @@ function buildInfo() {
   // key-center ribbon: the distinct centers in order of first appearance
   const rib = $('ribbon'); rib.textContent = ''; ribbonEls = [];
   const seen = new Map();
-  for (const z of song.zones) { const id = centerId(z); if (!seen.has(id)) seen.set(id, { id, zones: [], color: z.color }); seen.get(id).zones.push(z); }
+  for (const z of song.zones) { const id = centerId(z); if (!seen.has(id)) seen.set(id, { id, zones: [] }); seen.get(id).zones.push(z); }
   [...seen.values()].forEach((c, i) => {
     const li = hh('li', '', rib);
-    const b = hh('button', 'rcenter', li); b.type = 'button'; b.style.setProperty('--zc', c.color);
+    const b = hh('button', 'rcenter', li); b.type = 'button';
     hh('span', 'rname', b, zoneName(c.zones[0], key));
     hh('span', 'rbars', b, c.zones.map((z) => `${z.start}–${z.end}`).join(', '));
     b.setAttribute('aria-label', `Key center ${zoneName(c.zones[0], key)} major, bars ${c.zones.map((z) => `${z.start} to ${z.end}`).join(' and ')}. Jump there.`);
@@ -456,11 +461,21 @@ function paintHeaderLayout() {
 narrowMq.addEventListener('change', () => { paintHeaderLayout(); keyboard.build() && keyboard.apply(); });
 paintHeaderLayout();
 
+function paintKeyDelta() {
+  const shownId = S.pendingKey ?? S.keyId;
+  const shift = shiftFor(song, keyById(shownId));
+  const sign = shift > 0 ? '+' : shift < 0 ? '−' : '±';
+  $('keydelta').textContent = shift === 0 ? `home ${keyLabel(keyById(song.key))}` : `Δ${sign}${Math.abs(shift)} · home ${keyLabel(keyById(song.key))}`;
+  $('keyhome').disabled = shownId === song.key;
+}
+
 function applyKeyUi() {
   const key = keyById(S.uiKeyId);
   chart.setKey(key);
   buildInfo();
   $('key').value = S.pendingKey ?? S.keyId;
+  paintKeyDelta();
+  chart.setMelody(melodyForChart(), S.melodyOn && hasMelody());
   document.title = `My Jazz Hands: ${song.title} in ${keyLabel(key)}`;
 }
 
@@ -482,23 +497,54 @@ function selectKey(id) {
   else { S.pendingKey = id; S.pendingBar = nextBarLine(); }
   S.startKey = id; store.set('key', id);
   $('key').value = id;
+  paintKeyDelta();
   if (transport.playing) render();
 }
 const targetKeyPc = () => pcOf(keyById(S.pendingKey ?? S.keyId));
 const shiftKey = (d) => selectKey(ID_BY_PC[(targetKeyPc() + d + 12) % 12]);
+/** Back to the song's own written key, from any manual pick or chorus auto-key-change (docs/v3/DECISIONS.md item 3). */
+function backToHomeKey() { selectKey(song.key); }
 
 KEYS.forEach((k) => { const o = document.createElement('option'); o.value = k.id; o.textContent = keyLabel(k); $('key').append(o); });
 $('key').addEventListener('change', (e) => selectKey(e.target.value));
 $('keyup').addEventListener('click', () => shiftKey(1));
 $('keydown').addEventListener('click', () => shiftKey(-1));
 $('key4').addEventListener('click', () => shiftKey(5));
+$('key4d').addEventListener('click', () => shiftKey(7));
+$('keyhome').addEventListener('click', backToHomeKey);
 
 // level stepper + menu
 function setLevel(i) {
   i = (i + LV.length) % LV.length;
   S.level = LV[i].id; store.set('levelId', S.level);
+  autoMelodyForLevel();
   paintLevel(); render();
 }
+/** Melody auto-suggests itself ON at the generic levels 0-3 (root..root+7th) and off above, per docs/v3/DECISIONS.md item 1 -
+    "auto-suggest it (not force it)". Never overrides a learner's own explicit choice (the pill or the Settings checkbox). */
+function autoMelodyForLevel() {
+  if (S.melodyExplicit || !hasMelody()) return;
+  S.melodyOn = S.level <= LEVEL.ROOT_7;
+  store.set('melodyOn', S.melodyOn);
+  $('melodyon').checked = S.melodyOn;
+  paintMelodyPill();
+  chart.setMelody(melodyForChart(), S.melodyOn && hasMelody());
+}
+function paintMelodyPill() {
+  const p = $('melodypill');
+  p.hidden = !hasMelody();
+  p.classList.toggle('on', S.melodyOn);
+  p.setAttribute('aria-pressed', String(S.melodyOn));
+  // independent of level/caption state (docs/decisions/ui-changes-v3.md fix pass item 2): the disclosure must
+  // show whenever melody is actually on screen, not only when level 0's own caption happens to be visible.
+  $('melodycap').hidden = !(S.melodyOn && hasMelody());
+}
+$('melodypill').addEventListener('click', () => {
+  S.melodyOn = !S.melodyOn; S.melodyExplicit = true;
+  store.set('melodyOn', S.melodyOn); store.set('melodyExplicit', true);
+  $('melodyon').checked = S.melodyOn;
+  paintMelodyPill(); chart.setMelody(melodyForChart(), S.melodyOn && hasMelody()); render();
+});
 function paintLevel() {
   const l = curLevel(), i = levelIndex();
   $('levelnum').textContent = `${i + 1}/${LV.length}`;
@@ -565,6 +611,9 @@ function paintLoop() {
     const on = c.dataset.loop === S.loopMode; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on));
   });
   $('loop').value = S.loopMode;
+  // below 1100px the LOOP chips only earn their header space when a non-default loop is actually on
+  // (the Settings popover's own "Loop" select is always the secondary route); fixes the header-height blocker.
+  $('loopchips').toggleAttribute('data-active', S.loopMode !== 'chorus');
 }
 document.querySelectorAll('#loopchips .chip').forEach((c) => { c.removeAttribute('role'); c.removeAttribute('aria-checked'); c.addEventListener('click', () => setLoopMode(c.dataset.loop)); });
 $('loop').addEventListener('change', (e) => setLoopMode(e.target.value));
@@ -578,7 +627,7 @@ bind('hear', 'hear');
 bind('rn', 'rn', () => { chart.showRN(S.rn); buildInfo(); render(); });
 bind('exact', 'exactOctave', render);
 bind('preview', 'preview', render);
-bind('melodyon', 'melodyOn', render);
+bind('melodyon', 'melodyOn', () => { S.melodyExplicit = true; store.set('melodyExplicit', true); paintMelodyPill(); chart.setMelody(melodyForChart(), S.melodyOn && hasMelody()); render(); });
 bind('announce', 'announce', () => { lastAnnounce = ''; if (!S.announce) $('announcer').textContent = ''; else render(); });
 bind('qwerty', 'qwerty', () => { midi.qwertyOn = S.qwerty; });
 const toggle = (k, id, after) => { S[k] = !S[k]; store.set(k, S[k]); $(id).checked = S[k]; after?.(); };
@@ -668,7 +717,7 @@ function paintLegend() {
       const sw = document.createElement('i'); sw.className = 'sw'; it.append(sw, document.createTextNode(text)); host.append(it);
     }
   }
-  $('helpnote').textContent = 'Every coloured key also carries its interval and note name. Root = small square on top.' + (hasMelody() ? ' Melody = ring.' : '')
+  $('helpnote').textContent = 'Every coloured key also carries its interval and note name. Root = small square on top.' + (hasMelody() ? ' Melody = ring (solid = sourced, dashed = a chord-tone guess - see Settings).' : '')
     + ' Dashed double outline = next chord. Dot = you are pressing it. ✕ = a note that is not in the shape. ⇅ amber = a note of the shape, but in another octave (counts as right unless Exact octave is on). Hatched teal key = the right note in another octave. A chip beside the keyboard = a note outside C3-C6. Bold C4 is middle C.';
 }
 
@@ -719,11 +768,12 @@ window.addEventListener('keydown', (e) => {
 });
 
 // ---------------- zone-change flash ----------------
-chart.onZoneChange = (z) => {
+chart.onZoneChange = () => {
   if (!transport.playing) return;
-  const f = $('zflash'); f.style.background = z.color;
+  // the one reserved accent (lime) marks "now"/time only - a key-centre change is a flash of it, never a colour of its own
+  const f = $('zflash'); f.style.background = 'var(--accent)';
   f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
-  const st = $('sticky'); st.style.setProperty('--zf', z.color); st.classList.add('zchange');
+  const st = $('sticky'); st.classList.add('zchange');
   clearTimeout(chart._zt); chart._zt = setTimeout(() => st.classList.remove('zchange'), 1300);
 };
 
@@ -742,7 +792,7 @@ function onNote(m, down, vel, src) {
       const at = recStarts.get(m); recStarts.delete(m);
       let dur = q05(x - at); if (!(dur >= 0.5)) dur = 0.5;
       melody = melody.filter((n) => Math.abs(n.at - at) > 1e-6);
-      melody.push({ at, midi: m - sh, dur });
+      melody.push({ at, midi: m - sh, dur, conf: 'recorded' });
       melody.sort((a, b) => a.at - b.at);
       store.set('melody.' + song.id, melody);
       updateMelStatus();
@@ -768,6 +818,9 @@ midi.init();
 function updateMelStatus() {
   $('melstatus').textContent = melody.length ? `${melody.length} melody notes stored` : 'No melody yet.';
   $('melrow').hidden = !hasMelody();
+  $('melnote').hidden = !hasMelody();
+  paintMelodyPill();
+  chart.setMelody(melodyForChart(), S.melodyOn && hasMelody());
   paintLegend(); paintLevel();
 }
 $('rec').addEventListener('click', () => {
@@ -790,6 +843,7 @@ setBpm(S.bpm);
 applyKeyUi();
 paintLoop();
 computeLoop(1);
+autoMelodyForLevel();
 updateMelStatus();
 paintPhotoBtn();
 render();

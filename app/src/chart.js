@@ -1,9 +1,9 @@
-// Chord chart: bars are real buttons (roving tabindex), 4 per row down to 520px, quiet key-centre stripes,
-// ii-V-I / turnaround brackets with a label on every wrapped row, one neutral "current bar" signal.
+// Chord chart: bars are real buttons (roving tabindex). A "system" reads like a ruled lead sheet
+// (docs/v3/DESIGN-SYSTEM.md §4): contiguous cells, a barline-weight ladder (normal / key-centre change /
+// section double-barline), a continuous ii-V-I/turnaround bracket (lane B, replaces the old underline +
+// patch connector), and a melody lane (piano-roll dashes) shown only when melody is on. Key centres carry
+// no colour anywhere in the chart - the "KEY X" text label is the only signal (spec §2.2).
 import { zoneName, chordNameIn, groupTarget } from './song.js';
-
-// Low-chroma key-centre stripes: deliberately NOT the chord-tone hues used on the keyboard.
-export const ZONE_COLORS = ['#98a2b3', '#b2a089', '#93ab9f', '#aa9cb0', '#b3ac86', '#8fa9b0'];
 
 function h(tag, cls, parent, text) {
   const e = document.createElement(tag);
@@ -38,12 +38,7 @@ export class Chart {
   constructor(root, mapRoot, song, { onBar }) {
     this.root = root; this.mapRoot = mapRoot; this.song = song; this.onBar = onBar;
     this.follow = true; this.curZone = null; this.onZoneChange = null; this.focusBar = 1;
-    const seen = [];
-    song.zones.forEach((z) => {
-      const id = z.center.deg + ':' + z.center.acc;
-      if (!seen.includes(id)) seen.push(id);
-      z.color = ZONE_COLORS[seen.indexOf(id) % ZONE_COLORS.length];
-    });
+    this.melody = []; this.melodyOn = false;
     this.build();
     new ResizeObserver(() => this.markGroupRows()).observe(root);
   }
@@ -57,7 +52,6 @@ export class Chart {
       const seg = h('button', 'zseg', this.mapRoot);
       seg.type = 'button';
       seg.style.flexGrow = z.end - z.start + 1;
-      seg.style.setProperty('--zc', z.color);
       seg.addEventListener('click', () => this.onBar(z.start));
       return { seg, z, label: h('span', 'zlabel', seg) };
     });
@@ -70,22 +64,36 @@ export class Chart {
       bar.dataset.bar = b;
       bar.tabIndex = b === 1 ? 0 : -1;
       const z = song.zoneOf(b);
-      bar.style.setProperty('--zc', z.color);
       const sec = song.sections.find((s) => s.start === b);
-      if (sec) { bar.classList.add('sec-start'); h('span', 'secchip', bar, sec.id); }
+      if (sec) bar.classList.add('sec-start');
       if (z.start === b) bar.classList.add('zone-start');
-      h('span', 'barnum', bar, String(b));
-      const chords = h('span', 'chords', bar);
+
+      // lane A: form (section tag, KEY label at a key-centre change, bar number)
+      const laneA = h('div', 'lane-a', bar);
+      if (sec) h('span', 'secchip', laneA, sec.id);
+      const keylab = z.start === b ? h('span', 'keylab', laneA) : null;
+      h('span', 'barnum', laneA, String(b));
+
+      // lane B: the ii-V-I / turnaround bracket (continuous across contiguous cells)
+      const laneB = h('div', 'lane-b', bar);
+      const glabel = h('span', 'glabel', laneB);
+
+      // lane C: chord name(s) + Roman numeral
+      const chords = h('div', 'chords', bar);
       const evs = song.events.filter((e) => e.bar === b);
       const chordEls = evs.map((ev) => {
         const c = h('span', 'chord', chords);
         c.dataset.ev = ev.idx;
         return { ev, c, name: h('span', 'cname', c), rn: h('span', 'rn', c), alt: h('span', 'rnalt', c), plain: '' };
       });
-      const foot = h('span', 'foot', bar);
-      const glabel = h('span', 'glabel', foot);
-      const dots = h('span', 'dots', foot);
-      const dotEls = Array.from({ length: song.bpb }, () => h('i', '', dots));
+
+      // lane D: melody piano-roll (built/shown by setMelody; zero height when melody is off)
+      const laneD = h('div', 'lane-d', bar);
+
+      // lane E: the 4-beat ruler
+      const laneE = h('div', 'lane-e', bar);
+      const ticks = Array.from({ length: song.bpb }, (_, i) => { const t = h('span', 'bt' + (i === 0 ? ' b1' : ''), laneE); return t; });
+
       const g = song.groupOf(b);
       if (g) {
         bar.classList.add('in-group');
@@ -98,10 +106,11 @@ export class Chart {
         this.onBar(b);
         if (e.detail > 0) bar.blur(); // mouse: never leave Space bound to this button
       });
-      this.bars.push({ bar, chordEls, dotEls, glabel, b, g });
+      this.bars.push({ bar, chordEls, ticks, glabel, keylab, laneD, b, g, z });
     }
     this.root.addEventListener('keydown', (e) => this.onKey(e));
     this.markGroupRows();
+    this.paintMelody();
   }
 
   onKey(e) {
@@ -134,7 +143,7 @@ export class Chart {
 
   setKey(key) {
     this.key = key;
-    for (const { chordEls, bar, b, g, glabel } of this.bars) {
+    for (const { chordEls, bar, b, g, glabel, keylab, z } of this.bars) {
       for (const ce of chordEls) {
         ce.plain = chordNameIn(ce.ev, key);
         setChordText(ce.name, ce.plain);
@@ -144,6 +153,7 @@ export class Chart {
       }
       glabel.textContent = g ? groupLabel(this.song, g, key, true) : '';
       const zn = zoneName(this.song.zoneOf(b), key);
+      if (keylab) keylab.textContent = 'KEY ' + zn;
       bar.setAttribute('aria-label', `Bar ${b}: ${chordEls.map((c) => c.plain).join(', then ')}. Key center ${zn} major.${g ? ' ' + groupLabel(this.song, g, key) + '.' : ''} Jump to this bar.`);
     }
     this.mapSegs.forEach(({ z, label, seg }) => {
@@ -156,14 +166,50 @@ export class Chart {
 
   showRN(on) { this.root.classList.toggle('hide-rn', !on); }
 
+  /**
+   * Melody lane data: `notes` = [{bar, beat (1-based within the bar), dur, midi, conf}], already shifted into
+   * the key currently shown. `on` toggles the lane's visibility (height collapses to 0 when off, per
+   * docs/v3/DESIGN-SYSTEM.md §4.7 - this spec only reserves the lane; this is the first build of it).
+   */
+  setMelody(notes, on) {
+    this.melody = notes ?? []; this.melodyOn = on;
+    this.root.classList.toggle('mel-on', !!on);
+    this.paintMelody();
+  }
+
+  paintMelody() {
+    if (!this.bars.length) return;
+    const midis = this.melody.map((n) => n.midi);
+    const lo = midis.length ? Math.min(...midis) - 2 : 60, hi = midis.length ? Math.max(...midis) + 2 : 72;
+    const span = Math.max(1, hi - lo);
+    const byBar = new Map();
+    for (const n of this.melody) { if (!byBar.has(n.bar)) byBar.set(n.bar, []); byBar.get(n.bar).push(n); }
+    const { bpb } = this.song;
+    for (const x of this.bars) {
+      x.laneD.textContent = '';
+      if (!this.melodyOn) continue;
+      for (const n of byBar.get(x.b) ?? []) {
+        const guess = n.conf === 'guess', g = guess ? ' guess' : '';
+        const left = ((n.beat - 1) / bpb) * 100, width = Math.max(4, (n.dur / bpb) * 100);
+        const y = 100 - ((n.midi - lo) / span) * 100;
+        const d = h('span', 'meln' + g, x.laneD);
+        d.style.left = left + '%'; d.style.width = `calc(${width}% - 2px)`; d.style.top = y + '%';
+        // an onset dot at the note's own height, always present (not just a dash pattern): makes the contour's
+        // up/down direction readable even when the lane's pitch range compresses the bars to a near-flat line.
+        const dot = h('span', 'meldot' + g, x.laneD);
+        dot.style.left = left + '%'; dot.style.top = y + '%';
+      }
+    }
+  }
+
   /** Highlight the playhead. `nextEv` = the upcoming chord event (dotted underline). */
   setBeat(beat, ev, nextEv, playing) {
     const { song } = this;
-    for (const { bar, chordEls, dotEls } of this.bars) {
+    for (const { bar, chordEls, ticks } of this.bars) {
       bar.classList.remove('current', 'active-group');
       bar.removeAttribute('aria-current');
       chordEls.forEach((c) => c.c.classList.remove('now', 'next'));
-      dotEls.forEach((d) => d.classList.remove('on'));
+      ticks.forEach((t) => t.classList.remove('on'));
     }
     if (beat === null || beat === undefined) return;
     const bar = song.barOfBeat(beat);
@@ -172,7 +218,7 @@ export class Chart {
     B.bar.setAttribute('aria-current', 'step');
     B.chordEls.find((c) => c.ev === ev)?.c.classList.add('now');
     if (nextEv && nextEv !== ev) this.bars[nextEv.bar - 1].chordEls.find((c) => c.ev === nextEv)?.c.classList.add('next');
-    B.dotEls[Math.floor(beat % song.bpb)]?.classList.add('on');
+    B.ticks[Math.floor(beat % song.bpb)]?.classList.add('on');
     if (B.g) this.bars.filter((x) => x.g === B.g).forEach((x) => x.bar.classList.add('active-group'));
     const z = song.zoneOf(bar);
     this.mapSegs.forEach(({ seg, z: sz }) => seg.classList.toggle('active', sz === z));

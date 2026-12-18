@@ -1,18 +1,36 @@
-/* My Jazz Hands. Dark, quiet chrome so the keyboard (the instrument) and the chord name carry all the colour.
-   Accent yellow = "now" only (Play, playhead, playing chord, beat). Chord-tone hues live on the keys only.
-   Type: one deliberate stack, a real scale (12 / 14 / 16 / 22 / 32 / 56). */
+/* My Jazz Hands — "Console", the V3 design system (docs/v3/DESIGN-SYSTEM.md).
+   Lines, not fills, carry structure. Neutrals are achromatic. Lime is the one reserved "now" accent.
+   Every gray/role below is a token from the spec's swatches.svg; nothing here is a one-off hex. */
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("fonts/AtkinsonHyperlegibleNext-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("fonts/AtkinsonHyperlegibleNext-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("fonts/AtkinsonHyperlegibleNext-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Mono"; src: url("fonts/AtkinsonHyperlegibleMono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Mono"; src: url("fonts/AtkinsonHyperlegibleMono-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 :root {
-  --bg: #101215; --panel: #181b21; --panel2: #222833; --line: #3a4252; --line2: #566176; --cur: #2b3345;
-  --text: #eef0f4; --soft: #cfd6e4; --muted: #a9b2c2;
-  --accent: #ffd166;
-  --r: #c8242f; --t3: #ffa51f; --t5: #5fd08f; --t7: #2f52d9; --t9: #c3a0f5; --mel: #22c3d6;
-  --ink: #0b0d10; --key-w: #e8e5de; --key-b: #1a1d23;
-  --font: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", "Segoe UI", Inter, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --fs-xs: 12px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 22px; --fs-xl: 32px; --fs-chord: 56px;
+  /* neutrals — achromatic only (R=G=B) */
+  --ground:  #0A0A0A; --surface: #161616; --key-w: #141414; --key-b: #000000;
+  --rule-1:  #2E2E2E; --rule-2: #636363;  --rule-3: #8F8F8F; --rule-4: #F2F2F2;
+  --ink-hi:  #F2F2F2; --ink-mid: #B8B8B8; --ink-lo: #8F8F8F;
+  /* chord-tone roles — keyboard keys + 8px role swatches only */
+  --role-1: #FFFFFF; --role-3: #FFC233; --role-5: #3DD68C; --role-7: #3F7FFF; --role-9: #D4B3FF; --melody: #FF5CC8;
+  /* feedback + time */
+  --wrong: #FF4433; --accent: #C8F03C; --on-color: #000000;
+  /* legacy aliases (kept so the rest of the file reads the same token names it always has) */
+  --bg: var(--ground); --panel: var(--surface); --panel2: #1c1c1c; --line: var(--rule-2); --line2: var(--rule-3); --cur: #202020;
+  --text: var(--ink-hi); --soft: var(--ink-mid); --muted: var(--ink-lo);
+  --r: var(--role-1); --t3: var(--role-3); --t5: var(--role-5); --t7: var(--role-7); --t9: var(--role-9); --mel: var(--melody);
+  --ink: var(--on-color);
+  --font: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  /* type scale: ratio 4:3, base 16 (docs/v3/DESIGN-SYSTEM.md §3) */
+  --fs-1: 12px; --fs-2: 16px; --fs-3: 21px; --fs-4: 28px; --fs-5: 38px; --fs-6: 50px; --fs-7: 67px;
+  --fs-xs: var(--fs-1); --fs-sm: var(--fs-1); --fs-md: var(--fs-2); --fs-lg: var(--fs-3); --fs-xl: var(--fs-4); --fs-chord: var(--fs-6);
   --ctl: 44px; --ctl1: 44px;
   font-family: var(--font);
   color-scheme: dark;
 }
+.silk { font-family: var(--mono); font-weight: 700; font-size: var(--fs-1); line-height: 16px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-lo); }
+.mono, .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-padding-top: var(--sticky-h, 260px); }
@@ -20,11 +38,11 @@ body { margin: 0; background: var(--bg); color: var(--text); font-size: var(--fs
 button, select, input { font: inherit; color: inherit; }
 button { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; min-height: var(--ctl); cursor: pointer; }
 button:hover { border-color: var(--line2); }
-:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 4px var(--ink); }
+:focus-visible { outline: 2px solid var(--ink-hi); outline-offset: 2px; box-shadow: 0 0 0 4px var(--ink); }
 .muted { color: var(--muted); font-size: var(--fs-sm); }
 .sr { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .ic { width: 20px; height: 20px; fill: currentColor; flex: none; vertical-align: middle; }
-kbd, dt { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: var(--fs-xs); font-weight: 700; background: #12151a; border: 1px solid var(--line2); border-radius: 4px; padding: 0 5px; color: var(--soft); }
+kbd, dt { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: var(--fs-xs); font-weight: 700; background: var(--ground); border: 1px solid var(--line2); border-radius: 4px; padding: 0 5px; color: var(--soft); }
 
 /* ---------- work area: chart + info panel ---------- */
 .work { display: block; }
@@ -42,17 +60,17 @@ kbd, dt { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 
 .itones { font-size: var(--fs-md); color: var(--text); }
 .itones b { font-size: var(--fs-lg); margin: 0 1px; }
 .ifall { font-size: var(--fs-md); color: var(--soft); border-left: 3px solid var(--accent); padding-left: 8px; }
-.infochange { margin: 10px 0 0; padding: 6px 10px; background: #2f3646; border: 1px solid var(--line2); border-radius: 8px; font-size: var(--fs-sm); font-weight: 700; }
+.infochange { margin: 10px 0 0; padding: 6px 10px; background: color-mix(in srgb, var(--rule-3) 20%, var(--surface)); border: 1px solid var(--line2); border-radius: 8px; font-size: var(--fs-sm); font-weight: 700; }
 .ribbon { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 3px; }
 .rarrow { color: var(--muted); }
-.rcenter { display: flex; flex-direction: column; align-items: center; gap: 0; min-height: 48px; min-width: 50px; padding: 2px 6px; border-top: 5px solid var(--zc); line-height: 1.15; }
+.rcenter { display: flex; flex-direction: column; align-items: center; gap: 0; min-height: 48px; min-width: 50px; padding: 2px 6px; border-top: 1px solid var(--rule-3); line-height: 1.15; }
 .rname { font-size: var(--fs-md); font-weight: 800; }
 .rbars { font-size: var(--fs-xs); color: var(--muted); }
-.rcenter.cur { background: var(--cur); border-color: #cdd3df; box-shadow: inset 0 0 0 2px #cdd3df; }
+.rcenter.cur { background: var(--cur); border-color: var(--ink-hi); box-shadow: inset 0 0 0 2px var(--ink-hi); }
 .rcenter.cur .rbars { color: var(--text); }
 .glist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .gitem { display: block; width: 100%; text-align: left; padding: 5px 10px; line-height: 1.25; }
-.gitem.cur { background: var(--cur); border-color: #cdd3df; box-shadow: inset 3px 0 0 var(--accent); }
+.gitem.cur { background: var(--cur); border-color: var(--ink-hi); box-shadow: inset 3px 0 0 var(--accent); }
 .gtop { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-xs); color: var(--muted); font-weight: 700; }
 .gitem.cur .gtop { color: var(--soft); }
 .gchords { display: block; font-size: var(--fs-md); font-weight: 700; white-space: normal; }
@@ -71,13 +89,25 @@ kbd, dt { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 
   body.photo-open .shell { display: grid; grid-template-columns: minmax(0, 1fr) 460px; align-items: start; }
   body.photo-open .info { display: none; }
   body.photo-open .work { grid-template-columns: minmax(0, 1fr); }
-  body.photo-open .photo { display: block; position: sticky; top: 0; height: 100vh; overflow: auto; background: #0d0f12; border-left: 1px solid var(--line); padding: 10px; }
+  body.photo-open .photo { display: block; position: sticky; top: 0; height: 100vh; overflow: auto; background: var(--ground); border-left: 1px solid var(--line); padding: 10px; }
   .photo img { width: 100%; height: auto; border-radius: 8px; display: block; margin-top: 8px; }
 }
 
 /* ---------- sticky play header ---------- */
-.sticky { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); padding: 5px 10px 5px; }
-.sticky::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--zf, transparent); opacity: 0; pointer-events: none; }
+.sticky { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 2px solid var(--rule-3); padding: 7px 10px 2px; }
+/* header modules: a small uppercase silkscreen label sitting on the frame line (docs/v3/DESIGN-SYSTEM.md §1.4, §8).
+   Kept deliberately tight (2px padding, 7px label offset) so the module frames do not blow the sticky-header-height
+   budget fixed in docs/decisions/ui-changes-v2.md - the new voice rails already spend some of that budget. */
+/* Module frames only earn their keep as visual grouping once they sit side by side in one row (>=1100px,
+   where .ctls goes flat/flex, see below). Below that they'd only add rows' worth of border+padding+label to an
+   already-tight header, so they're bare/unframed groups there (QA: header-height root cause). */
+.module { position: relative; }
+@media (min-width: 1100px) {
+  .module { border: 1px solid var(--rule-3); padding: 2px 6px; margin-top: 3px; }
+  .module::before { content: attr(data-label); position: absolute; top: -7px; left: 6px; background: var(--surface); padding: 0 3px; font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: .06em; color: var(--ink-lo); text-transform: uppercase; line-height: 1; }
+  .stage .module::before, .kwrap .module::before { background: var(--ground); }
+}
+.sticky::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--accent); opacity: 0; pointer-events: none; }
 .sticky.zchange::before { animation: zstripe 1.2s ease-out; }
 @keyframes zstripe { 0% { opacity: 1; } 70% { opacity: .9; } 100% { opacity: 0; } }
 .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
@@ -86,13 +116,13 @@ kbd, dt { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 
 .grp { display: flex; align-items: center; gap: 2px; }
 .sq { min-width: 40px; padding: 0 6px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
 .sq.w { min-width: 46px; }
-button.primary { background: var(--accent); color: #1a1500; border-color: var(--accent); font-weight: 800; min-width: 84px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+button.primary { background: var(--accent); color: var(--on-color); border-color: var(--accent); font-weight: 800; min-width: 84px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 body.playing button.primary { background: var(--panel2); color: var(--accent); border-color: var(--accent); }
 select, input[type=number] { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 0 4px; min-height: var(--ctl); }
 select { cursor: pointer; }
 input[type=number] { width: 46px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
 input[type=number]::-webkit-inner-spin-button { display: none; }
-input[type=range] { accent-color: #cdd3df; }
+input[type=range] { accent-color: var(--ink-hi); }
 .tempo { gap: 1px; }
 .tempo #bpm { display: none; width: 120px; margin-left: 6px; }
 #key { font-weight: 800; min-width: 58px; font-size: var(--fs-md); }
@@ -105,7 +135,10 @@ input[type=range] { accent-color: #cdd3df; }
 .chips { display: flex; gap: 4px; }
 .chip { min-width: 44px; min-height: 44px; padding: 0 10px; font-size: var(--fs-sm); font-weight: 700; }
 .chip .l { display: none; }
-.chip.on { background: #dfe3ea; color: var(--ink); border-color: #dfe3ea; }
+.chip.on { background: var(--ink-hi); color: var(--ink); border-color: var(--ink-hi); }
+.melpill.on { background: var(--mel); color: var(--on-color); border-color: var(--mel); }
+.keydelta { font-size: var(--fs-1); color: var(--ink-lo); margin-left: 4px; white-space: nowrap; }
+#keyhome:disabled { opacity: .4; cursor: default; }
 .lvl { gap: 4px; flex: 1 1 200px; min-width: 0; max-width: 400px; }
 .face { flex: 1; min-width: 0; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 2px 8px; line-height: 1.15; }
 .face .l1 { display: flex; gap: 6px; align-items: baseline; min-width: 0; font-size: var(--fs-sm); font-weight: 700; }
@@ -114,16 +147,18 @@ input[type=range] { accent-color: #cdd3df; }
 .face .l2 { display: flex; gap: 6px; align-items: center; min-width: 0; font-size: var(--fs-xs); color: var(--muted); }
 .face .why { display: none; }
 
-.stchip { font-size: var(--fs-xs); font-weight: 700; line-height: 16px; padding: 0 6px; border-radius: 4px; border: 1px solid; white-space: nowrap; flex: none; background: transparent; }
-.st-verified { color: #8ee6b2; border-color: #3f8f63; }
+/* Level/status is read in words, not guessed from a hue (docs/v3/DESIGN-SYSTEM.md §2.2 "level status"): a border-weight/style
+   ladder, never a colour. VERIFIED = solid ink-hi. CONVENTION = solid rule-3. GENERIC = dotted rule-2. EXPERIMENTAL = dashed ink-hi. */
+.stchip { font-family: var(--mono); font-size: var(--fs-1); font-weight: 700; line-height: 16px; padding: 0 6px; border-radius: 0; border: 1px solid; white-space: nowrap; flex: none; background: transparent; color: var(--ink-mid); }
+.st-verified { color: var(--ink-hi); border-color: var(--ink-hi); }
 .st-verified::before { content: '✓ '; }
-.st-convention { color: #b9cdfa; border-color: #5d78b8; }
-.st-generic { color: var(--muted); border-color: var(--line2); }
-.st-experimental { color: #ffd2a0; border-color: #c98d3f; border-style: dashed; background: #2b2216; }
+.st-convention { color: var(--ink-mid); border-color: var(--rule-3); }
+.st-generic { color: var(--ink-lo); border-color: var(--rule-2); border-style: dotted; }
+.st-experimental { color: var(--ink-hi); border-color: var(--ink-hi); border-style: dashed; background: transparent; }
 .st-experimental::before { content: '! '; }
 
-.levelcap { display: flex; gap: 8px; align-items: center; font-size: var(--fs-xs); line-height: 18px; padding: 3px 2px 0; color: var(--soft); min-width: 0; }
-.levelcap .note { color: #ffd9ae; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.levelcap { display: flex; gap: 8px; align-items: center; font-size: var(--fs-1); line-height: 18px; padding: 3px 2px 0; color: var(--soft); min-width: 0; }
+.levelcap .note { color: var(--ink-hi); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .levelcap[data-full="1"] .note { white-space: normal; overflow: visible; }
 .levelcap .more { min-height: 18px; line-height: 16px; padding: 0 6px; font-size: var(--fs-xs); font-weight: 700; border: 0; background: none; color: var(--soft); text-decoration: underline; flex: none; }
 .capfull { left: 10px; right: 10px; max-width: 560px; }
@@ -132,11 +167,11 @@ input[type=range] { accent-color: #cdd3df; }
 .legend { display: none; align-items: center; gap: 2px 10px; font-size: var(--fs-xs); color: var(--soft); margin-left: auto; padding-right: 4px; }
 .legend.big { display: flex; flex-wrap: wrap; margin: 4px 0 8px; font-size: var(--fs-sm); gap: 6px 14px; }
 .lg { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; white-space: nowrap; }
-.sw { width: 16px; height: 14px; border-radius: 3px; border: 1.5px solid #eef0f4; display: inline-block; }
+.sw { width: 16px; height: 14px; border-radius: 3px; border: 1.5px solid var(--ink-hi); display: inline-block; }
 .lg-R .sw { background: var(--r); } .lg-3 .sw { background: var(--t3); } .lg-5 .sw { background: var(--t5); }
 .lg-7 .sw { background: var(--t7); } .lg-9 .sw { background: var(--t9); } .lg-M .sw { background: var(--mel); border-radius: 50%; }
 .lg-13 .sw { background: var(--t5); border-style: dashed; }
-.lg-oct .sw { background: repeating-linear-gradient(45deg, #d9f3f1 0 3px, #0e8f88 3px 6px); border-color: #0b7a75; border-style: dashed; }
+.lg-oct .sw { background: repeating-linear-gradient(45deg, var(--rule-3) 0 3px, var(--ground) 3px 6px); border-color: var(--rule-3); border-style: dashed; }
 
 /* ---------- band: chord, next, beats ---------- */
 .band { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 2px 10px; margin-top: 4px; }
@@ -151,11 +186,10 @@ input[type=range] { accent-color: #cdd3df; }
 .rnmain { font-size: var(--fs-lg); font-weight: 700; color: var(--soft); line-height: 1.1; }
 .rnalt { font-size: var(--fs-xs); color: var(--muted); }
 .zoneline { display: flex; align-items: center; gap: 5px; font-size: var(--fs-sm); color: var(--text); white-space: nowrap; }
-.zoneline i { width: 10px; height: 10px; border-radius: 2px; flex: none; }
-.zoneline.cue { background: #2f3646; border: 1px solid var(--line2); border-radius: 6px; padding: 0 6px; font-weight: 700; align-self: flex-start; }
+.zoneline.cue { background: color-mix(in srgb, var(--rule-3) 20%, var(--surface)); border: 1px solid var(--line2); border-radius: 6px; padding: 0 6px; font-weight: 700; align-self: flex-start; }
 .tags { display: flex; flex-wrap: wrap; gap: 2px 4px; }
 .tag { font-size: var(--fs-xs); border: 1px solid var(--line2); border-radius: 4px; padding: 0 6px; color: var(--soft); line-height: 16px; white-space: nowrap; }
-.tag.off { border-color: #c98d3f; color: #ffd2a0; }
+.tag.off { border-color: var(--wrong); color: var(--wrong); }
 
 .next { flex: 0 1 222px; min-width: 0; border: 1.5px dashed var(--line2); border-radius: 10px; padding: 3px 8px; display: flex; flex-direction: column; justify-content: center; }
 .next.none { opacity: .6; }
@@ -172,7 +206,7 @@ input[type=range] { accent-color: #cdd3df; }
 
 .beatwrap { position: relative; flex: 0 0 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
 .beats { display: flex; gap: 5px; }
-.beats i { width: 24px; height: 24px; border-radius: 50%; background: #2a303c; border: 2px solid #5b6680; font: normal 700 var(--fs-xs)/20px var(--font); text-align: center; color: var(--soft); }
+.beats i { width: 24px; height: 24px; border-radius: 50%; background: var(--rule-1); border: 2px solid var(--rule-3); font: normal 700 var(--fs-xs)/20px var(--font); text-align: center; color: var(--soft); }
 .beats i:first-child { border-radius: 6px; }
 .beats i.on { background: var(--accent); border-color: var(--accent); color: var(--ink); }
 .beats i.idle { border-color: var(--accent); }
@@ -182,65 +216,79 @@ input[type=range] { accent-color: #cdd3df; }
 body.countin .bigcount { display: flex; }
 body.countin .chart { opacity: .45; }
 
-/* ---------- keyboard ---------- */
+/* ---------- keyboard: a diagrammatic line keyboard (docs/v3/DESIGN-SYSTEM.md §5) ---------- */
 .kwrap { position: relative; margin-top: 4px; }
-.kbd { --kh: 92px; max-width: 880px; margin: 0 auto; border-top: 3px solid #7a1f27; border-radius: 10px 10px 6px 6px; overflow: hidden; background: var(--ink); line-height: 0; }
-.kbd-svg { display: block; }
-.key .body { stroke: #20242c; stroke-width: 1; }
+.kbd { --kh: 92px; max-width: 880px; margin: 0 auto; border-top: 2px solid var(--rule-3); border-bottom: 1px solid var(--rule-2); border-radius: 0; overflow: hidden; background: var(--ground); line-height: 0; }
+.kbd-svg { display: block; shape-rendering: crispEdges; }
+.key .body { stroke: var(--rule-2); stroke-width: 1; }
 .key.white .body { fill: var(--key-w); }
-.key.black .body { fill: var(--key-b); stroke: var(--ink); }
-.key text { pointer-events: none; font-weight: 700; font-family: var(--font); }
-.key .deg { fill: var(--ink); }
-.key .nm { fill: var(--ink); }
-.key .nxA, .key .nxB, .key .in13, .key .rootmk, .key .melring, .key .dot, .key .xbadge, .key .obadge { display: none; pointer-events: none; }
-.key.on .body, .key.mel .body { stroke: var(--ink); stroke-width: 2.5; }
+.key.black .body { fill: var(--key-b); stroke: var(--rule-3); }
+.key text { pointer-events: none; font-weight: 700; font-family: var(--mono); }
+.key .deg { fill: var(--on-color); }
+.key .nm { fill: var(--on-color); font-family: var(--font); }
+.key .nxB, .key .in13, .key .rootmk, .key .melring, .key .dot, .key .xbadge, .key .obadge { display: none; pointer-events: none; }
+.key.on .body, .key.mel .body { stroke: var(--on-color); stroke-width: 2; }
 .key.role-R .body { fill: var(--r); } .key.role-3 .body { fill: var(--t3); }
 .key.role-5 .body, .key.role-13 .body { fill: var(--t5); }
 .key.role-7 .body { fill: var(--t7); } .key.role-9 .body { fill: var(--t9); }
-.key.role-R text, .key.role-7 text { fill: #fff; }
 .key.mel:not(.on) .body { fill: var(--mel); }
-.key.mel .melring { display: block; fill: none; stroke: var(--ink); stroke-width: 2.5; }
-.key.mel.role-R .melring, .key.mel.role-7 .melring { stroke: #fff; }
-.key.role-R .rootmk { display: block; fill: #fff; stroke: var(--ink); stroke-width: 1.5; }
-.key.role-13 .in13 { display: block; fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 3 3; }
-.key.next:not(.on) .body { fill: #cdc9c0; }
-.key.black.next:not(.on) .body { fill: #343a46; }
-.key.next:not(.on) .nxA { display: block; fill: none; stroke: var(--ink); stroke-width: 4; }
-.key.next:not(.on) .nxB { display: block; fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 6 4; }
-.key.next:not(.on) .deg { font-size: 14px; }
-.key.black.next:not(.on) .deg { fill: #fff; }
-.key.pressed .dot, .key.wrong .dot, .key.octave .dot { display: block; fill: #9fb8ff; stroke: var(--ink); stroke-width: 2; }
-.key.on.pressed .dot { fill: #fff; }
-.key.wrong .body { fill: #ffd0d2; stroke: var(--r); stroke-width: 3; }
-.key.black.wrong .body { fill: #8a2c33; }
+.key.mel .melring { display: block; fill: none; stroke: var(--on-color); stroke-width: 2.5; }
+/* unverified melody guess: hollow/dashed ring instead of the solid ring used for the verified notes (never colour alone) */
+/* QA: a 2px dash on an ~8px ring was imperceptible at natural size. A guess note now gets a visibly coarser
+   dash AND a distinct glyph (the "?" in its label, set in keyboard.js) - never relying on the stroke pattern alone. */
+.key.mel.mel-guess .melring { stroke-dasharray: 6 4; stroke-width: 2; }
+.key.mel.mel-guess .nm { font-style: italic; }
+.key.role-R .rootmk { display: block; fill: var(--on-color); }
+.key.role-13 .in13 { display: block; fill: none; stroke: var(--on-color); stroke-width: 2; stroke-dasharray: 3 3; }
+.key.next:not(.on) .nxB { display: block; fill: none; stroke: var(--ink-hi); stroke-width: 2; stroke-dasharray: 4 3; }
+.key.next:not(.on) .deg, .key.next:not(.on) .nm { fill: var(--ink-hi); font-size: 14px; }
+.key.black.next:not(.on) .deg, .key.black.next:not(.on) .nm { fill: var(--ink-hi); }
+/* QA round 2: a next-preview key that is also a melody key keeps its light --mel fill even while unpressed, so the
+   light ink-hi label above (meant for a plain dark key) drops to ~2.5:1 on the pink. Pure black reads >=7.6:1 here. */
+.key.mel.next:not(.on) .deg, .key.mel.next:not(.on) .nm { fill: var(--on-color); }
+.key.pressed .dot, .key.wrong .dot, .key.octave .dot { display: block; fill: var(--ink-hi); stroke: var(--on-color); stroke-width: 1.5; }
+.key.on.pressed .dot { fill: var(--on-color); stroke: var(--ink-hi); }
+.key.wrong .body { fill: var(--wrong); }
 .key.wrong .xbadge { display: block; }
-.key .xbadge circle { fill: #fff; stroke: var(--r); stroke-width: 2; }
-.key .xbadge text { fill: var(--r); }
-/* chord tone pressed in another octave: hatched teal (a pattern, no solid role colour), dashed edge, 16px arrow badge (never colour alone) */
-.key.octave .body { fill: url(#octpat); stroke: #0b7a75; stroke-width: 3; stroke-dasharray: 5 3; }
-.key.black.octave .body { fill: url(#octpatb); }
+.key .xbadge rect { fill: var(--on-color); stroke: var(--on-color); stroke-width: 2; }
+.key .xbadge text { fill: var(--ink-hi); }
+/* chord tone pressed in another octave: hatched role colour (a pattern, never a solid fill), ⇅ badge, square plate so the numeral stays readable */
+.key.octave .body { stroke-width: 0; }
+.key.octave.role-R .body { fill: url(#h-R); } .key.octave.role-3 .body { fill: url(#h-3); }
+.key.octave.role-5 .body, .key.octave.role-13 .body { fill: url(#h-5); }
+.key.octave.role-7 .body { fill: url(#h-7); } .key.octave.role-9 .body { fill: url(#h-9); }
+.key.octave.role-M .body { fill: url(#h-M); }
 .key.octave .obadge { display: block; }
-.key .obadge circle { fill: #fff; stroke: #0b7a75; stroke-width: 2; }
-.key .obadge text { fill: #064e4a; font-weight: 800; }
+.key .obadge rect { fill: var(--on-color); stroke: var(--ink-hi); stroke-width: 1.5; }
+.key .obadge text { fill: var(--ink-hi); font-weight: 800; }
 .key.octave .oct, .key.octave .octbar { display: none; }
-/* octave bands */
-.bandbg { fill: #1b2029; }
-.bandbg.tgt { fill: #3b3421; }
-.bandlab { fill: var(--soft); font-weight: 800; font-family: var(--font); }
-.bandhint { fill: var(--accent); font-weight: 700; font-family: var(--font); }
-.bandbar { fill: transparent; }
-.bandbar.tgt { fill: var(--accent); }
-.octtint { fill: var(--accent); opacity: .10; pointer-events: none; }
-.octtint.low { opacity: .16; }
-.octdiv { stroke: #7f8aa0; stroke-width: 2; pointer-events: none; }
+.hatchA { fill: var(--rule-3); } .hatchB { fill: var(--key-w); }
+.hatchA.role-R { fill: var(--r); } .hatchA.role-3 { fill: var(--t3); } .hatchA.role-5, .hatchA.role-13 { fill: var(--t5); }
+.hatchA.role-7 { fill: var(--t7); } .hatchA.role-9 { fill: var(--t9); } .hatchA.role-M { fill: var(--mel); }
+/* octave bands: silkscreen labels, no tint fill */
+.bandbg { fill: transparent; }
+.bandbg.tgt { fill: transparent; }
+.bandlab { fill: var(--ink-lo); font-weight: 700; font-family: var(--mono); letter-spacing: .04em; }
+.bandhint { fill: var(--ink-hi); font-weight: 700; font-family: var(--mono); }
+.bandbar { fill: var(--rule-2); }
+.bandbar.tgt { fill: var(--ink-hi); }
+.octtint { fill: none; pointer-events: none; }
+.octdiv { stroke: var(--ink-mid); stroke-width: 1; pointer-events: none; }
+/* voice rails: BASS / VOICING / MELODY, under the keybed */
+.rails { pointer-events: none; }
+.raillab { fill: var(--ink-lo); font-family: var(--mono); font-weight: 700; letter-spacing: .04em; }
+.rail { fill: var(--rule-1); }
+.rail.on.role-R { fill: var(--r); } .rail.on.role-3 { fill: var(--t3); } .rail.on.role-5, .rail.on.role-13 { fill: var(--t5); }
+.rail.on.role-7 { fill: var(--t7); } .rail.on.role-9 { fill: var(--t9); } .rail.on.role-M { fill: var(--mel); }
+.rail.on.role-M.guess { fill: none; stroke: var(--mel); stroke-width: 1; stroke-dasharray: 2 2; }
 /* edge chips: notes outside C3-C6 (beside the keyboard on wide screens, over its bottom corners on narrow ones) */
 .kedge-l, .kedge-r { display: flex; flex-direction: column; gap: 3px; min-width: 0; line-height: 1; }
 .kedge-r { align-items: flex-start; }
 .kedge-l { align-items: flex-end; }
-.echip { font-size: var(--fs-xs); font-weight: 700; line-height: 18px; padding: 0 8px; border-radius: 9px; white-space: nowrap; border: 1.5px solid #c98d3f; color: #ffd9ae; background: #2b2216; }
-.echip.pressed.neutral { border-color: #8d98ad; color: var(--soft); background: #1f2430; }
-.echip.pressed.bad { border-color: var(--r); color: #ffd0d2; background: #3a1a1e; }
-.echip.pressed.oct { border-color: #2fb3aa; color: #bff3ee; background: #0f2f2d; border-style: dashed; }
+.echip { font-family: var(--mono); font-size: var(--fs-1); font-weight: 700; line-height: 18px; padding: 0 8px; border-radius: 0; white-space: nowrap; border: 1px solid var(--ink-hi); color: var(--ink-hi); background: transparent; }
+.echip.pressed.neutral { border-color: var(--rule-3); color: var(--soft); background: transparent; }
+.echip.pressed.bad { border-color: var(--wrong); color: var(--wrong); background: transparent; }
+.echip.pressed.oct { border-color: var(--rule-3); color: var(--ink-mid); background: transparent; border-style: dashed; }
 .kwrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 6px; }
 .kwrap .kbd { grid-column: 1 / -1; }
 .kwrap .kedge-l { grid-column: 1; align-items: flex-start; margin-top: 2px; } .kwrap .kedge-r { grid-column: 2; align-items: flex-end; margin-top: 2px; }
@@ -249,13 +297,13 @@ body.countin .chart { opacity: .45; }
 
 /* ---------- key-centre map ---------- */
 .zwrap { position: relative; margin-top: 4px; }
-.zmap { position: relative; display: flex; height: 24px; border-radius: 6px; overflow: hidden; background: var(--panel); }
-.zseg { flex-basis: 0; min-height: 0; min-width: 0; border: 0; border-radius: 0; background: color-mix(in srgb, var(--zc) 20%, var(--panel)); color: var(--soft); border-right: 2px solid var(--bg); padding: 0; display: flex; align-items: center; justify-content: center; font-size: var(--fs-xs); font-weight: 700; }
+.zmap { position: relative; display: flex; height: 24px; border-radius: 0; overflow: hidden; background: none; border-top: 1px solid var(--rule-2); border-bottom: 1px solid var(--rule-2); }
+.zseg { flex-basis: 0; min-height: 0; min-width: 0; border: 0; border-radius: 0; background: none; color: var(--ink-mid); font-family: var(--mono); border-right: 1px solid var(--rule-2); padding: 0; display: flex; align-items: center; justify-content: center; font-size: var(--fs-xs); font-weight: 700; }
 .zseg:last-of-type { border-right: 0; }
-.zseg.active { background: var(--zc); color: var(--ink); }
+.zseg.active { color: var(--ink-hi); font-weight: 700; box-shadow: inset 0 2px 0 var(--ink-hi); }
 .zlabel { pointer-events: none; }
-.zhead { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--accent); pointer-events: none; transition: left .08s linear; }
-.zflash { position: absolute; inset: 0; border-radius: 6px; opacity: 0; pointer-events: none; }
+.zhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); pointer-events: none; transition: left .08s linear; }
+.zflash { position: absolute; inset: 0; border-radius: 0; opacity: 0; pointer-events: none; }
 .zflash.go { animation: zstripe 1s ease-out; }
 
 /* ---------- popovers ---------- */
@@ -266,51 +314,73 @@ body.countin .chart { opacity: .45; }
 .pop h2:first-child { margin-top: 0; }
 .srow { display: flex; flex-wrap: wrap; gap: 2px 18px; align-items: center; margin: 6px 0; }
 .srow label { display: flex; align-items: center; gap: 8px; min-height: 34px; }
-input[type=checkbox] { width: 20px; height: 20px; accent-color: #cdd3df; flex: none; }
+input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--ink-hi); flex: none; }
 .srow button { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
-button.recording { background: var(--r); border-color: var(--r); color: #fff; }
+button.recording { background: var(--wrong); border-color: var(--wrong); color: var(--ink-hi); }
 .lm { display: block; width: 100%; text-align: left; margin: 0 0 4px; padding: 6px 10px; }
-.lm.sel { border-color: #cdd3df; background: var(--cur); }
+.lm.sel { border-color: var(--ink-hi); background: var(--cur); }
 .lmtop { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
 .lmname { font-weight: 700; font-size: var(--fs-md); }
 .lmwhy { display: block; color: var(--muted); font-size: var(--fs-sm); margin-top: 1px; }
-.lmnote { display: block; color: #ffd9ae; font-size: var(--fs-xs); margin-top: 2px; }
+.lmnote { display: block; color: var(--ink-hi); font-size: var(--fs-xs); margin-top: 2px; }
 dl.keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 6px 0; align-items: center; }
 dl.keys dt { justify-self: start; }
 dl.keys dd { margin: 0; font-size: var(--fs-sm); }
 
-/* ---------- chart ---------- */
+/* ---------- chart: a ruled table, one system = 4 bars, no gaps, no connectors (docs/v3/DESIGN-SYSTEM.md §4) ---------- */
 main { padding: 10px 10px 60px; }
-.chart { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(112px, auto); gap: 8px; transition: opacity .15s; }
-.bar { --gc: color-mix(in srgb, var(--zc) 80%, var(--bg)); container-type: inline-size; position: relative; display: flex; flex-direction: column; text-align: left; font: inherit; color: inherit; padding: 8px 8px 6px; background: var(--panel); border: 1px solid var(--line); border-top: 5px solid var(--zc); border-radius: 8px; min-height: 112px; }
-.bar:hover { background: var(--panel2); }
+.chart { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(112px, auto); gap: 0; transition: opacity .15s; border-top: 1px solid var(--rule-2); border-right: 1px solid var(--rule-2); background: none; }
+.bar { container-type: inline-size; position: relative; display: flex; flex-direction: column; text-align: left; font: inherit; color: inherit; padding: 6px 8px 6px; background: transparent; border: 0; border-left: 1px solid var(--rule-2); border-bottom: 1px solid var(--rule-2); border-radius: 0; min-height: 112px; }
+.bar.zone-start { border-left-width: 2px; border-left-color: var(--rule-3); }
+.bar.sec-start { border-left-color: transparent; }
+.bar.sec-start::before, .bar.sec-start::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-left: 1px solid var(--ink-hi); }
+.bar.sec-start::after { left: 4px; }
+.bar:hover { background: color-mix(in srgb, var(--rule-1) 55%, transparent); }
 .bar:focus-visible { outline-offset: -3px; }
-.bar.current { background: var(--cur); border-color: #8d98ad; box-shadow: inset 0 0 0 2px #cdd3df; }
-.barnum { position: absolute; right: 6px; top: 2px; font-size: var(--fs-xs); color: var(--muted); }
-.secchip { position: absolute; left: 0; top: 0; background: var(--zc); color: var(--ink); font-size: var(--fs-xs); font-weight: 800; padding: 0 7px; border-radius: 0 0 6px 0; line-height: 16px; }
-.chords { display: flex; gap: 6px; margin-top: 14px; flex: 1; align-items: flex-start; }
-.chord { flex: 1 1 0; min-width: 0; padding: 1px 3px 3px; border-radius: 6px; display: block; }
+.bar.current { box-shadow: inset 0 0 0 2px var(--ink-hi); }
+.lane-a { display: flex; align-items: center; gap: 6px; height: 16px; }
+.secchip { font-family: var(--mono); font-size: var(--fs-1); font-weight: 800; background: var(--ink-hi); color: var(--on-color); padding: 0 6px; line-height: 16px; flex: none; }
+.keylab { font-family: var(--mono); font-size: var(--fs-1); font-weight: 700; color: var(--ink-mid); letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barnum { font-family: var(--mono); font-size: var(--fs-1); color: var(--ink-lo); margin-left: auto; flex: none; }
+.bar.current .barnum { color: var(--ink-hi); font-weight: 700; }
+.lane-b { position: relative; height: 14px; }
+.bar.in-group .lane-b::before { content: ''; position: absolute; left: 0; right: 0; top: 7px; border-top: 1px solid var(--rule-3); }
+.bar.in-group.g-start .lane-b::before { left: 8px; }
+.bar.in-group.g-end:not(.g-cont) .lane-b::before { right: 8px; }
+.bar.in-group.g-start .lane-b::after, .bar.in-group.g-end:not(.g-cont) .lane-b::after { content: ''; position: absolute; top: 7px; width: 1px; height: 6px; background: var(--rule-3); }
+.bar.in-group.g-start .lane-b::after { left: 8px; }
+.bar.in-group.g-end:not(.g-cont) .lane-b::after { left: auto; right: 8px; }
+.bar.active-group .lane-b::before, .bar.active-group .lane-b::after { background: var(--accent); }
+.glabel { position: absolute; left: 8px; top: -2px; font-family: var(--mono); font-size: var(--fs-1); font-weight: 700; color: var(--ink-mid); background: var(--ground); padding: 0 3px; white-space: nowrap; max-width: calc(100% - 12px); overflow: hidden; text-overflow: ellipsis; }
+.bar:not(.g-first) .glabel { display: none; }
+.bar.active-group .glabel { color: var(--accent); }
+.chords { display: flex; gap: 6px; margin-top: 2px; flex: 1; align-items: flex-start; }
+.chord { flex: 1 1 0; min-width: 0; padding: 1px 3px 3px; border-radius: 0; display: block; }
 .cname { display: block; font-size: var(--fs-lg); font-weight: 700; white-space: nowrap; line-height: 1.15; }
-.rn { display: block; font-size: var(--fs-sm); color: var(--soft); min-height: 18px; white-space: nowrap; }
+.rn { display: block; font-family: var(--mono); font-size: var(--fs-1); color: var(--soft); min-height: 16px; white-space: nowrap; }
 .rnalt { display: block; font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; }
 .rnalt:empty { display: none; }
 .hide-rn .rn, .hide-rn .rnalt { visibility: hidden; }
-.chord.now { background: color-mix(in srgb, var(--accent) 20%, transparent); box-shadow: inset 0 -3px 0 var(--accent); }
-.chord.next .cname { text-decoration: underline dotted 2px; text-underline-offset: 5px; }
-.foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 2px 6px; margin-top: auto; padding-top: 4px; min-height: 18px; }
-.glabel { font-size: var(--fs-xs); color: var(--soft); flex: 1 1 auto; min-width: 0; font-weight: 700; line-height: 1.2; }
-.bar:not(.g-first) .glabel { display: none; }
+.chord.now { box-shadow: inset 0 -2px 0 var(--accent); }
+.chord.next .cname { text-decoration: none; box-shadow: inset 0 0 0 1px var(--ink-hi); padding: 0 2px; }
+/* lane D: melody piano-roll, collapsed to zero height when melody is off */
+.lane-d { position: relative; height: 0; overflow: visible; }
+.chart.mel-on .lane-d { height: 22px; margin-top: 4px; overflow: visible; }
+.meln { position: absolute; height: 3px; background: var(--mel); border-radius: 0; transform: translateY(-50%); }
+.meln.guess { background: transparent; border-top: 3px dashed var(--mel); height: 0; }
+/* per-note onset dot: a shape, not only a stroke pattern, so the guess/sourced split and the contour's
+   direction both survive at natural size (QA items 2 and 6) */
+.meldot { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--mel); transform: translate(-50%, -50%); }
+.meldot.guess { background: transparent; border: 2px dashed var(--mel); }
+/* lane E: the 4-beat ruler */
+.lane-e { display: flex; align-items: flex-end; height: 12px; margin-top: auto; padding-top: 3px; }
+.bt { flex: 1; position: relative; height: 100%; }
+.bt::before { content: ''; position: absolute; left: 0; bottom: 0; width: 1px; height: 4px; background: var(--rule-2); }
+.bt.b1::before { height: 8px; background: var(--rule-3); }
+.bt.on::after { content: ''; position: absolute; left: 2px; right: 2px; bottom: 0; height: 6px; background: var(--accent); }
 @media (max-width: 720px) { .chart { grid-auto-rows: minmax(124px, auto); } .bar { min-height: 124px; } }
-.dots { display: flex; gap: 4px; flex: none; margin-left: auto; }
-.dots i { width: 9px; height: 9px; border-radius: 50%; background: #8a95ab; }
-.dots i:first-child { border-radius: 2px; }
-.dots i.on { background: var(--accent); }
-.bar.in-group { border-bottom: 5px solid var(--gc); }
-.bar.g-cont::after { content: ''; position: absolute; left: 100%; bottom: -5px; width: 9px; height: 5px; background: var(--gc); }
-.bar.active-group { --gc: var(--accent); }
-.bar.active-group .glabel { color: var(--accent); }
 .hintfoot { margin: 18px 2px 0; }
-@container (max-width: 160px) { .cname { font-size: 17px; } .rn { font-size: var(--fs-xs); } .dots i { width: 8px; height: 8px; } }
+@container (max-width: 160px) { .cname { font-size: var(--fs-2); } .rn { font-size: var(--fs-xs); } }
 
 /* ---------- responsive ---------- */
 @container col (min-width: 700px) { .tempo { margin-right: 4px; } .sq { min-width: 44px; } }
@@ -319,10 +389,10 @@ main { padding: 10px 10px 60px; }
 @container col (min-width: 1700px) { .chip .s { display: none; } .chip .l { display: inline; } }
 @container col (max-width: 599px) { .kmode { display: none; } #levelprev, #levelnext { display: none; } .chip { padding: 0 6px; } .lvl { flex: 1 1 120px; } .chips { gap: 3px; } }
 @container col (min-width: 600px) { .kmode2 { display: none; } }
-@container col (max-width: 560px) { :root { --fs-chord: 44px; } .nshape { display: none; } .next { flex: 0 1 140px; } .nname { font-size: var(--fs-md); } .beatwrap { flex: 0 0 112px; } .cside .rnalt { display: none; } }
-@media (max-width: 519px) { .chart { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bar.g-cont::after { display: none; } }
+@container col (max-width: 560px) { :root { --fs-chord: var(--fs-5); } .nshape { display: none; } .next { flex: 0 1 140px; } .nname { font-size: var(--fs-md); } .beatwrap { flex: 0 0 112px; } .cside .rnalt { display: none; } }
+@media (max-width: 519px) { .chart { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-height: 700px) {
-  :root { --fs-chord: 48px; --ctl1: 40px; }
+  :root { --fs-chord: var(--fs-5); --ctl1: 40px; }
   .kbd { --kh: 62px; }
   .zmap { height: 20px; }
   .sticky { padding-top: 3px; padding-bottom: 3px; }
@@ -337,7 +407,7 @@ main { padding: 10px 10px 60px; }
 @media (min-height: 860px) { .kbd { --kh: 104px; } }
 
 body.cap .kbd { --kh: 72px; }
-@media (max-height: 700px) { body.exp { --fs-chord: 40px; } body.exp .kbd { --kh: 56px; } body.exp .zwrap { display: none; } }
+@media (max-height: 700px) { body.exp { --fs-chord: var(--fs-5); } body.exp .kbd { --kh: 56px; } body.exp .zwrap { display: none; } }
 @media (max-height: 700px) { body.cap .zwrap { display: none; } body.cap:not(.exp) .kbd { --kh: 58px; } }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
@@ -350,6 +420,14 @@ body.cap .kbd { --kh: 72px; }
 .nownotes { font-size: var(--fs-xs); color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .beatwrap .barinfo { display: none; }
 @media (max-width: 1000px) { .face .why { display: none !important; } }
+/* QA header-height fix: the loop chips are a second control route for the Settings popover's own "Loop" select
+   (and the L shortcut) - below 1100px they only cost header space when a non-default loop is actually on. */
+@media (max-width: 1099px) { #loopchips { display: none; } #loopchips[data-active] { display: flex; } }
+/* The per-level caption row (note/status) follows V2's precedent of hiding secondary explanatory text below
+   1000px (it already hid levelwhy there) - but the melody disclosure is independent of it, see .melodycap. */
+@media (max-width: 999px) { #levelcap { display: none !important; } }
+.melodycap { font-size: var(--fs-1); color: var(--ink-mid); margin-left: 4px; }
+.melodycap b { color: var(--mel); font-weight: 700; }
 @media (min-width: 1100px) {
   .ctls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
   .ctl1, .ctl2 { display: contents; }
@@ -380,7 +458,7 @@ body.cap .kbd { --kh: 72px; }
   .ctl2.flow { display: flex; padding: 4px 10px 0; background: var(--bg); }
   .band { margin-top: 3px; }
   .kwrap { margin-top: 3px; }
-  :root { --fs-chord: 42px; }
+  :root { --fs-chord: var(--fs-5); }
   .nownotes { display: none; }
 }
 @media (max-width: 1099px) { .nownotes { display: none; } }

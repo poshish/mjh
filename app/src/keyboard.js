@@ -71,14 +71,18 @@ export class Keyboard {
     const { low, high } = this;
     const whites = [];
     for (let m = low; m <= high; m++) if (!BLACK.has(m % 12)) whites.push(m);
-    const ww = cw / whites.length, bw = Math.min(ww * 0.62, 26), H = kh, BH = Math.round(H * 0.62);
+    const ww = cw / whites.length, bw = Math.min(ww * 0.58, 24), H = kh, BH = Math.round(H * 0.6);
+    const RAILS = 22;   // voice-rail strip under the keybed (bass / voicing / melody, 6px each + 2px gaps)
     this.metrics = { ww, bw, H, BH, whites: whites.length };
-    this.svg = el('svg', { viewBox: `0 0 ${cw} ${STRIP + H}`, width: cw, height: STRIP + H, class: 'kbd-svg', role: 'img', 'aria-label': 'Piano keyboard, C3 to C6' }, this.container);
-    // hatched fills for "right note, other octave" (a pattern, so it can never be mistaken for a solid role colour)
+    this.svg = el('svg', { viewBox: `0 0 ${cw} ${STRIP + H + RAILS}`, width: cw, height: STRIP + H + RAILS, class: 'kbd-svg', role: 'img', 'aria-label': 'Piano keyboard, C3 to C6' }, this.container);
+    // hatched fills for "right note, other octave": a pattern per role colour (never a solid fill, so it can
+    // never be mistaken for the role itself). Colours come from CSS custom properties, not hardcoded hex
+    // (docs/v3/PLAN.md finding (d)) - the two rects are styled by class, the pattern only sets geometry.
     const defs = el('defs', {}, this.svg);
-    for (const [id, a, b] of [['octpat', '#d9f3f1', '#0e8f88'], ['octpatb', '#16413f', '#2fb3aa']]) {
-      const pt = el('pattern', { id, width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
-      el('rect', { width: 8, height: 8, fill: a }, pt); el('rect', { width: 4, height: 8, fill: b }, pt);
+    for (const role of ['R', '3', '5', '7', '9', '13', 'M']) {
+      const pt = el('pattern', { id: 'h-' + role, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+      el('rect', { class: 'hatchA role-' + role, width: 6, height: 6 }, pt);
+      el('rect', { class: 'hatchB role-' + role, width: 3, height: 6 }, pt);
     }
     // octave bands: C3, C4, C5 (C6 is the single top key)
     this.bands = [];
@@ -88,32 +92,36 @@ export class Keyboard {
       const x = i * bandW;
       const bg = el('rect', { class: 'bandbg', x, y: 0, width: bandW, height: STRIP }, strip);
       const t = el('text', { class: 'bandlab', x: x + 7, y: 14, 'font-size': 12 }, strip); t.textContent = 'C' + octOf(m) + (m === 60 ? ' (middle C)' : '');
-      const hint = el('text', { class: 'bandhint', x: x + (m === 60 ? 88 : 30), y: 14, 'font-size': 12 }, strip);
+      // the hint ("play in octave...") sits after the label text, whatever its measured width is (not a guessed
+      // pixel offset) - avoids the two colliding when the font or its letterforms change (QA defect V-4).
+      const labelEnd = t.getBBox().x + t.getBBox().width;
+      const hint = el('text', { class: 'bandhint', x: labelEnd + 10, y: 14, 'font-size': 12 }, strip);
       const bar = el('rect', { class: 'bandbar', x, y: STRIP - 3, width: bandW, height: 3 }, strip);
       this.bands.push({ oct: octOf(m), bg, hint, bar, bandW });
     });
     el('rect', { class: 'bandbg', x: 3 * bandW, y: 0, width: ww, height: STRIP }, strip);
     const keysG = el('g', { transform: `translate(0 ${STRIP})` }, this.svg);
     const wgi = el('g', {}, keysG), bgi = el('g', {}, keysG);
+    const railsG = el('g', { class: 'rails', transform: `translate(0 ${STRIP + H + 2})` }, this.svg);
     this.keys = new Map();
     const fsDeg = Math.min(17, Math.max(12, ww * 0.55));
     const mk = (m, black, x) => {
       const w = black ? bw : ww - 1, h = black ? BH : H, cx = x + w / 2;
       const g = el('g', { class: 'key ' + (black ? 'black' : 'white'), 'data-midi': m }, black ? bgi : wgi);
-      el('rect', { class: 'body', x: x + 1.25, y: 1.25, width: w - 2.5, height: h - 2.5, rx: 4 }, g);
-      el('rect', { class: 'nxA', x: x + 2.5, y: 2.5, width: w - 5, height: h - 5, rx: 3 }, g);
-      el('rect', { class: 'nxB', x: x + 2.5, y: 2.5, width: w - 5, height: h - 5, rx: 3 }, g);
-      el('rect', { class: 'in13', x: x + 5, y: 5, width: w - 10, height: h - 10, rx: 2 }, g);
+      // flat, square-cornered cell (diagrammatic, not a "real" rounded key); white-key separators are plain 1px rules from CSS
+      el('rect', { class: 'body', x, y: 0, width: w, height: h, rx: 0 }, g);
+      el('rect', { class: 'nxB', x: x + 4, y: 4, width: w - 8, height: h - 8, rx: 0 }, g);
+      el('rect', { class: 'in13', x: x + 5, y: 5, width: w - 10, height: h - 10, rx: 0 }, g);
       const degY = black ? 27 : Math.max(h - 50, 32), nameY = black ? 40 : degY + 14, dotY = black ? h - 7 : Math.max(degY + 24, h - 15);
-      el('rect', { class: 'rootmk', x: cx - 5, y: black ? 4 : 5, width: 10, height: 10 }, g);
+      el('rect', { class: 'rootmk', x: cx - 4, y: black ? 4 : 8, width: 8, height: 8 }, g);
       el('circle', { class: 'melring', cx, cy: degY - 6, r: Math.min(13, w / 2 - 1.5) }, g);
       const t1 = el('text', { class: 'deg', x: cx, y: degY, 'text-anchor': 'middle', 'font-size': black ? Math.min(fsDeg, w * 0.9) : fsDeg }, g);
       const t2 = el('text', { class: 'nm', x: cx, y: nameY, 'text-anchor': 'middle', 'font-size': black ? Math.min(12, w * 0.8) : 12 }, g);
-      el('circle', { class: 'dot', cx, cy: dotY, r: black ? 4 : 6 }, g);
+      el('circle', { class: 'dot', cx, cy: dotY, r: black ? 4 : 5 }, g);
       const br = Math.min(10, w / 2 - 1), by = black ? 15 : 17;
       for (const [cn, glyph] of [['xbadge', '✕'], ['obadge', '⇅']]) {
         const b = el('g', { class: cn }, g);
-        el('circle', { cx, cy: by, r: br }, b);
+        el('rect', { x: cx - br, y: by - br, width: br * 2, height: br * 2 }, b);
         const bt = el('text', { x: cx, y: by + 5, 'text-anchor': 'middle', 'font-size': Math.min(16, br * 1.6) }, b); bt.textContent = glyph;
       }
       if (m % 12 === 0) {
@@ -121,7 +129,10 @@ export class Keyboard {
         o.textContent = 'C' + octOf(m);
         if (m === 60) el('rect', { class: 'octbar', x: cx - 10, y: h - 3, width: 20, height: 2 }, g);
       }
-      this.keys.set(m, { g, t1, t2, black });
+      // voice rails: one 8px segment per rail (bass/voicing/melody), shown/coloured by apply()
+      const railW = (black ? w : w - 4), railX = x + (black ? 0 : 2);
+      const rails = [0, 1, 2].map((i) => el('rect', { class: 'rail', x: railX, y: i * 8, width: railW, height: 6 }, railsG));
+      this.keys.set(m, { g, t1, t2, black, rails });
     };
     whites.forEach((m, i) => mk(m, false, i * ww));
     for (let m = low; m <= high; m++) if (BLACK.has(m % 12)) {
@@ -156,6 +167,7 @@ export class Keyboard {
     for (const [, k] of this.keys) {
       k.g.setAttribute('class', 'key ' + (k.black ? 'black' : 'white'));
       k.t1.textContent = ''; k.t2.textContent = '';
+      k.rails.forEach((r) => r.setAttribute('class', 'rail'));
     }
     const cls = (m, c) => { const k = this.keys.get(m); if (k) k.g.classList.add(c); return k; };
     for (const n of next) {
@@ -171,14 +183,36 @@ export class Keyboard {
     }
     for (const n of melody) {
       const k = cls(n.midi, 'mel'); if (!k) continue;
-      if (!k.g.classList.contains('on')) { k.t1.textContent = '♪'; k.t2.textContent = n.name ? noteName(n.name) : midiName(n.midi).replace(/\d+$/, ''); }
+      const guess = n.conf === 'guess';
+      if (guess) k.g.classList.add('mel-guess');
+      if (!k.g.classList.contains('on')) {
+        k.t1.textContent = guess ? '♪?' : '♪';
+        k.t2.textContent = (n.name ? noteName(n.name) : midiName(n.midi).replace(/\d+$/, '')) + (guess ? '?' : '');
+      }
+    }
+    // voice rails: BASS = the lowest (or explicitly bass-tagged) note of the shape, VOICING = the rest, MELODY = the melody notes
+    if (now.length) {
+      const bassMidis = new Set(now.filter((n) => n.bass).map((n) => n.midi));
+      if (!bassMidis.size) bassMidis.add(Math.min(...now.map((n) => n.midi)));
+      for (const n of now) {
+        const k = this.keys.get(n.midi); if (!k) continue;
+        k.rails[bassMidis.has(n.midi) ? 0 : 1].setAttribute('class', `rail on role-${n.role}`);
+      }
+    }
+    for (const n of melody) {
+      const k = this.keys.get(n.midi); if (!k) continue;
+      k.rails[2].setAttribute('class', 'rail on role-M' + (n.conf === 'guess' ? ' guess' : ''));
     }
     // pressed keys: the SAME function as the card tick (match.js)
     const targets = [...now, ...melody].map((n) => n.midi);
+    const pcRole = new Map();
+    for (const n of [...now, ...melody]) { const pc = ((n.midi % 12) + 12) % 12; if (!pcRole.has(pc)) pcRole.set(pc, n.role === 'M' ? 'M' : n.role); }
     const { perKey } = matchState(targets, pressed, { exactOctave });
     for (const [m, st] of perKey) {
       const k = this.keys.get(m); if (!k) continue;
-      k.g.classList.add(st === 'right' ? 'pressed' : st === 'octave' ? 'octave' : 'wrong');
+      if (st === 'right') k.g.classList.add('pressed');
+      else if (st === 'octave') { k.g.classList.add('octave'); const role = pcRole.get(((m % 12) + 12) % 12); if (role) k.g.classList.add('role-' + role); }
+      else k.g.classList.add('wrong');
     }
 
     // target octave: band of the lowest in-range note of the chord

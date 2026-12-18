@@ -31,7 +31,11 @@ async function make(withPhoto) {
   const out = await build({ entryPoints: [join(root, 'src/app.js')], bundle: true, write: false, format: 'esm', target: 'es2022', minify: true, plugins: [embedSong] });
   const js = out.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
   let html = read('index.html').toString('utf8');
-  html = html.replace(/<link[^>]*href="style\.css"[^>]*>/, () => `<style>\n${read('style.css').toString('utf8')}\n</style>`);
+  // self-host the fonts for real: a single-file build opened via file:// (or served from a sub-path on GitHub
+  // Pages) can't resolve a relative fonts/ url, so embed each woff2 as a base64 data URI in the inlined CSS.
+  let css = read('style.css').toString('utf8');
+  css = css.replace(/url\("fonts\/([^"]+\.woff2)"\)/g, (m, file) => `url("data:font/woff2;base64,${read('fonts/' + file).toString('base64')}")`);
+  html = html.replace(/<link[^>]*href="style\.css"[^>]*>/, () => `<style>\n${css}\n</style>`);
   html = html.replace(/<script[^>]*src="src\/app\.js"[^>]*><\/script>/, () => `<script type="module">\n${js}\n</script>`);
   if (!html.includes('<style>') || !html.includes('type="module">')) throw new Error('build: index.html placeholders not found');
   return html;

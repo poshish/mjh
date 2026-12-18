@@ -23,19 +23,24 @@
 <div class="sticky" id="sticky">
   <div class="ctls" id="ctls">
   <div class="ctl ctl1" id="ctl1">
-    <button id="play" class="primary" aria-label="Play" title="Play / pause (Space)"><svg class="ic"><use href="#i-play"/></svg><span class="lbl">Play</span></button>
-    <button id="stop" class="sq" aria-label="Stop and return to bar 1" title="Stop and return to bar 1 (Esc)"><svg class="ic"><use href="#i-stop"/></svg></button>
-    <div class="grp tempo" role="group" aria-label="Tempo">
-      <button id="bpmdown" class="sq" aria-label="Slower by 5" title="Slower ( [ )">−</button>
-      <input id="bpmnum" type="number" min="30" max="260" value="80" aria-label="Tempo in beats per minute" inputmode="numeric">
-      <button id="bpmup" class="sq" aria-label="Faster by 5" title="Faster ( ] )">+</button>
-      <input id="bpm" type="range" min="30" max="260" value="80" aria-label="Tempo slider">
+    <div class="grp module" data-label="Transport" role="group" aria-label="Transport">
+      <button id="play" class="primary" aria-label="Play" title="Play / pause (Space)"><svg class="ic"><use href="#i-play"/></svg><span class="lbl">Play</span></button>
+      <button id="stop" class="sq" aria-label="Stop and return to bar 1" title="Stop and return to bar 1 (Esc)"><svg class="ic"><use href="#i-stop"/></svg></button>
+      <div class="grp tempo" role="group" aria-label="Tempo">
+        <button id="bpmdown" class="sq" aria-label="Slower by 5" title="Slower ( [ )">−</button>
+        <input id="bpmnum" type="number" min="30" max="260" value="80" aria-label="Tempo in beats per minute" inputmode="numeric">
+        <button id="bpmup" class="sq" aria-label="Faster by 5" title="Faster ( ] )">+</button>
+        <input id="bpm" type="range" min="30" max="260" value="80" aria-label="Tempo slider">
+      </div>
     </div>
-    <div class="grp keygrp" role="group" aria-label="Key">
+    <div class="grp keygrp module" data-label="Key" role="group" aria-label="Key">
       <button id="keydown" class="sq" aria-label="Down a semitone" title="Down a semitone (↓)">−½</button>
       <select id="key" aria-label="Key" title="Key. A change while playing starts at the next bar."></select>
       <button id="keyup" class="sq" aria-label="Up a semitone" title="Up a semitone (↑)">+½</button>
+      <button id="key4d" class="sq" aria-label="Down a fourth" title="Down a fourth (undoes +4th)">−4th</button>
       <button id="key4" class="sq w" aria-label="Up a fourth" title="Up a fourth, cycle of 4ths (→ or N)">+4th</button>
+      <button id="keyhome" class="sq" aria-label="Back to the song's own key" title="Back to the song's own key, including after an automatic chorus key change">⌂ Home</button>
+      <span id="keydelta" class="keydelta mono"></span>
     </div>
     <label class="grp kmode" title="What happens to the key each time the whole tune loops round">
       <select id="keymode" aria-label="Key on each chorus">
@@ -49,7 +54,7 @@
   </div>
 
   <div class="ctl ctl2" id="ctl2">
-    <div class="chips" id="loopchips" role="group" aria-label="Loop">
+    <div class="chips module" data-label="Loop" id="loopchips" role="group" aria-label="Loop">
       <button class="chip" data-loop="group" aria-label="Loop this ii–V–I"><span class="s">ii–V–I</span><span class="l">This ii–V–I</span></button>
       <button class="chip" data-loop="section" aria-label="Loop this section"><span class="s">Section</span><span class="l">This section</span></button>
       <button class="chip" data-loop="zone" aria-label="Loop this key center"><span class="s">Center</span><span class="l">This key center</span></button>
@@ -63,6 +68,8 @@
       </button>
       <button id="levelnext" class="sq" aria-label="Next level" title="Next level"><svg class="ic"><use href="#i-right"/></svg></button>
     </div>
+    <button id="melodypill" class="chip melpill" hidden aria-pressed="false" title="Show the melody (experimental: mostly a chord-tone guess, see Settings)">♪ Melody</button>
+    <span id="melodycap" class="melodycap" hidden><b>♪ guess</b>, not a transcription — solid=sourced · dashed=guess</span>
     <div class="legend" id="legend" aria-label="Colour legend"></div>
     <button id="morebtn" class="sq" aria-label="Settings and MIDI" aria-haspopup="true" aria-expanded="false" title="Settings and MIDI"><svg class="ic"><use href="#i-more"/></svg></button>
     <button id="helpbtn" class="sq" aria-label="Keyboard shortcuts and colour legend" aria-haspopup="true" aria-expanded="false" title="Shortcuts and legend (?)"><svg class="ic"><use href="#i-help"/></svg></button>
@@ -83,6 +90,7 @@
       <label title="Off: a chord tone in any octave counts. On: it must be the exact key shown."><input type="checkbox" id="exact"> Exact octave (expert)</label>
       <p id="matchrule" class="muted matchrule"></p>
       <label id="melrow" hidden><input type="checkbox" id="melodyon"> Show melody</label>
+      <p id="melnote" class="muted" hidden>The melody shown is mostly a chord-tone guess, not a verified transcription of the tune's real melody; bars 1-8 transposed to 9-16, and a few marked notes, are independently sourced. A solid ring = sourced; a dashed ring = guess.</p>
       <label><input type="checkbox" id="announce"> Announce each chord change to a screen reader</label>
     </div>
     <div class="srow">
