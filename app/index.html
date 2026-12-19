@@ -37,19 +37,22 @@
       <button id="keydown" class="sq" aria-label="Down a semitone" title="Down a semitone (↓)">−½</button>
       <select id="key" aria-label="Key" title="Key. A change while playing starts at the next bar."></select>
       <button id="keyup" class="sq" aria-label="Up a semitone" title="Up a semitone (↑)">+½</button>
+      <span class="keydiv" aria-hidden="true"></span>
       <button id="key4d" class="sq" aria-label="Down a fourth" title="Down a fourth (undoes +4th)">−4th</button>
       <button id="key4" class="sq w" aria-label="Up a fourth" title="Up a fourth, cycle of 4ths (→ or N)">+4th</button>
       <button id="keyhome" class="sq" aria-label="Back to the song's own key" title="Back to the song's own key, including after an automatic chorus key change">⌂ Home</button>
       <span id="keydelta" class="keydelta mono"></span>
+      <span class="keydiv" aria-hidden="true"></span>
+      <label class="kmode-inline kmode" title="What happens to the key each time the whole tune loops round">
+        <span class="kmode-icon" aria-hidden="true">↻</span>
+        <select id="keymode" aria-label="Key on each chorus">
+          <option value="fixed">Chorus: stay</option>
+          <option value="fourths">Chorus: +4th</option>
+          <option value="semitone">Chorus: +½</option>
+          <option value="random">Chorus: random</option>
+        </select>
+      </label>
     </div>
-    <label class="grp kmode" title="What happens to the key each time the whole tune loops round">
-      <select id="keymode" aria-label="Key on each chorus">
-        <option value="fixed">Chorus: stay</option>
-        <option value="fourths">Chorus: +4th</option>
-        <option value="semitone">Chorus: +½</option>
-        <option value="random">Chorus: random</option>
-      </select>
-    </label>
     <span id="songtitle" class="songtitle"></span>
   </div>
 

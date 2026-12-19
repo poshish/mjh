@@ -128,6 +128,13 @@ input[type=range] { accent-color: var(--ink-hi); }
 #key { font-weight: 800; min-width: 58px; font-size: var(--fs-md); }
 .kmode { gap: 4px; margin-left: 2px; }
 .kmode select { font-size: var(--fs-sm); padding: 0 2px; }
+/* V4 problem 4(a): the one-time key buttons and the recurring Chorus control now share the .keygrp
+   module frame; a thin divider + the only ↻ glyph in the module say "these both change the key,
+   one does it once, one repeats" without a new icon vocabulary. */
+.keydiv { width: 1px; height: 16px; background: var(--rule-2); margin: 0 4px; align-self: center; }
+.kmode-inline { display: inline-flex; align-items: center; gap: 4px; }
+.kmode-inline select { font-size: var(--fs-sm); padding: 0 2px; }
+.kmode-icon { font-size: 13px; color: var(--ink-lo); }
 .songtitle { display: none; margin-left: auto; color: var(--muted); font-size: var(--fs-sm); white-space: nowrap; }
 .ctl2 { margin-top: 3px; }
 .grow { flex: 1; }
@@ -138,6 +145,9 @@ input[type=range] { accent-color: var(--ink-hi); }
 .chip.on { background: var(--ink-hi); color: var(--ink); border-color: var(--ink-hi); }
 .melpill.on { background: var(--mel); color: var(--on-color); border-color: var(--mel); }
 .keydelta { font-size: var(--fs-1); color: var(--ink-lo); margin-left: 4px; white-space: nowrap; }
+/* V4 problem 4(b): the pending-key-change cue, visible on screen (not just hover) — reuses the
+   dashed = "next, not yet" language already used for the NEXT chord/key elsewhere in the system. */
+.keydelta.pending { color: var(--ink-hi); border: 1px dashed var(--ink-hi); padding: 0 4px; border-radius: 2px; }
 #keyhome:disabled { opacity: .4; cursor: default; }
 .lvl { gap: 4px; flex: 1 1 200px; min-width: 0; max-width: 400px; }
 .face { flex: 1; min-width: 0; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 2px 8px; line-height: 1.15; }
@@ -231,7 +241,9 @@ body.countin .chart { opacity: .45; }
 .key.role-R .body { fill: var(--r); } .key.role-3 .body { fill: var(--t3); }
 .key.role-5 .body, .key.role-13 .body { fill: var(--t5); }
 .key.role-7 .body { fill: var(--t7); } .key.role-9 .body { fill: var(--t9); }
-.key.mel:not(.on) .body { fill: var(--mel); }
+/* V4 problem 2: gradient press-cue, not a flat fill — fades out toward the top so it doesn't
+   compete with a role-color fill once the key is pressed (`.key.on .body`, above, is unaffected). */
+.key.mel:not(.on) .body { fill: url(#mel-press); }
 .key.mel .melring { display: block; fill: none; stroke: var(--on-color); stroke-width: 2.5; }
 /* unverified melody guess: hollow/dashed ring instead of the solid ring used for the verified notes (never colour alone) */
 /* QA: a 2px dash on an ~8px ring was imperceptible at natural size. A guess note now gets a visibly coarser
@@ -361,13 +373,19 @@ main { padding: 10px 10px 60px; }
 .rnalt { display: block; font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; }
 .rnalt:empty { display: none; }
 .hide-rn .rn, .hide-rn .rnalt { visibility: hidden; }
-.chord.now { box-shadow: inset 0 -2px 0 var(--accent); }
+/* V4 problem 1: active-chord-within-group gets a fill (the system's one "selected/on" token), not just a line —
+   lime stays reserved for the playhead/group bracket, never the chord itself. */
+.chord.now { background: var(--ink-hi); box-shadow: none; outline: 1px solid var(--on-color); outline-offset: -1px; }
+.chord.now .cname { color: var(--on-color); }
+.chord.now .rn, .chord.now .rnalt { color: var(--on-color); opacity: .72; }
 .chord.next .cname { text-decoration: none; box-shadow: inset 0 0 0 1px var(--ink-hi); padding: 0 2px; }
 /* lane D: melody piano-roll, collapsed to zero height when melody is off */
 .lane-d { position: relative; height: 0; overflow: visible; }
 .chart.mel-on .lane-d { height: 22px; margin-top: 4px; overflow: visible; }
-.meln { position: absolute; height: 3px; background: var(--mel); border-radius: 0; transform: translateY(-50%); }
-.meln.guess { background: transparent; border-top: 3px dashed var(--mel); height: 0; }
+/* V4 problem 3: each note is its own boxed capsule (not a border-top across a shared baseline), so a
+   dashed note can never visually fuse with its neighbor regardless of dash-phase alignment. */
+.meln { position: absolute; height: 4px; background: var(--mel); border-radius: 2px; transform: translateY(-50%); }
+.meln.guess { background: transparent; border: 2px dashed var(--mel); border-radius: 2px; height: 8px; }
 /* per-note onset dot: a shape, not only a stroke pattern, so the guess/sourced split and the contour's
    direction both survive at natural size (QA items 2 and 6) */
 .meldot { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--mel); transform: translate(-50%, -50%); }

@@ -462,10 +462,15 @@ narrowMq.addEventListener('change', () => { paintHeaderLayout(); keyboard.build(
 paintHeaderLayout();
 
 function paintKeyDelta() {
+  // V4 problem 4(b): show a distinct "pending" state while S.pendingKey is queued, on-screen
+  // (not hover-only) — reuses the system's existing dashed "next, not yet" language.
+  const pending = S.pendingKey !== null;
   const shownId = S.pendingKey ?? S.keyId;
   const shift = shiftFor(song, keyById(shownId));
   const sign = shift > 0 ? '+' : shift < 0 ? '−' : '±';
-  $('keydelta').textContent = shift === 0 ? `home ${keyLabel(keyById(song.key))}` : `Δ${sign}${Math.abs(shift)} · home ${keyLabel(keyById(song.key))}`;
+  const base = shift === 0 ? `home ${keyLabel(keyById(song.key))}` : `Δ${sign}${Math.abs(shift)} · home ${keyLabel(keyById(song.key))}`;
+  $('keydelta').textContent = pending ? `${base} · at next bar` : base;
+  $('keydelta').classList.toggle('pending', pending);
   $('keyhome').disabled = shownId === song.key;
 }
 

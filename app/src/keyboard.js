@@ -84,6 +84,13 @@ export class Keyboard {
       el('rect', { class: 'hatchA role-' + role, width: 6, height: 6 }, pt);
       el('rect', { class: 'hatchB role-' + role, width: 3, height: 6 }, pt);
     }
+    // V4 problem 2: a vertical "press here" gradient for melody keys, replacing the flat --mel fill.
+    // Solid at the key's base, fading to nothing toward the top, so it reads as a cue without
+    // competing with a role-color fill once the key is actually pressed.
+    const melGrad = el('linearGradient', { id: 'mel-press', x1: 0, y1: 1, x2: 0, y2: 0, gradientUnits: 'objectBoundingBox' }, defs);
+    el('stop', { offset: '0%', 'stop-color': 'var(--mel)', 'stop-opacity': 0.95 }, melGrad);
+    el('stop', { offset: '55%', 'stop-color': 'var(--mel)', 'stop-opacity': 0.45 }, melGrad);
+    el('stop', { offset: '100%', 'stop-color': 'var(--mel)', 'stop-opacity': 0 }, melGrad);
     // octave bands: C3, C4, C5 (C6 is the single top key)
     this.bands = [];
     const strip = el('g', { class: 'bandstrip' }, this.svg);

@@ -193,7 +193,9 @@ export class Chart {
         const left = ((n.beat - 1) / bpb) * 100, width = Math.max(4, (n.dur / bpb) * 100);
         const y = 100 - ((n.midi - lo) / span) * 100;
         const d = h('span', 'meln' + g, x.laneD);
-        d.style.left = left + '%'; d.style.width = `calc(${width}% - 2px)`; d.style.top = y + '%';
+        // V4 problem 3: inset both ends so adjacent notes never share a pixel edge — each note is its
+        // own boxed element with a real gap on both sides, independent of any dash-phase alignment.
+        d.style.left = `calc(${left}% + 1.5px)`; d.style.width = `calc(${width}% - 3px)`; d.style.top = y + '%';
         // an onset dot at the note's own height, always present (not just a dash pattern): makes the contour's
         // up/down direction readable even when the lane's pitch range compresses the bars to a near-flat line.
         const dot = h('span', 'meldot' + g, x.laneD);
