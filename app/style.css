@@ -241,10 +241,10 @@ body.countin .chart { opacity: .45; }
 .key.role-R .body { fill: var(--r); } .key.role-3 .body { fill: var(--t3); }
 .key.role-5 .body, .key.role-13 .body { fill: var(--t5); }
 .key.role-7 .body { fill: var(--t7); } .key.role-9 .body { fill: var(--t9); }
-/* V4 problem 2: gradient press-cue, not a flat fill — fades out toward the top so it doesn't
-   compete with a role-color fill once the key is pressed (`.key.on .body`, above, is unaffected). */
-.key.mel:not(.on) .body { fill: url(#mel-press); }
-.key.mel .melring { display: block; fill: none; stroke: var(--on-color); stroke-width: 2.5; }
+/* Melody is a separate target: preserve the white/black key and the chord interval fill. */
+.key.mel:not(.on) .body { stroke: var(--mel); stroke-width: 2; }
+.key.mel .melring { display: block; fill: none; stroke: var(--mel); stroke-width: 2.5; filter: drop-shadow(0 0 1px var(--on-color)); }
+.key.black.mel:not(.on) .deg, .key.black.mel:not(.on) .nm { fill: var(--ink-hi); }
 /* unverified melody guess: hollow/dashed ring instead of the solid ring used for the verified notes (never colour alone) */
 /* QA: a 2px dash on an ~8px ring was imperceptible at natural size. A guess note now gets a visibly coarser
    dash AND a distinct glyph (the "?" in its label, set in keyboard.js) - never relying on the stroke pattern alone. */
@@ -255,9 +255,7 @@ body.countin .chart { opacity: .45; }
 .key.next:not(.on) .nxB { display: block; fill: none; stroke: var(--ink-hi); stroke-width: 2; stroke-dasharray: 4 3; }
 .key.next:not(.on) .deg, .key.next:not(.on) .nm { fill: var(--ink-hi); font-size: 14px; }
 .key.black.next:not(.on) .deg, .key.black.next:not(.on) .nm { fill: var(--ink-hi); }
-/* QA round 2: a next-preview key that is also a melody key keeps its light --mel fill even while unpressed, so the
-   light ink-hi label above (meant for a plain dark key) drops to ~2.5:1 on the pink. Pure black reads >=7.6:1 here. */
-.key.mel.next:not(.on) .deg, .key.mel.next:not(.on) .nm { fill: var(--on-color); }
+.key.mel.next:not(.on) .deg, .key.mel.next:not(.on) .nm { fill: var(--ink-hi); }
 .key.pressed .dot, .key.wrong .dot, .key.octave .dot { display: block; fill: var(--ink-hi); stroke: var(--on-color); stroke-width: 1.5; }
 .key.on.pressed .dot { fill: var(--on-color); stroke: var(--ink-hi); }
 .key.wrong .body { fill: var(--wrong); }
@@ -313,6 +311,8 @@ body.countin .chart { opacity: .45; }
 .zseg { flex-basis: 0; min-height: 0; min-width: 0; border: 0; border-radius: 0; background: none; color: var(--ink-mid); font-family: var(--mono); border-right: 1px solid var(--rule-2); padding: 0; display: flex; align-items: center; justify-content: center; font-size: var(--fs-xs); font-weight: 700; }
 .zseg:last-of-type { border-right: 0; }
 .zseg.active { color: var(--ink-hi); font-weight: 700; box-shadow: inset 0 2px 0 var(--ink-hi); }
+.zseg.active .zlabel { border-bottom: 2px solid var(--accent); }
+#keycyclestatus { font-size: var(--fs-1); font-weight: 700; color: var(--ink-hi); white-space: nowrap; }
 .zlabel { pointer-events: none; }
 .zhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); pointer-events: none; transition: left .08s linear; }
 .zflash { position: absolute; inset: 0; border-radius: 0; opacity: 0; pointer-events: none; }
@@ -378,6 +378,10 @@ main { padding: 10px 10px 60px; }
 .chord.now { background: var(--ink-hi); box-shadow: none; outline: 1px solid var(--on-color); outline-offset: -1px; }
 .chord.now .cname { color: var(--on-color); }
 .chord.now .rn, .chord.now .rnalt { color: var(--on-color); opacity: .72; }
+.stepmark { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-bottom: 2px; border: 1px solid var(--rule-3); color: var(--ink-mid); font: 700 var(--fs-1)/1 var(--mono); }
+.stepmark[hidden] { display: none; }
+.chord.now .stepmark { background: var(--accent); border-color: var(--accent); color: var(--on-color); }
+.bar.active-group:not(.current) .stepmark { border-color: var(--ink-mid); }
 .chord.next .cname { text-decoration: none; box-shadow: inset 0 0 0 1px var(--ink-hi); padding: 0 2px; }
 /* lane D: melody piano-roll, collapsed to zero height when melody is off */
 .lane-d { position: relative; height: 0; overflow: visible; }

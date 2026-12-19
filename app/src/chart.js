@@ -3,7 +3,9 @@
 // section double-barline), a continuous ii-V-I/turnaround bracket (lane B, replaces the old underline +
 // patch connector), and a melody lane (piano-roll dashes) shown only when melody is on. Key centres carry
 // no colour anywhere in the chart - the "KEY X" text label is the only signal (spec §2.2).
-import { zoneName, chordNameIn, groupTarget } from './song.js';
+import { zoneName, chordNameIn, groupTarget, groupChords, groupRoles, groupEvents } from './song.js';
+
+const stepName = { ii: '2', V: '5', I: '1' };
 
 function h(tag, cls, parent, text) {
   const e = document.createElement(tag);
@@ -81,10 +83,19 @@ export class Chart {
       // lane C: chord name(s) + Roman numeral
       const chords = h('div', 'chords', bar);
       const evs = song.events.filter((e) => e.bar === b);
+      const group = song.groupOf(b);
+      const grouped = group?.type === 'ii-V-I' ? groupChords(song, group, song.songKey) : [];
+      const roles = grouped.length ? groupRoles(grouped, group) : [];
+      const source = group ? groupEvents(song, group) : [];
       const chordEls = evs.map((ev) => {
         const c = h('span', 'chord', chords);
         c.dataset.ev = ev.idx;
-        return { ev, c, name: h('span', 'cname', c), rn: h('span', 'rn', c), alt: h('span', 'rnalt', c), plain: '' };
+        const member = source.findIndex((x) => x === ev);
+        const unique = grouped.findIndex((x, i) => x.ev.idx <= ev.idx && (i + 1 === grouped.length || grouped[i + 1].ev.idx > ev.idx));
+        const step = member >= 0 ? (stepName[roles[unique]] ?? '') : '';
+        const badge = h('span', 'stepmark', c, step);
+        if (!step) badge.hidden = true;
+        return { ev, c, step, name: h('span', 'cname', c), rn: h('span', 'rn', c), alt: h('span', 'rnalt', c), plain: '' };
       });
 
       // lane D: melody piano-roll (built/shown by setMelody; zero height when melody is off)
@@ -154,7 +165,8 @@ export class Chart {
       glabel.textContent = g ? groupLabel(this.song, g, key, true) : '';
       const zn = zoneName(this.song.zoneOf(b), key);
       if (keylab) keylab.textContent = 'KEY ' + zn;
-      bar.setAttribute('aria-label', `Bar ${b}: ${chordEls.map((c) => c.plain).join(', then ')}. Key center ${zn} major.${g ? ' ' + groupLabel(this.song, g, key) + '.' : ''} Jump to this bar.`);
+      bar.dataset.baseLabel = `Bar ${b}: ${chordEls.map((c) => `${c.step ? `chord ${c.step}, ` : ''}${c.plain}`).join(', then ')}. Key center ${zn} major.${g ? ' ' + groupLabel(this.song, g, key) + '.' : ''} Jump to this bar.`;
+      bar.setAttribute('aria-label', bar.dataset.baseLabel);
     }
     this.mapSegs.forEach(({ z, label, seg }) => {
       label.textContent = zoneName(z, key);
@@ -210,6 +222,7 @@ export class Chart {
     for (const { bar, chordEls, ticks } of this.bars) {
       bar.classList.remove('current', 'active-group');
       bar.removeAttribute('aria-current');
+      if (bar.getAttribute('aria-label') !== bar.dataset.baseLabel) bar.setAttribute('aria-label', bar.dataset.baseLabel);
       chordEls.forEach((c) => c.c.classList.remove('now', 'next'));
       ticks.forEach((t) => t.classList.remove('on'));
     }
@@ -218,7 +231,9 @@ export class Chart {
     const B = this.bars[bar - 1];
     B.bar.classList.add('current');
     B.bar.setAttribute('aria-current', 'step');
-    B.chordEls.find((c) => c.ev === ev)?.c.classList.add('now');
+    const active = B.chordEls.find((c) => c.ev === ev);
+    active?.c.classList.add('now');
+    if (active?.step) B.bar.setAttribute('aria-label', `Current chord ${active.step}. ${B.bar.dataset.baseLabel}`);
     if (nextEv && nextEv !== ev) this.bars[nextEv.bar - 1].chordEls.find((c) => c.ev === nextEv)?.c.classList.add('next');
     B.ticks[Math.floor(beat % song.bpb)]?.classList.add('on');
     if (B.g) this.bars.filter((x) => x.g === B.g).forEach((x) => x.bar.classList.add('active-group'));

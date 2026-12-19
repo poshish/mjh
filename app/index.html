@@ -38,21 +38,22 @@
       <select id="key" aria-label="Key" title="Key. A change while playing starts at the next bar."></select>
       <button id="keyup" class="sq" aria-label="Up a semitone" title="Up a semitone (↑)">+½</button>
       <span class="keydiv" aria-hidden="true"></span>
-      <button id="key4d" class="sq" aria-label="Down a fourth" title="Down a fourth (undoes +4th)">−4th</button>
-      <button id="key4" class="sq w" aria-label="Up a fourth" title="Up a fourth, cycle of 4ths (→ or N)">+4th</button>
+      <button id="key4d" class="sq" aria-label="Shift down a perfect fourth once, at the next bar while playing" title="One key shift: down a perfect fourth at the next bar while playing">−4th</button>
+      <button id="key4" class="sq w" aria-label="Shift up a perfect fourth once, at the next bar while playing" title="One key shift: up a perfect fourth at the next bar while playing">+4th</button>
       <button id="keyhome" class="sq" aria-label="Back to the song's own key" title="Back to the song's own key, including after an automatic chorus key change">⌂ Home</button>
       <span id="keydelta" class="keydelta mono"></span>
       <span class="keydiv" aria-hidden="true"></span>
       <label class="kmode-inline kmode" title="What happens to the key each time the whole tune loops round">
         <span class="kmode-icon" aria-hidden="true">↻</span>
-        <select id="keymode" aria-label="Key on each chorus">
-          <option value="fixed">Chorus: stay</option>
-          <option value="fourths">Chorus: +4th</option>
-          <option value="semitone">Chorus: +½</option>
-          <option value="random">Chorus: random</option>
+        <select id="keymode" aria-label="Automatic key change after each whole tune">
+          <option value="fixed">Each tune: stay</option>
+          <option value="fourths">Each tune: +4th</option>
+          <option value="semitone">Each tune: +½</option>
+          <option value="random">Each tune: random</option>
         </select>
       </label>
     </div>
+    <span id="keycyclestatus" class="keydelta mono" role="status" aria-live="polite"></span>
     <span id="songtitle" class="songtitle"></span>
   </div>
 
@@ -71,8 +72,8 @@
       </button>
       <button id="levelnext" class="sq" aria-label="Next level" title="Next level"><svg class="ic"><use href="#i-right"/></svg></button>
     </div>
-    <button id="melodypill" class="chip melpill" hidden aria-pressed="false" title="Show the melody (experimental: mostly a chord-tone guess, see Settings)">♪ Melody</button>
-    <span id="melodycap" class="melodycap" hidden><b>♪ guess</b>, not a transcription — solid=sourced · dashed=guess</span>
+    <button id="melodypill" class="chip melpill" hidden aria-pressed="false" title="Show a reviewed or personally recorded melody">♪ Melody</button>
+    <span id="melodycap" class="melodycap" hidden><b>♪ melody</b> · reviewed or personally recorded</span>
     <div class="legend" id="legend" aria-label="Colour legend"></div>
     <button id="morebtn" class="sq" aria-label="Settings and MIDI" aria-haspopup="true" aria-expanded="false" title="Settings and MIDI"><svg class="ic"><use href="#i-more"/></svg></button>
     <button id="helpbtn" class="sq" aria-label="Keyboard shortcuts and colour legend" aria-haspopup="true" aria-expanded="false" title="Shortcuts and legend (?)"><svg class="ic"><use href="#i-help"/></svg></button>
@@ -93,11 +94,11 @@
       <label title="Off: a chord tone in any octave counts. On: it must be the exact key shown."><input type="checkbox" id="exact"> Exact octave (expert)</label>
       <p id="matchrule" class="muted matchrule"></p>
       <label id="melrow" hidden><input type="checkbox" id="melodyon"> Show melody</label>
-      <p id="melnote" class="muted" hidden>The melody shown is mostly a chord-tone guess, not a verified transcription of the tune's real melody; bars 1-8 transposed to 9-16, and a few marked notes, are independently sourced. A solid ring = sourced; a dashed ring = guess.</p>
+      <p id="melnote" class="muted" hidden>The bundled draft has unresolved pitches and durations, so it is excluded from playable melody cues. Your own recording remains available.</p>
       <label><input type="checkbox" id="announce"> Announce each chord change to a screen reader</label>
     </div>
     <div class="srow">
-      <label class="kmode2">Chorus key <select id="keymode2"><option value="fixed">Stay in the key</option><option value="fourths">Up a 4th each chorus</option><option value="semitone">Up a semitone each chorus</option><option value="random">Random key each chorus</option></select></label>
+      <label class="kmode2">After each whole tune <select id="keymode2"><option value="fixed">Stay in the key</option><option value="fourths">Up a perfect 4th</option><option value="semitone">Up a semitone</option><option value="random">Random key</option></select></label>
       <label>Loop <select id="loop">
         <option value="chorus">Whole tune</option>
         <option value="section">This section</option>
@@ -120,7 +121,7 @@
       <label><input type="checkbox" id="qwerty"> Play notes with the computer keys A–K (turns off the letter shortcuts)</label>
     </div>
     <h2>Melody (optional)</h2>
-    <p class="muted">No melody is bundled. Record one by playing it on a MIDI keyboard (or the computer keys) along with the click.</p>
+    <p class="muted">The bundled melody draft is under review. Record your own by playing on a MIDI keyboard (or the computer keys) along with the click.</p>
     <div class="srow">
       <button id="rec">Record melody</button>
       <button id="melcopy">Copy melody JSON</button>

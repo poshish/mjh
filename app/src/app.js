@@ -7,6 +7,7 @@ import { Transport } from './transport.js';
 import { Keyboard, noteLabel } from './keyboard.js';
 import { Chart, setChordText, groupLabel } from './chart.js';
 import { MidiIn } from './midi.js';
+import { selectMelodySource } from './melody-source.js';
 
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -52,12 +53,10 @@ S.uiKeyId = S.startKey = S.keyId;
 if (!KEYS.some((k) => k.id === S.keyId)) S.keyId = S.uiKeyId = song.key;
 if (!LOOP_ORDER.includes(S.loopMode)) S.loopMode = 'chorus';
 
-// melody = [{at (absolute beat), midi (in the song's own key), dur, conf}]. `conf`: 'verified' | 'convention' | 'guess'
-// (bundled research data, docs/research/v3-melody.md) or 'recorded' (the learner's own playing - a fact, not a guess).
-let melody = (Array.isArray(song.melody) ? song.melody : []).map((n) => ({ at: (n.bar - 1) * song.bpb + (n.beat - 1), midi: n.midi, dur: n.dur, conf: n.conf ?? 'guess' }));
 const okMel = (v) => Array.isArray(v) && v.every((n) => n && Number.isFinite(n.at) && Number.isFinite(n.midi) && Number.isFinite(n.dur));
 const savedMel = store.get('melody.' + song.id, null, okMel);
-if (savedMel && savedMel.length) melody = savedMel;
+// V4's draft pitches/durations remain research data until reviewed in full.
+let melody = selectMelodySource(song, savedMel);
 const hasMelody = () => melody.length > 0;
 
 // ---------------- levels (adapter: never hardcode ids, names or count) ----------------
@@ -131,6 +130,7 @@ const transport = new Transport({
       const next = chorusNextKey(true);
       if (next !== S.keyId) { S.keyId = next; S.appliedBar = transport.loop.start / song.bpb + 1; }
     }
+    paintKeyCycle();
   },
   onEnd() { setPlayUi(false); render(); },
 });
@@ -243,6 +243,7 @@ function lowestRule(s) {
 const LOWNAME = (s) => { const low = [...s.notes].sort((a, b) => a.midi - b.midi)[0]; return dn(low) + (S.level === LEVEL.ROOTLESS ? ' (the bass)' : ' (the lowest note of the shape)'); };
 
 function render() {
+  paintKeyCycle();
   const key = keyById(S.uiKeyId);
   const beat = transport.pos;
   const plan = getPlan(S.uiKeyId, S.level);
@@ -469,9 +470,19 @@ function paintKeyDelta() {
   const shift = shiftFor(song, keyById(shownId));
   const sign = shift > 0 ? '+' : shift < 0 ? '−' : '±';
   const base = shift === 0 ? `home ${keyLabel(keyById(song.key))}` : `Δ${sign}${Math.abs(shift)} · home ${keyLabel(keyById(song.key))}`;
-  $('keydelta').textContent = pending ? `${base} · at next bar` : base;
+  $('keydelta').textContent = pending ? `Queued ${keyLabel(keyById(shownId))} · bar ${S.pendingBar ?? song.barOfBeat(transport.pos) + 1}` : base;
   $('keydelta').classList.toggle('pending', pending);
   $('keyhome').disabled = shownId === song.key;
+}
+
+function paintKeyCycle() {
+  const status = $('keycyclestatus');
+  const write = (value) => { if (status.textContent !== value) status.textContent = value; };
+  if (S.keyMode === 'fixed') { write(''); return; }
+  if (S.loopMode !== 'chorus') { write('Automatic key change paused · select Whole tune'); return; }
+  const mode = { fourths: '+4th', semitone: '+½', random: 'random' }[S.keyMode];
+  const next = chorusNextKey(false);
+  write(`Active: ${mode} each whole tune · next ${keyLabel(keyById(next))}`);
 }
 
 function applyKeyUi() {
@@ -480,6 +491,7 @@ function applyKeyUi() {
   buildInfo();
   $('key').value = S.pendingKey ?? S.keyId;
   paintKeyDelta();
+  paintKeyCycle();
   chart.setMelody(melodyForChart(), S.melodyOn && hasMelody());
   document.title = `My Jazz Hands: ${song.title} in ${keyLabel(key)}`;
 }
@@ -540,6 +552,9 @@ function paintMelodyPill() {
   p.hidden = !hasMelody();
   p.classList.toggle('on', S.melodyOn);
   p.setAttribute('aria-pressed', String(S.melodyOn));
+  const ownTake = melody.length > 0 && melody.every((n) => n.conf === 'recorded');
+  $('melodycap').textContent = ownTake ? '♪ your take · not score-verified' : '♪ reviewed transcription';
+  p.title = ownTake ? 'Show your own recorded melody; not checked against the score' : 'Show the reviewed score transcription';
   // independent of level/caption state (docs/decisions/ui-changes-v3.md fix pass item 2): the disclosure must
   // show whenever melody is actually on screen, not only when level 0's own caption happens to be visible.
   $('melodycap').hidden = !(S.melodyOn && hasMelody());
@@ -609,7 +624,7 @@ function setLoopMode(m) {
   computeLoop(bar);
   const L = transport.loop;
   if (L.enabled && (transport.pos < L.start || transport.pos >= L.end)) { transport.seek(L.start); }
-  paintLoop(); render();
+  paintLoop(); paintKeyCycle(); render();
 }
 function paintLoop() {
   document.querySelectorAll('#loopchips .chip').forEach((c) => {
@@ -622,7 +637,7 @@ function paintLoop() {
 }
 document.querySelectorAll('#loopchips .chip').forEach((c) => { c.removeAttribute('role'); c.removeAttribute('aria-checked'); c.addEventListener('click', () => setLoopMode(c.dataset.loop)); });
 $('loop').addEventListener('change', (e) => setLoopMode(e.target.value));
-for (const id of ['keymode', 'keymode2']) $(id).addEventListener('change', (e) => { S.keyMode = e.target.value; S.randNext = null; store.set('keyMode', S.keyMode); $('keymode').value = $('keymode2').value = S.keyMode; render(); });
+for (const id of ['keymode', 'keymode2']) $(id).addEventListener('change', (e) => { S.keyMode = e.target.value; S.randNext = null; store.set('keyMode', S.keyMode); $('keymode').value = $('keymode2').value = S.keyMode; paintKeyCycle(); render(); });
 
 // toggles
 const bind = (id, k, after) => { $(id).checked = S[k]; $(id).addEventListener('change', (e) => { S[k] = e.target.checked; store.set(k, S[k]); after?.(); }); };
@@ -796,6 +811,7 @@ function onNote(m, down, vel, src) {
     else if (recStarts.has(m)) {
       const at = recStarts.get(m); recStarts.delete(m);
       let dur = q05(x - at); if (!(dur >= 0.5)) dur = 0.5;
+      if (melody.some((n) => n.conf !== 'recorded')) melody = []; // a new take replaces the bundled score, never mixes with it
       melody = melody.filter((n) => Math.abs(n.at - at) > 1e-6);
       melody.push({ at, midi: m - sh, dur, conf: 'recorded' });
       melody.sort((a, b) => a.at - b.at);
@@ -821,9 +837,11 @@ $('midisel').addEventListener('change', (e) => midi.select(e.target.value));
 midi.init();
 
 function updateMelStatus() {
-  $('melstatus').textContent = melody.length ? `${melody.length} melody notes stored` : 'No melody yet.';
+  const ownTake = melody.length > 0 && melody.every((n) => n.conf === 'recorded');
+  $('melstatus').textContent = melody.length ? `${melody.length} ${ownTake ? 'notes in your take (not score-verified)' : 'reviewed score note events'}` : 'No verified full-song melody transcription yet.';
   $('melrow').hidden = !hasMelody();
   $('melnote').hidden = !hasMelody();
+  $('melnote').textContent = ownTake ? 'This is your recorded take, not a verified transcription of the score.' : 'This score transcription has review metadata and complete note/rest coverage; use the source chart to check phrasing.';
   paintMelodyPill();
   chart.setMelody(melodyForChart(), S.melodyOn && hasMelody());
   paintLegend(); paintLevel();
@@ -847,6 +865,7 @@ chart.showRN(S.rn);
 setBpm(S.bpm);
 applyKeyUi();
 paintLoop();
+paintKeyCycle();
 computeLoop(1);
 autoMelodyForLevel();
 updateMelStatus();

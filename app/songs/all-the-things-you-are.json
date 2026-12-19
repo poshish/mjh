@@ -426,28 +426,28 @@
       "beat": 1,
       "midi": 53,
       "dur": 1,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 5,
       "beat": 2,
       "midi": 53,
       "dur": 1,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 5,
       "beat": 3,
       "midi": 53,
       "dur": 1,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 5,
       "beat": 4,
       "midi": 53,
       "dur": 1,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 6,
@@ -503,7 +503,7 @@
       "beat": 4,
       "midi": 52,
       "dur": 1,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 11,
@@ -599,9 +599,9 @@
     {
       "bar": 14,
       "beat": 2.5,
-      "midi": 53,
+      "midi": 48,
       "dur": 0.5,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 14,
@@ -620,65 +620,65 @@
     {
       "bar": 15,
       "beat": 1,
-      "midi": 57,
+      "midi": 47,
       "dur": 4,
       "conf": "verified"
     },
     {
       "bar": 16,
       "beat": 1,
-      "midi": 57,
+      "midi": 47,
       "dur": 1,
       "conf": "verified"
     },
     {
       "bar": 16,
       "beat": 2,
-      "midi": 58,
+      "midi": 49,
       "dur": 1,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 16,
       "beat": 3,
-      "midi": 60,
+      "midi": 53,
       "dur": 1,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 16,
       "beat": 4,
       "midi": 62,
       "dur": 1,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 17,
       "beat": 1,
-      "midi": 58,
+      "midi": 60,
       "dur": 1.5,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 17,
       "beat": 2.5,
-      "midi": 53,
+      "midi": 59,
       "dur": 0.5,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 17,
       "beat": 3,
-      "midi": 58,
+      "midi": 60,
       "dur": 2,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 18,
       "beat": 1,
-      "midi": 53,
+      "midi": 60,
       "dur": 1,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 18,
@@ -690,37 +690,30 @@
     {
       "bar": 18,
       "beat": 3,
-      "midi": 53,
+      "midi": 52,
       "dur": 1,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 18,
       "beat": 4,
-      "midi": 55,
+      "midi": 60,
       "dur": 1,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 19,
       "beat": 1,
       "midi": 58,
-      "dur": 2,
-      "conf": "guess"
-    },
-    {
-      "bar": 19,
-      "beat": 3,
-      "midi": 58,
-      "dur": 1,
-      "conf": "guess"
+      "dur": 4,
+      "conf": "verified"
     },
     {
       "bar": 20,
       "beat": 1,
       "midi": 58,
       "dur": 1,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 20,
@@ -732,9 +725,9 @@
     {
       "bar": 20,
       "beat": 3,
-      "midi": 53,
+      "midi": 55,
       "dur": 1,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 20,
@@ -774,9 +767,9 @@
     {
       "bar": 22,
       "beat": 2,
-      "midi": 48,
+      "midi": 47,
       "dur": 1,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 22,
@@ -881,7 +874,7 @@
       "beat": 1,
       "midi": 53,
       "dur": 4,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 30,
@@ -900,35 +893,35 @@
     {
       "bar": 31,
       "beat": 1,
-      "midi": 51,
+      "midi": 55,
       "dur": 1,
       "conf": "verified"
     },
     {
       "bar": 31,
       "beat": 2,
-      "midi": 51,
+      "midi": 55,
       "dur": 1,
       "conf": "verified"
     },
     {
       "bar": 31,
       "beat": 3,
-      "midi": 51,
+      "midi": 55,
       "dur": 0.667,
       "conf": "verified"
     },
     {
       "bar": 31,
       "beat": 3,
-      "midi": 51,
+      "midi": 55,
       "dur": 0.667,
       "conf": "verified"
     },
     {
       "bar": 31,
       "beat": 3,
-      "midi": 51,
+      "midi": 55,
       "dur": 0.667,
       "conf": "verified"
     },
@@ -977,16 +970,16 @@
     {
       "bar": 34,
       "beat": 1,
-      "midi": 61,
+      "midi": 65,
       "dur": 2,
       "conf": "guess"
     },
     {
       "bar": 34,
       "beat": 3,
-      "midi": 53,
+      "midi": 55,
       "dur": 2,
-      "conf": "guess"
+      "conf": "verified"
     },
     {
       "bar": 35,
