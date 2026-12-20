@@ -113,6 +113,7 @@
       <button id="photobtn"><svg class="ic"><use href="#i-photo"/></svg> <span id="photobtntxt">Show the original chart photo</span></button>
     </div>
     <h2>MIDI keyboard</h2>
+    <p class="muted">In two-hand mode, the low LH root and selected chord tone override the ordinary level. The computer keys A–K cannot reach this low LH register; use MIDI hardware. Confirm the displayed octave-slider setting on your Reface.</p>
     <div class="srow">
       <label>Input <select id="midisel"><option>—</option></select></label>
       <span id="midistatus" class="muted"></span>
@@ -121,7 +122,7 @@
       <label><input type="checkbox" id="qwerty"> Play notes with the computer keys A–K (turns off the letter shortcuts)</label>
     </div>
     <h2>Melody (optional)</h2>
-    <p class="muted">The bundled melody draft is under review. Record your own by playing on a MIDI keyboard (or the computer keys) along with the click.</p>
+    <p class="muted">The bundled melody draft is withheld from keyboard and chart guidance until the entire transcription is independently reviewed. Record your own take with MIDI or computer keys along with the click; your take is not score-verified.</p>
     <div class="srow">
       <button id="rec">Record melody</button>
       <button id="melcopy">Copy melody JSON</button>
@@ -164,6 +165,17 @@
   </div>
 
   <div class="kwrap">
+    <div class="twohandbar">
+      <label><input id="twohand" type="checkbox"> Two hands: low LH chord tone; RH only from your take or a complete reviewed score</label>
+      <label>Left hand <select id="lhinterval" aria-label="Two-hand left-hand chord tones">
+        <option value="R">Root</option><option value="3">Root + 3rd</option><option value="5">Root + 5th</option><option value="7">Root + 7th</option>
+      </select></label>
+      <label>Reface octave slider <select id="refaceslider">
+        <option value="-2">−2 · C0–C3</option><option value="-1">−1 · C1–C4</option>
+        <option value="0">0 · C2–C5 (assumed)</option><option value="1">+1 · C3–C6</option><option value="2">+2 · C4–C7</option>
+      </select></label>
+    </div>
+    <p id="twohandstatus" class="twohandstatus" hidden></p>
     <div id="kbd" class="kbd"></div>
     <div id="kedgeL" class="kedge-l"></div>
     <div id="kedgeR" class="kedge-r"></div>
@@ -199,6 +211,7 @@
     </aside>
     <div class="chartcol">
       <div id="chart" class="chart"></div>
+      <p id="melodylanecap" class="melodylanecap"></p>
       <p class="hintfoot muted">Click a bar, or focus it and press Enter, to jump there. Arrow keys move between bars.</p>
     </div>
   </div>

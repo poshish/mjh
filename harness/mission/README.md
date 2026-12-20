@@ -1,0 +1,9 @@
+# Supervised Jazz release mission
+
+The harness lead owns assignments, handoffs and the final release decision. Seats do not ask the owner to relay prompts. The assignment names in `packet.json` are role identifiers, not authenticated provider identities or claims that a process was dispatched. Read `CLAUDE.md`, `docs/HARNESS.md` and `harness/ROSTER.md` before each handoff. The historical `.work` patches are inventory inputs, never automatically applied.
+
+1. Finish the source and public build, then run `node harness/mission/release-gate.mjs snapshot`. Put this exact digest into the packet and into each receipt. Any change to a candidate path invalidates all prior receipts. The digest excludes receipts and this packet to avoid self-reference; all release-relevant source paths must be listed.
+2. Four distinct seats fill `receipts/{builder,musician,design,qa}.json` using `receipt-example.json` as the field guide. They attach evidence paths and describe unresolved findings. Builder cannot sign QA or music. The musician checks the actual photographed arrangement note by note, including rests, ties, accidentals, onsets and durations. A score from another arrangement is not evidence.
+3. QA runs the declared checks on the exact digest. `node harness/mission/release-gate.mjs check` fails closed on absent/stale/failing receipts, incomplete musical coverage, unverified note events, duplicate triplet onsets, missing visual widths or clean build. A pass is an input to the human release decision, not autonomous publication.
+
+The gate is a deterministic evidence and coverage check. Evidence text and seat identity are self-reported. It cannot inspect a musician's perception, authenticate a provider, launch agents, infer physical MIDI availability or publish. For hardware or screen-reader unavailability, document it in the handover; do not fabricate a pass. Those two checks are outside the mandatory automated QA list because availability varies.

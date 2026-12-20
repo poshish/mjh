@@ -14,17 +14,20 @@ test('draft melody events have valid bounds and remain unavailable as score guid
   for (const n of mel) {
     assert.ok(Number.isInteger(n.bar) && n.bar >= 1 && n.bar <= 36, `bar out of range: ${JSON.stringify(n)}`);
     assert.ok(n.beat >= 1 && n.beat <= 4.5, `beat out of range: ${JSON.stringify(n)}`); // beat may be fractional (eighth notes, e.g. 2.5)
-    assert.ok(Number.isInteger(n.midi) && n.midi >= 0 && n.midi <= 127, `midi out of range: ${JSON.stringify(n)}`);
+    if (n.rest === true) assert.equal(n.midi, undefined, `rest event must not carry a midi: ${JSON.stringify(n)}`);
+    else assert.ok(Number.isInteger(n.midi) && n.midi >= 0 && n.midi <= 127, `midi out of range: ${JSON.stringify(n)}`);
     assert.ok(Number.isFinite(n.dur) && n.dur > 0, `dur must be positive: ${JSON.stringify(n)}`);
     assert.ok(['verified', 'convention', 'guess', 'recorded'].includes(n.conf), `unknown conf: ${JSON.stringify(n)}`);
     bars.add(n.bar);
   }
-  // Bar 36 is a notated whole rest. This draft does not encode explicit rest coverage.
-  const barsAllowedEmpty = new Set([36]);
+  // Bar 36 is a notated whole rest, now encoded as an explicit { rest: true } event (2026-12-20:
+  // the independent musician's receipt flagged the prior silent gap as missing rest coverage).
   for (let b = 1; b <= 36; b++) {
-    if (barsAllowedEmpty.has(b)) continue;
     assert.ok(bars.has(b), `bar ${b} has no melody entry`);
   }
+  const bar36 = mel.filter((n) => n.bar === 36);
+  assert.equal(bar36.length, 1);
+  assert.deepEqual(bar36[0], { bar: 36, beat: 1, dur: 4, conf: 'verified', rest: true });
 });
 
 test('draft melody retains explicit confidence labels without treating counts as proof', () => {
@@ -120,6 +123,10 @@ test('melody: 2026-12-19 full-chart re-transcription pass resolves bars 5,10,14,
   const b31 = byBar(31);
   assert.equal(b31.length, 5);
   for (const n of b31) { assert.equal(n.midi, 55); assert.equal(n.conf, 'verified'); }
+  assert.deepEqual(b31.map((n) => n.beat), [1, 2, 3, 3 + 2 / 3, 3 + 4 / 3]);
+  for (let i = 0; i < b31.length - 1; i++)
+    assert.ok(Math.abs(b31[i].beat + b31[i].dur - b31[i + 1].beat) < 1e-6, `bar 31 onset ${i + 1} overlaps or leaves a gap`);
+  assert.ok(Math.abs(b31.at(-1).beat + b31.at(-1).dur - 5) < 1e-6);
 
   // exactly 5 events remain unresolved after this pass (bars 30 x2, 32 x2, 34 beat1):
   // source-image chord-label text overlap (bars 30/32) or residual ledger-line ambiguity (bar 34)

@@ -43,8 +43,7 @@ Source of truth: [`docs/practice-spec.md`](docs/practice-spec.md). Evidence: [`d
 
 ## Known limitations (read before trusting)
 
-- **No melody yet.** The photo's melody isn't transcribed. Use Settings → ● Record melody (needs a MIDI keyboard), or supply a
-  clear treble-clef chart / MIDI file.
+- **Melody transcription is partial.** The entire bundled draft is withheld from playable RH cues until a complete independent score review passes. The two-hand exercise can show your own recorded RH take; record it in Settings.
 - **Rosenwinkel's "1‑7, 5‑3"** could not be traced to a primary source — level 5 is a generic, experimental version.
   If you remember the masterclass (octave, rhythm, video title) tell us and the level can be upgraded.
 - **Levels 7 and 8 are mechanical.** What a working pianist omits or reorders is a matter of taste; check with a teacher.

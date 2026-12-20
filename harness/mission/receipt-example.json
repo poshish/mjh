@@ -1,0 +1,20 @@
+{
+  "missionId": "jazz-two-hand-2026-12-20",
+  "role": "builder | musician | design | qa",
+  "seat": "assigned-seat",
+  "candidateDigest": "64 lowercase hex characters from snapshot",
+  "verdict": "hold | pass",
+  "evidence": ["repository-relative evidence path and exact result"],
+  "findings": [{"severity":"blocking | minor", "description":"...", "resolved":false}],
+  "musicianOnly": {
+    "independent": true,
+    "completeNoteByNote": true,
+    "sourceIdentity": {"match":"exact", "sha256":"64 lowercase hex characters", "evidence":"how exact photographed source was established"},
+    "bars": [{"bar":1,"verified":true,"evidence":"source crop/notation comparison","checked":{"accidentals":true,"rests":true,"ties":true,"onsets":true,"durations":true},"events":[{"bar":1,"beat":1,"dur":1,"midi":60,"conf":"verified"}]}]
+  },
+  "qaOnly": {
+    "independent": true,
+    "reviewedBuilderSeat": "jazz-builder",
+    "checks": {"tests":{"result":"pass","evidence":"command and output"}}
+  }
+}

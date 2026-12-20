@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Jazz Hands — two-hand mode mockup (review only, not published)</title>
+<style>
+  :root{
+    --ground:#0A0A0A; --surface:#161616; --ink-hi:#F2F2F0; --ink-mid:#9A9A96; --ink-lo:#6A6A66;
+    --rule-1:#262626; --rule-2:#333; --rule-3:#444;
+    --role-1:#5CC8FF; --role-3:#FFC85C; --role-5:#8CFF5C; --role-7:#FF5C8C; --role-9:#C85CFF;
+    --melody:#FF5CC8; --accent:#C8F03C; --bad:#FF5C5C; --warn:#FFB84D;
+    --mono: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, monospace;
+    --sans: "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif;
+    font-family: var(--sans); color: var(--ink-hi); background: var(--ground);
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; }
+  .banner { background:#2a1f05; border:1px solid #6b4e0a; color:#ffcf6b; padding:8px 12px; font-size:13px; border-radius:6px; margin-bottom:14px; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  .sub { color:var(--ink-mid); font-size:13px; margin:0 0 16px; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--rule-1); }
+  .grp { display:flex; align-items:center; gap:6px; }
+  .grp + .grp { border-left:1px solid var(--rule-1); padding-left:14px; }
+  button { background:var(--surface); color:var(--ink-hi); border:1px solid var(--rule-3); border-radius:6px; padding:6px 10px; font:inherit; font-size:13px; cursor:pointer; }
+  button:hover { border-color:var(--ink-mid); }
+  button.on { background:var(--accent); color:#0a0a0a; border-color:var(--accent); font-weight:700; }
+  select { background:var(--surface); color:var(--ink-hi); border:1px solid var(--rule-3); border-radius:6px; padding:5px 8px; font:inherit; font-size:13px; }
+  .barlabel { font:700 14px var(--mono); min-width:60px; text-align:center; }
+  .stage { background:var(--surface); border:1px solid var(--rule-1); border-radius:10px; padding:18px; }
+  .now { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:14px; flex-wrap:wrap; gap:10px; }
+  .chordname { font-size:40px; font-weight:800; line-height:1; }
+  .chordsub { color:var(--ink-mid); font-size:13px; margin-top:4px; }
+  .roles { display:flex; gap:18px; font-size:13px; }
+  .role-chip { display:flex; align-items:center; gap:6px; }
+  .swatch { width:12px; height:12px; border-radius:3px; display:inline-block; }
+  .kbdwrap { position:relative; overflow-x:auto; padding:30px 54px 50px; }
+  svg.kbd { display:block; }
+  .edge { position:absolute; top:34px; font:700 12px var(--mono); color:var(--warn); white-space:nowrap; }
+  .edge.l { left:0; text-align:right; }
+  .edge.r { right:0; }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; margin-top:16px; padding-top:12px; border-top:1px solid var(--rule-1); font-size:12px; color:var(--ink-mid); }
+  .legend .role-chip { font-size:12px; }
+  .findings { margin-top:22px; }
+  .findings h2 { font-size:14px; color:var(--ink-mid); font-weight:700; text-transform:uppercase; letter-spacing:.04em; border-bottom:1px solid var(--rule-1); padding-bottom:6px; }
+  .flag { display:flex; gap:10px; padding:8px 0; border-bottom:1px solid var(--rule-1); font-size:13px; align-items:baseline; }
+  .flag .tag { font:700 11px var(--mono); padding:2px 6px; border-radius:4px; white-space:nowrap; }
+  .tag.out { background:#3a1414; color:var(--bad); }
+  .tag.cross { background:#3a2a05; color:var(--warn); }
+  .tag.guess { background:#1a1a2a; color:#9a9aff; border:1px dashed #5a5a8a; }
+  .midi { position:absolute; bottom:-16px; left:50%; transform:translateX(-50%); font:11px var(--mono); color:var(--ink-lo); }
+  .footer-note { margin-top:18px; color:var(--ink-lo); font-size:12px; line-height:1.5; }
+  @media (max-width: 1000px) { .chordname { font-size:32px; } }
+  @media (max-width: 620px) {
+    .toolbar { gap:8px; }
+    .grp + .grp { border-left:0; padding-left:0; }
+    .chordname { font-size:26px; }
+    .kbdwrap { padding:26px 40px 44px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="banner">Research preview only — the bundled melody draft here is not a playable score or “press here” instruction. This standalone audit uses the old rootless shape to study range and hand fit. The real app's two-hand exercise uses a separate low LH shell and withholds the entire draft RH line until full review. Not published.</div>
+
+<h1>Two-hand mode: left-hand chord + right-hand melody on one 37-key Reface CS</h1>
+<p class="sub">Both roles are drawn on the SAME physical keyboard. Move the octave slider to see what the Reface CS's real octave-select control would do to what's reachable.</p>
+
+<div class="toolbar">
+  <div class="grp">
+    <button id="prevBar">◀ Bar</button>
+    <span class="barlabel" id="barLabel">Bar 1</span>
+    <button id="nextBar">Bar ▶</button>
+  </div>
+  <div class="grp">
+    <label for="barJump" style="font-size:13px;color:var(--ink-mid)">Jump to bar</label>
+    <select id="barJump"></select>
+  </div>
+  <div class="grp">
+    <label for="beatJump" style="font-size:13px;color:var(--ink-mid)">Beat</label><select id="beatJump"><option>1</option><option>2</option><option>2.5</option><option>3</option><option>4</option></select><label for="slider" style="font-size:13px;color:var(--ink-mid)">Reface octave slider</label>
+    <select id="slider">
+      <option value="-2">−2 (C0–C3)</option>
+      <option value="-1">−1 (C1–C4)</option>
+      <option value="0" selected>0 — assumed C2–C5</option>
+      <option value="1">+1 — C3–C6</option>
+      <option value="2">+2 (C4–C7)</option>
+    </select>
+  </div>
+  <div class="grp">
+    <button id="midiBtn">Connect MIDI (Reface CS)</button>
+    <span id="midiStatus" style="font-size:12px;color:var(--ink-lo)"></span>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="now">
+    <div>
+      <div class="chordname" id="chordName">Fm7</div>
+      <div class="chordsub" id="chordSub"></div>
+    </div>
+    <div class="roles">
+      <div class="role-chip"><span class="swatch" style="background:var(--role-1)"></span>LH root</div>
+      <div class="role-chip"><span class="swatch" style="background:var(--role-3)"></span>LH 3rd/13th</div>
+      <div class="role-chip"><span class="swatch" style="background:var(--role-5)"></span>LH 5th</div>
+      <div class="role-chip"><span class="swatch" style="background:var(--role-7)"></span>LH 7th</div>
+      <div class="role-chip"><span class="swatch" style="background:var(--role-9)"></span>LH 9th</div>
+      <div class="role-chip"><span class="swatch" style="background:var(--melody); border-radius:50%"></span>RH melody</div>
+    </div>
+  </div>
+
+  <div class="kbdwrap" id="kbdwrap"></div>
+
+  <div class="legend">
+    <span><b style="color:var(--ink-hi)">Fill</b> = left-hand chord tone, coloured by role.</span>
+    <span><b style="color:var(--ink-hi)">Ring</b> = right-hand melody note.</span>
+    <span><b style="color:var(--ink-hi)">Filled ring</b> = unison — same key does both jobs, one press.</span>
+    <span><b style="color:var(--warn)">Amber outline</b> = hand-crossing risk — melody sits at or below the top of the LH voicing.</span>
+    <span><b style="color:var(--bad)">Off keyboard</b> = outside the 37 keys at this slider position (shown as a side label, never silently dropped).</span>
+    <span><b style="color:#9a9aff">Dashed ring</b> = one of the 5 uncertain melody events — shown, never used as confirmed teaching guidance.</span>
+  </div>
+</div>
+
+<div class="findings">
+  <h2>What this bar's audit found</h2>
+  <div id="findingsList"></div>
+</div>
+
+<p class="footer-note">
+  Left-hand voicing: the app's existing "Rootless voicings A/B + bass root" engine (level 8, bass mode "keyboard"), already verified/convention-labeled in <code>docs/practice-spec.md</code> — reused as-is, not re-invented, so every LH shape here is one the app can already produce. One simplification for this mockup: the LH shape shown is the bar's first chord event only (a split bar's second chord, e.g. bar 6's Dm7→G7, is not drawn on top of the first) — flagged, not hidden. <br>
+  Melody: the bar's stored pitch(es) exactly as in <code>all-the-things-you-are.json</code>, confidence-tagged <code>verified</code>/<code>guess</code> as transcribed — nothing here changes or re-guesses them.<br>
+  Reface CS facts and sources: 37 keys spanning 3 octaves (Wikipedia, "Yamaha Reface"); octave slider shifts ±2 octaves in whole-octave steps (Sound&nbsp;on&nbsp;Sound review); lowest key at the factory/centre position is C2, so "C3 is one octave above the lowest key" (Yamaha reface CS Quickstart Guide via Sweetwater) — giving C2–C5 at the factory default and confirming the app's own fixed C3–C6 keyboard model (<code>app/src/voicing.js</code>) matches slider position <b>+1</b>, not the factory default. Full citations in the learning doc.
+</p>
+
+<script>
+const BARS = [{"bar":1,"events":[{"idx":0,"beat":1,"chord":"Fm7","lh":[{"midi":53,"role":"R"},{"midi":63,"role":"7"},{"midi":67,"role":"9"},{"midi":68,"role":"3"},{"midi":72,"role":"5"}]}],"melody":[{"beat":1,"dur":4,"midi":56,"conf":"verified","chordEvent":0}]},{"bar":2,"events":[{"idx":1,"beat":1,"chord":"B♭m7","lh":[{"midi":58,"role":"R"},{"midi":61,"role":"3"},{"midi":65,"role":"5"},{"midi":68,"role":"7"},{"midi":72,"role":"9"}]}],"melody":[{"beat":1,"dur":3,"midi":58,"conf":"verified","chordEvent":1},{"beat":4,"dur":1,"midi":56,"conf":"verified","chordEvent":1}]},{"bar":3,"events":[{"idx":2,"beat":1,"chord":"E♭7","lh":[{"midi":51,"role":"R"},{"midi":61,"role":"7"},{"midi":65,"role":"9"},{"midi":67,"role":"3"},{"midi":72,"role":"13"}]}],"melody":[{"beat":1,"dur":1,"midi":58,"conf":"verified","chordEvent":2},{"beat":2,"dur":1,"midi":58,"conf":"verified","chordEvent":2},{"beat":3,"dur":1,"midi":58,"conf":"verified","chordEvent":2},{"beat":4,"dur":1,"midi":58,"conf":"verified","chordEvent":2}]},{"bar":4,"events":[{"idx":3,"beat":1,"chord":"A♭Maj7","lh":[{"midi":56,"role":"R"},{"midi":60,"role":"3"},{"midi":63,"role":"5"},{"midi":67,"role":"7"},{"midi":70,"role":"9"}]}],"melody":[{"beat":1,"dur":1,"midi":56,"conf":"verified","chordEvent":3},{"beat":2,"dur":2,"midi":60,"conf":"verified","chordEvent":3},{"beat":4,"dur":1,"midi":56,"conf":"verified","chordEvent":3}]},{"bar":5,"events":[{"idx":4,"beat":1,"chord":"D♭Maj7","lh":[{"midi":49,"role":"R"},{"midi":60,"role":"7"},{"midi":63,"role":"9"},{"midi":65,"role":"3"},{"midi":68,"role":"5"}]}],"melody":[{"beat":1,"dur":1,"midi":53,"conf":"verified","chordEvent":4},{"beat":2,"dur":1,"midi":53,"conf":"verified","chordEvent":4},{"beat":3,"dur":1,"midi":53,"conf":"verified","chordEvent":4},{"beat":4,"dur":1,"midi":53,"conf":"verified","chordEvent":4}]},{"bar":6,"events":[{"idx":5,"beat":1,"chord":"Dm7","lh":[{"midi":50,"role":"R"},{"midi":60,"role":"7"},{"midi":64,"role":"9"},{"midi":65,"role":"3"},{"midi":69,"role":"5"}]},{"idx":6,"beat":3,"chord":"G7","lh":[{"midi":55,"role":"R"},{"midi":59,"role":"3"},{"midi":64,"role":"13"},{"midi":65,"role":"7"},{"midi":69,"role":"9"}]}],"melody":[{"beat":1,"dur":1,"midi":53,"conf":"verified","chordEvent":5},{"beat":2,"dur":2,"midi":59,"conf":"verified","chordEvent":5},{"beat":4,"dur":1,"midi":55,"conf":"verified","chordEvent":6}]},{"bar":7,"events":[{"idx":7,"beat":1,"chord":"CMaj7","lh":[{"midi":48,"role":"R"},{"midi":59,"role":"7"},{"midi":62,"role":"9"},{"midi":64,"role":"3"},{"midi":67,"role":"5"}]}],"melody":[{"beat":1,"dur":4,"midi":52,"conf":"verified","chordEvent":7}]},{"bar":8,"events":[{"idx":8,"beat":1,"chord":"CMaj7","lh":[{"midi":48,"role":"R"},{"midi":59,"role":"7"},{"midi":62,"role":"9"},{"midi":64,"role":"3"},{"midi":67,"role":"5"}]}],"melody":[{"beat":1,"dur":4,"midi":52,"conf":"verified","chordEvent":8}]},{"bar":9,"events":[{"idx":9,"beat":1,"chord":"Cm7","lh":[{"midi":48,"role":"R"},{"midi":58,"role":"7"},{"midi":62,"role":"9"},{"midi":63,"role":"3"},{"midi":67,"role":"5"}]}],"melody":[{"beat":1,"dur":4,"midi":51,"conf":"verified","chordEvent":9}]},{"bar":10,"events":[{"idx":10,"beat":1,"chord":"Fm7","lh":[{"midi":53,"role":"R"},{"midi":63,"role":"7"},{"midi":67,"role":"9"},{"midi":68,"role":"3"},{"midi":72,"role":"5"}]}],"melody":[{"beat":1,"dur":3,"midi":56,"conf":"verified","chordEvent":10},{"beat":4,"dur":1,"midi":52,"conf":"verified","chordEvent":10}]},{"bar":11,"events":[{"idx":11,"beat":1,"chord":"B♭7","lh":[{"midi":58,"role":"R"},{"midi":62,"role":"3"},{"midi":67,"role":"13"},{"midi":68,"role":"7"},{"midi":72,"role":"9"}]}],"melody":[{"beat":1,"dur":1,"midi":52,"conf":"verified","chordEvent":11},{"beat":2,"dur":1,"midi":52,"conf":"verified","chordEvent":11},{"beat":3,"dur":1,"midi":52,"conf":"verified","chordEvent":11},{"beat":4,"dur":1,"midi":52,"conf":"verified","chordEvent":11}]},{"bar":12,"events":[{"idx":12,"beat":1,"chord":"E♭Maj7","lh":[{"midi":51,"role":"R"},{"midi":62,"role":"7"},{"midi":65,"role":"9"},{"midi":67,"role":"3"},{"midi":70,"role":"5"}]}],"melody":[{"beat":1,"dur":1,"midi":52,"conf":"verified","chordEvent":12},{"beat":2,"dur":2,"midi":60,"conf":"verified","chordEvent":12},{"beat":4,"dur":1,"midi":53,"conf":"verified","chordEvent":12}]},{"bar":13,"events":[{"idx":13,"beat":1,"chord":"A♭Maj7","lh":[{"midi":56,"role":"R"},{"midi":60,"role":"3"},{"midi":63,"role":"5"},{"midi":67,"role":"7"},{"midi":70,"role":"9"}]}],"melody":[{"beat":1,"dur":1,"midi":48,"conf":"verified","chordEvent":13},{"beat":2,"dur":1,"midi":48,"conf":"verified","chordEvent":13},{"beat":3,"dur":1,"midi":48,"conf":"verified","chordEvent":13},{"beat":4,"dur":1,"midi":48,"conf":"verified","chordEvent":13}]},{"bar":14,"events":[{"idx":14,"beat":1,"chord":"Am7♭5","lh":[{"midi":57,"role":"R"},{"midi":60,"role":"3"},{"midi":63,"role":"5"},{"midi":67,"role":"7"},{"midi":69,"role":"R"}]},{"idx":15,"beat":3,"chord":"D7♭9","lh":[{"midi":50,"role":"R"},{"midi":60,"role":"7"},{"midi":63,"role":"9"},{"midi":66,"role":"3"},{"midi":69,"role":"5"}]}],"melody":[{"beat":1,"dur":1,"midi":49,"conf":"verified","chordEvent":14},{"beat":2,"dur":0.5,"midi":50,"conf":"verified","chordEvent":14},{"beat":2.5,"dur":0.5,"midi":48,"conf":"verified","chordEvent":14},{"beat":3,"dur":1,"midi":48,"conf":"verified","chordEvent":15},{"beat":4,"dur":1,"midi":48,"conf":"verified","chordEvent":15}]},{"bar":15,"events":[{"idx":16,"beat":1,"chord":"GMaj7","lh":[{"midi":55,"role":"R"},{"midi":59,"role":"3"},{"midi":62,"role":"5"},{"midi":66,"role":"7"},{"midi":69,"role":"9"}]}],"melody":[{"beat":1,"dur":4,"midi":47,"conf":"verified","chordEvent":16}]},{"bar":16,"events":[{"idx":17,"beat":1,"chord":"GMaj7","lh":[{"midi":55,"role":"R"},{"midi":59,"role":"3"},{"midi":62,"role":"5"},{"midi":66,"role":"7"},{"midi":69,"role":"9"}]}],"melody":[{"beat":1,"dur":1,"midi":47,"conf":"verified","chordEvent":17},{"beat":2,"dur":1,"midi":49,"conf":"verified","chordEvent":17},{"beat":3,"dur":1,"midi":53,"conf":"verified","chordEvent":17},{"beat":4,"dur":1,"midi":62,"conf":"verified","chordEvent":17}]},{"bar":17,"events":[{"idx":18,"beat":1,"chord":"Am7","lh":[{"midi":57,"role":"R"},{"midi":60,"role":"3"},{"midi":64,"role":"5"},{"midi":67,"role":"7"},{"midi":71,"role":"9"}]}],"melody":[{"beat":1,"dur":1.5,"midi":60,"conf":"verified","chordEvent":18},{"beat":2.5,"dur":0.5,"midi":59,"conf":"verified","chordEvent":18},{"beat":3,"dur":2,"midi":60,"conf":"verified","chordEvent":18}]},{"bar":18,"events":[{"idx":19,"beat":1,"chord":"D7","lh":[{"midi":50,"role":"R"},{"midi":60,"role":"7"},{"midi":64,"role":"9"},{"midi":66,"role":"3"},{"midi":71,"role":"13"}]}],"melody":[{"beat":1,"dur":1,"midi":60,"conf":"verified","chordEvent":19},{"beat":2,"dur":1,"midi":52,"conf":"verified","chordEvent":19},{"beat":3,"dur":1,"midi":52,"conf":"verified","chordEvent":19},{"beat":4,"dur":1,"midi":60,"conf":"verified","chordEvent":19}]},{"bar":19,"events":[{"idx":20,"beat":1,"chord":"GMaj7","lh":[{"midi":55,"role":"R"},{"midi":59,"role":"3"},{"midi":62,"role":"5"},{"midi":66,"role":"7"},{"midi":69,"role":"9"}]}],"melody":[{"beat":1,"dur":4,"midi":58,"conf":"verified","chordEvent":20}]},{"bar":20,"events":[{"idx":21,"beat":1,"chord":"GMaj7","lh":[{"midi":55,"role":"R"},{"midi":59,"role":"3"},{"midi":62,"role":"5"},{"midi":66,"role":"7"},{"midi":69,"role":"9"}]}],"melody":[{"beat":1,"dur":1,"midi":58,"conf":"verified","chordEvent":21},{"beat":2,"dur":1,"midi":47,"conf":"verified","chordEvent":21},{"beat":3,"dur":1,"midi":55,"conf":"verified","chordEvent":21},{"beat":4,"dur":1,"midi":59,"conf":"verified","chordEvent":21}]},{"bar":21,"events":[{"idx":22,"beat":1,"chord":"F♯m7♭5","lh":[{"midi":54,"role":"R"},{"midi":64,"role":"7"},{"midi":66,"role":"R"},{"midi":69,"role":"3"},{"midi":72,"role":"5"}]}],"melody":[{"beat":1,"dur":1.5,"midi":57,"conf":"verified","chordEvent":22},{"beat":2.5,"dur":0.5,"midi":57,"conf":"verified","chordEvent":22},{"beat":3,"dur":2,"midi":57,"conf":"verified","chordEvent":22}]},{"bar":22,"events":[{"idx":23,"beat":1,"chord":"B7♭9","lh":[{"midi":59,"role":"R"},{"midi":63,"role":"3"},{"midi":66,"role":"5"},{"midi":69,"role":"7"},{"midi":72,"role":"9"}]}],"melody":[{"beat":1,"dur":1,"midi":57,"conf":"verified","chordEvent":23},{"beat":2,"dur":1,"midi":47,"conf":"verified","chordEvent":23},{"beat":3,"dur":1,"midi":47,"conf":"verified","chordEvent":23},{"beat":4,"dur":1,"midi":59,"conf":"verified","chordEvent":23}]},{"bar":23,"events":[{"idx":24,"beat":1,"chord":"EMaj7","lh":[{"midi":52,"role":"R"},{"midi":63,"role":"7"},{"midi":66,"role":"9"},{"midi":68,"role":"3"},{"midi":71,"role":"5"}]}],"melody":[{"beat":1,"dur":4,"midi":56,"conf":"verified","chordEvent":24}]},{"bar":24,"events":[{"idx":25,"beat":1,"chord":"C+7","lh":[{"midi":48,"role":"R"},{"midi":64,"role":"3"},{"midi":68,"role":"5"},{"midi":70,"role":"7"}]}],"melody":[{"beat":1,"dur":4,"midi":56,"conf":"verified","chordEvent":25}]},{"bar":25,"events":[{"idx":26,"beat":1,"chord":"Fm7","lh":[{"midi":53,"role":"R"},{"midi":63,"role":"7"},{"midi":67,"role":"9"},{"midi":68,"role":"3"},{"midi":72,"role":"5"}]}],"melody":[{"beat":1,"dur":4,"midi":56,"conf":"verified","chordEvent":26}]},{"bar":26,"events":[{"idx":27,"beat":1,"chord":"B♭m7","lh":[{"midi":58,"role":"R"},{"midi":61,"role":"3"},{"midi":65,"role":"5"},{"midi":68,"role":"7"},{"midi":72,"role":"9"}]}],"melody":[{"beat":1,"dur":3,"midi":58,"conf":"verified","chordEvent":27},{"beat":4,"dur":1,"midi":56,"conf":"verified","chordEvent":27}]},{"bar":27,"events":[{"idx":28,"beat":1,"chord":"E♭7","lh":[{"midi":51,"role":"R"},{"midi":61,"role":"7"},{"midi":65,"role":"9"},{"midi":67,"role":"3"},{"midi":72,"role":"13"}]}],"melody":[{"beat":1,"dur":1,"midi":58,"conf":"verified","chordEvent":28},{"beat":2,"dur":1,"midi":58,"conf":"verified","chordEvent":28},{"beat":3,"dur":1,"midi":58,"conf":"verified","chordEvent":28},{"beat":4,"dur":1,"midi":58,"conf":"verified","chordEvent":28}]},{"bar":28,"events":[{"idx":29,"beat":1,"chord":"A♭Maj7","lh":[{"midi":56,"role":"R"},{"midi":60,"role":"3"},{"midi":63,"role":"5"},{"midi":67,"role":"7"},{"midi":70,"role":"9"}]}],"melody":[{"beat":1,"dur":1,"midi":56,"conf":"verified","chordEvent":29},{"beat":2,"dur":2,"midi":60,"conf":"verified","chordEvent":29},{"beat":4,"dur":1,"midi":56,"conf":"verified","chordEvent":29}]},{"bar":29,"events":[{"idx":30,"beat":1,"chord":"D♭Maj7","lh":[{"midi":49,"role":"R"},{"midi":60,"role":"7"},{"midi":63,"role":"9"},{"midi":65,"role":"3"},{"midi":68,"role":"5"}]}],"melody":[{"beat":1,"dur":4,"midi":53,"conf":"verified","chordEvent":30}]},{"bar":30,"events":[{"idx":31,"beat":1,"chord":"D♭m7","lh":[{"midi":49,"role":"R"},{"midi":59,"role":"7"},{"midi":63,"role":"9"},{"midi":64,"role":"3"},{"midi":68,"role":"5"}]}],"melody":[{"beat":1,"dur":3,"midi":56,"conf":"guess","chordEvent":31},{"beat":4,"dur":1,"midi":53,"conf":"guess","chordEvent":31}]},{"bar":31,"events":[{"idx":32,"beat":1,"chord":"Cm7","lh":[{"midi":48,"role":"R"},{"midi":58,"role":"7"},{"midi":62,"role":"9"},{"midi":63,"role":"3"},{"midi":67,"role":"5"}]}],"melody":[{"beat":1,"dur":1,"midi":55,"conf":"verified","chordEvent":32},{"beat":2,"dur":1,"midi":55,"conf":"verified","chordEvent":32},{"beat":3,"dur":0.6666666666666666,"midi":55,"conf":"verified","chordEvent":32},{"beat":3.6666666666666665,"dur":0.6666666666666666,"midi":55,"conf":"verified","chordEvent":32},{"beat":4.333333333333333,"dur":0.6666666666666666,"midi":55,"conf":"verified","chordEvent":32}]},{"bar":32,"events":[{"idx":33,"beat":1,"chord":"B°7","lh":[{"midi":59,"role":"R"},{"midi":62,"role":"3"},{"midi":65,"role":"5"},{"midi":68,"role":"7"},{"midi":71,"role":"R"}]}],"melody":[{"beat":1,"dur":3,"midi":56,"conf":"guess","chordEvent":33},{"beat":4,"dur":1,"midi":55,"conf":"guess","chordEvent":33}]},{"bar":33,"events":[{"idx":34,"beat":1,"chord":"B♭m7","lh":[{"midi":58,"role":"R"},{"midi":61,"role":"3"},{"midi":65,"role":"5"},{"midi":68,"role":"7"},{"midi":72,"role":"9"}]}],"melody":[{"beat":1,"dur":1,"midi":49,"conf":"verified","chordEvent":34},{"beat":2,"dur":1,"midi":49,"conf":"verified","chordEvent":34},{"beat":3,"dur":1,"midi":53,"conf":"verified","chordEvent":34},{"beat":4,"dur":1,"midi":58,"conf":"verified","chordEvent":34}]},{"bar":34,"events":[{"idx":35,"beat":1,"chord":"E♭7","lh":[{"midi":51,"role":"R"},{"midi":61,"role":"7"},{"midi":65,"role":"9"},{"midi":67,"role":"3"},{"midi":72,"role":"13"}]}],"melody":[{"beat":1,"dur":2,"midi":65,"conf":"guess","chordEvent":35},{"beat":3,"dur":2,"midi":55,"conf":"verified","chordEvent":35}]},{"bar":35,"events":[{"idx":36,"beat":1,"chord":"A♭Maj7","lh":[{"midi":56,"role":"R"},{"midi":60,"role":"3"},{"midi":63,"role":"5"},{"midi":67,"role":"7"},{"midi":70,"role":"9"}]}],"melody":[{"beat":1,"dur":4,"midi":56,"conf":"verified","chordEvent":36}]},{"bar":36,"events":[{"idx":37,"beat":1,"chord":"Gm7♭5","lh":[{"midi":55,"role":"R"},{"midi":58,"role":"3"},{"midi":61,"role":"5"},{"midi":65,"role":"7"},{"midi":67,"role":"R"}]},{"idx":38,"beat":3,"chord":"C7♭9","lh":[{"midi":48,"role":"R"},{"midi":58,"role":"7"},{"midi":61,"role":"9"},{"midi":64,"role":"3"},{"midi":67,"role":"5"}]}],"melody":[]}];
+const NOTE_NAMES = ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const midiName = m => NOTE_NAMES[((m%12)+12)%12] + (Math.floor(m/12)-1);
+const BLACK = new Set([1,3,6,8,10]);
+let barIdx = 0, beat = 1, sliderPos = 0, pressedNotes = new Set();
+const barJump = document.getElementById('barJump');
+BARS.forEach((b,i) => { const o = document.createElement('option'); o.value=i; o.textContent='Bar '+b.bar; barJump.append(o); });
+function render() {
+  const bar=BARS[barIdx], ev=[...bar.events].reverse().find(e=>e.beat<=beat) ?? bar.events[0];
+  const next=[...bar.events].find(e=>e.beat>ev.beat);
+  const active=bar.melody.filter(m=>m.beat<=beat && beat<m.beat+m.dur);
+  const mel=active.filter(m=>m.conf==='verified');
+  const unknown=active.some(m=>m.conf!=='verified');
+  const lh=ev.lh, top=Math.max(...lh.map(n=>n.midi));
+  const low=36+12*sliderPos, high=low+36;
+  document.getElementById('barLabel').textContent=`Bar ${bar.bar} · beat ${beat}`;
+  document.getElementById('chordName').textContent=ev.chord;
+  document.getElementById('chordSub').textContent=`Active chord event ${ev.idx}${next ? '; next '+next.chord+' at beat '+next.beat : ''}. Research mockup: existing rootless shape, not the new low two-hand shell.`;
+  barJump.value=barIdx;
+  const kbdwrap=document.getElementById('kbdwrap'); kbdwrap.textContent='';
+  const svgNS='http://www.w3.org/2000/svg', svg=document.createElementNS(svgNS,'svg');
+  const whites=[]; for(let m=low;m<=high;m++) if(!BLACK.has(m%12)) whites.push(m);
+  const ww=28,bw=17,H=150; svg.setAttribute('class','kbd'); svg.setAttribute('viewBox',`0 0 ${whites.length*ww} ${H+20}`); svg.setAttribute('width',whites.length*ww); svg.setAttribute('height',H+20);
+  const key=(m,black)=>{const lo=black?m-1:m, x=whites.indexOf(lo)*ww+(black?ww-bw/2:0), w=black?bw:ww-1,h=black?90:H;
+    const g=document.createElementNS(svgNS,'g'), r=document.createElementNS(svgNS,'rect');
+    for(const [k,v] of Object.entries({x,y:0,width:w,height:h,fill:black?'#111':'#1c1c1c',stroke:'var(--rule-2)'}))r.setAttribute(k,v);g.append(r);
+    const note=lh.find(n=>n.midi===m);if(note){const t=document.createElementNS(svgNS,'text');t.setAttribute('x',x+w/2);t.setAttribute('y',h-25);t.setAttribute('text-anchor','middle');t.setAttribute('fill','var(--ink-hi)');t.textContent=note.role;g.append(t);}
+    if(mel.some(n=>n.midi===m)){const ring=document.createElementNS(svgNS,'circle');for(const [k,v] of Object.entries({cx:x+w/2,cy:22,r:9,fill:'none',stroke:'var(--melody)','stroke-width':3}))ring.setAttribute(k,v);g.append(ring);}
+    if(pressedNotes.has(m)){const t=document.createElementNS(svgNS,'circle');for(const [k,v] of Object.entries({cx:x+w/2,cy:h-10,r:4,fill:'var(--accent)'}))t.setAttribute(k,v);g.append(t);}
+    if(m%12===0){const t=document.createElementNS(svgNS,'text');t.setAttribute('x',x+w/2);t.setAttribute('y',h-4);t.setAttribute('text-anchor','middle');t.setAttribute('fill','var(--ink-lo)');t.textContent=midiName(m);g.append(t);}return g;};
+  const w=document.createElementNS(svgNS,'g'),b=document.createElementNS(svgNS,'g');whites.forEach(m=>w.append(key(m,false)));for(let m=low;m<=high;m++)if(BLACK.has(m%12))b.append(key(m,true));svg.append(w,b);kbdwrap.append(svg);
+  const findings=document.getElementById('findingsList');findings.textContent='';
+  const add=(label,message)=>{const d=document.createElement('div');d.className='flag';d.textContent=`${label}: ${message}`;findings.append(d);};
+  const out=[...lh,...mel].filter(n=>(n.midi<low||n.midi>high));if(out.length)add('OUT OF RANGE',out.map(n=>midiName(n.midi)).join(', '));
+  const unison=mel.filter(n=>lh.some(x=>x.midi===n.midi));if(unison.length)add('UNISON','one shared key: '+unison.map(n=>midiName(n.midi)).join(', '));
+  const crossing=mel.filter(n=>n.midi<top&&!unison.includes(n));if(crossing.length)add('CROSSING',crossing.map(n=>midiName(n.midi)).join(', '));
+  if(unknown)add('UNCERTAIN','source event withheld; no playable score cue');
+  if(!out.length&&!unison.length&&!crossing.length&&!unknown)add('CLEAR','no detected range, crossing or source-confidence issue at this beat');
+}
+document.getElementById('prevBar').onclick=()=>{barIdx=(barIdx-1+BARS.length)%BARS.length;render();};
+document.getElementById('nextBar').onclick=()=>{barIdx=(barIdx+1)%BARS.length;render();};
+barJump.onchange=()=>{barIdx=Number(barJump.value);render();};
+document.getElementById('beatJump').onchange=e=>{beat=Number(e.target.value);render();};
+document.getElementById('slider').onchange=e=>{sliderPos=Number(e.target.value);render();};
+
+// Optional live MIDI input (Reface CS or any class-compliant USB MIDI controller), Chrome only.
+document.getElementById('midiBtn').onclick = async () => {
+  const status = document.getElementById('midiStatus');
+  if (!navigator.requestMIDIAccess) { status.textContent = 'Web MIDI not available in this browser.'; return; }
+  try {
+    const access = await navigator.requestMIDIAccess();
+    let any = false;
+    for (const input of access.inputs.values()) {
+      any = true;
+      input.onmidimessage = (ev) => {
+        const [status0, note, vel] = ev.data;
+        const cmd = status0 & 0xf0;
+        if (cmd === 0x90 && vel > 0) pressedNotes.add(note);
+        else if (cmd === 0x80 || (cmd===0x90 && vel===0)) pressedNotes.delete(note);
+        render();
+      };
+    }
+    status.textContent = any ? 'Connected — press keys on your Reface CS.' : 'No MIDI input found. Is the Reface CS connected and powered on?';
+  } catch (err) { status.textContent = 'MIDI access denied or unavailable: ' + err.message; }
+};
+
+render();
+</script>
+</body>
+</html>

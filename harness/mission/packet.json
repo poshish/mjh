@@ -1,0 +1,71 @@
+{
+  "id": "jazz-two-hand-2026-12-20",
+  "lead": "harness lead",
+  "branch": "wip/two-hand-integration",
+  "baseCommit": "8789500",
+  "candidateDigest": "2665576583c2e533a68d6ba843129085aeb71c1a77bf3a0801aa6f3a7f83b7d4",
+  "candidatePaths": [
+    "app/songs/all-the-things-you-are.json",
+    "app/src/app.js",
+    "app/src/keyboard.js",
+    "app/src/two-hand.js",
+    "app/src/melody-source.js",
+    "app/src/chart.js",
+    "app/style.css",
+    "app/index.html",
+    "index.html",
+    "scripts/two-hand-audit.mjs",
+    "docs/research/two-hand-audit-data.json",
+    "docs/design/2026-12-20-arena-dsi-design-language.md",
+    "docs/research/2026-12-20-design-language-portable.md",
+    "app/tests/melody.test.mjs",
+    "app/tests/two-hand.test.mjs",
+    "docs/research/two-hand-mockup.html"
+  ],
+  "source": "Owner's photographed bass-clef arrangement in ignored local library; do not substitute a different score",
+  "acceptance": [
+    "All 36 bars checked against the exact photograph, each pitch, rest, accidental, tie, onset and duration",
+    "Full transcription gate passes only after independent musician receipt",
+    "Dynamic hierarchy and +4th behavior checked during playback at 1440, 1000 and 620 pixels",
+    "Clean declared-dependency build, tests, nonwriting audit, keyboard focus and accessibility checked",
+    "Physical Reface MIDI and real screen reader checked when available; unavailable state disclosed"
+  ],
+  "assignments": [
+    {
+      "role": "builder",
+      "tier": "T2",
+      "seat": "jazz-builder",
+      "files": [
+        "app/src/",
+        "app/style.css",
+        "app/index.html",
+        "index.html"
+      ]
+    },
+    {
+      "role": "musician",
+      "tier": "T2",
+      "seat": "independent-musician",
+      "files": [
+        "harness/mission/receipts/musician.json"
+      ]
+    },
+    {
+      "role": "design",
+      "tier": "T2",
+      "seat": "design-critic",
+      "files": [
+        "harness/mission/receipts/design.json"
+      ]
+    },
+    {
+      "role": "qa",
+      "tier": "T2",
+      "seat": "independent-qa",
+      "files": [
+        "harness/mission/receipts/qa.json"
+      ]
+    }
+  ],
+  "sourceSha256": "38bb2e15279edf81ff25b132db7c8b859c66c977737cf361647457d44a2bb7d3"
+}

@@ -48,9 +48,12 @@ kbd, dt { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 
 .work { display: block; }
 .chartcol { min-width: 0; }
 .info { margin-top: 14px; }
-.infod > summary { cursor: pointer; min-height: var(--ctl); display: flex; align-items: center; padding: 0 12px; font-weight: 700; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; list-style: revert; }
+.infod > summary { cursor: pointer; min-height: var(--ctl); display: flex; align-items: center; gap: 6px; padding: 0 2px; font-weight: 700; background: none; border: 0; border-bottom: 1px solid var(--rule-1); list-style: revert; }
 .ibody { padding: 4px 2px 0; }
-.isec { margin: 10px 0 0; padding: 10px 12px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+/* "Ledger" direction: a bordered, filled box per section read as three more panels; a single
+   hairline rule above each section (are.na/DSI's divider-not-box move) gives the same visual
+   separation with far less weight on screen. */
+.isec { margin: 20px 0 0; padding: 10px 0 0; background: none; border: 0; border-top: 1px solid var(--rule-1); border-radius: 0; }
 .isec h2 { margin: 0 0 8px; font-size: var(--fs-sm); font-weight: 700; color: var(--muted); text-transform: none; letter-spacing: .02em; }
 .infonow { display: flex; flex-direction: column; gap: 6px; }
 .inowtop { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
@@ -101,11 +104,14 @@ kbd, dt { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 
 /* Module frames only earn their keep as visual grouping once they sit side by side in one row (>=1100px,
    where .ctls goes flat/flex, see below). Below that they'd only add rows' worth of border+padding+label to an
    already-tight header, so they're bare/unframed groups there (QA: header-height root cause). */
+/* "Ledger" direction (2026-12-19 visual pass): a module used to be a bordered box with a
+   corner label, which read as a bank of instrument panels. It is now a plain group set off
+   from its neighbor by one hairline divider - quieter, and the data-label is kept on the
+   element (unused visually) only so a future pass can still query it if needed. */
 .module { position: relative; }
 @media (min-width: 1100px) {
-  .module { border: 1px solid var(--rule-3); padding: 2px 6px; margin-top: 3px; }
-  .module::before { content: attr(data-label); position: absolute; top: -7px; left: 6px; background: var(--surface); padding: 0 3px; font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: .06em; color: var(--ink-lo); text-transform: uppercase; line-height: 1; }
-  .stage .module::before, .kwrap .module::before { background: var(--ground); }
+  .module { padding: 0 12px; margin-top: 0; border-left: 1px solid var(--rule-1); }
+  .module:first-child { padding-left: 0; border-left: 0; }
 }
 .sticky::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--accent); opacity: 0; pointer-events: none; }
 .sticky.zchange::before { animation: zstripe 1.2s ease-out; }
@@ -184,7 +190,10 @@ input[type=range] { accent-color: var(--ink-hi); }
 .lg-oct .sw { background: repeating-linear-gradient(45deg, var(--rule-3) 0 3px, var(--ground) 3px 6px); border-color: var(--rule-3); border-style: dashed; }
 
 /* ---------- band: chord, next, beats ---------- */
-.band { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 2px 10px; margin-top: 4px; }
+/* "Ledger" direction, goal 3: a little more air around the stage so the chord/next/keyboard
+   group reads as one stable block rather than sitting flush against the header - nothing here
+   moves between playback states, it is the same margin whether paused, playing or counting in. */
+.band { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 2px 10px; margin-top: 10px; }
 .now { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; border-radius: 10px; padding: 0 2px; }
 .cn { font-size: var(--fs-chord); font-weight: 800; line-height: 1; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: lining-nums; }
 .cr { font-size: 1em; }
@@ -195,7 +204,10 @@ input[type=range] { accent-color: var(--ink-hi); }
 .rnl { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 .rnmain { font-size: var(--fs-lg); font-weight: 700; color: var(--soft); line-height: 1.1; }
 .rnalt { font-size: var(--fs-xs); color: var(--muted); }
-.zoneline { display: flex; align-items: center; gap: 5px; font-size: var(--fs-sm); color: var(--text); white-space: nowrap; }
+/* "Ledger" direction: the key-centre line sat at full ink brightness, competing with the chord
+   name right above it. It is now one step quieter (ink-mid) so the eye lands on the chord
+   first and reads "which key centre" as context, not as a second headline. */
+.zoneline { display: flex; align-items: center; gap: 5px; font-size: var(--fs-sm); color: var(--ink-mid); white-space: nowrap; }
 .zoneline.cue { background: color-mix(in srgb, var(--rule-3) 20%, var(--surface)); border: 1px solid var(--line2); border-radius: 6px; padding: 0 6px; font-weight: 700; align-self: flex-start; }
 .tags { display: flex; flex-wrap: wrap; gap: 2px 4px; }
 .tag { font-size: var(--fs-xs); border: 1px solid var(--line2); border-radius: 4px; padding: 0 6px; color: var(--soft); line-height: 16px; white-space: nowrap; }
@@ -300,6 +312,7 @@ body.countin .chart { opacity: .45; }
 .echip.pressed.bad { border-color: var(--wrong); color: var(--wrong); background: transparent; }
 .echip.pressed.oct { border-color: var(--rule-3); color: var(--ink-mid); background: transparent; border-style: dashed; }
 .kwrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 6px; }
+.kwrap .twohandbar, .kwrap .twohandstatus { grid-column: 1 / -1; min-width: 0; }
 .kwrap .kbd { grid-column: 1 / -1; }
 .kwrap .kedge-l { grid-column: 1; align-items: flex-start; margin-top: 2px; } .kwrap .kedge-r { grid-column: 2; align-items: flex-end; margin-top: 2px; }
 .kwrap .kedge-l:empty, .kwrap .kedge-r:empty { margin: 0; }
@@ -312,7 +325,11 @@ body.countin .chart { opacity: .45; }
 .zseg:last-of-type { border-right: 0; }
 .zseg.active { color: var(--ink-hi); font-weight: 700; box-shadow: inset 0 2px 0 var(--ink-hi); }
 .zseg.active .zlabel { border-bottom: 2px solid var(--accent); }
-#keycyclestatus { font-size: var(--fs-1); font-weight: 700; color: var(--ink-hi); white-space: nowrap; }
+#keycyclestatus { font-size: var(--fs-1); font-weight: 700; color: var(--ink-hi); white-space: normal; }
+.twohandbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 8px auto; max-width: 880px; font-size: var(--fs-sm); }
+.twohandbar label { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; overflow-wrap: anywhere; }
+.twohandbar select { max-width: 100%; }
+.twohandstatus { max-width: 880px; margin: 4px auto 8px; font-size: var(--fs-sm); color: var(--ink-hi); overflow-wrap: anywhere; }
 .zlabel { pointer-events: none; }
 .zhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); pointer-events: none; transition: left .08s linear; }
 .zflash { position: absolute; inset: 0; border-radius: 0; opacity: 0; pointer-events: none; }
@@ -341,15 +358,18 @@ dl.keys dd { margin: 0; font-size: var(--fs-sm); }
 
 /* ---------- chart: a ruled table, one system = 4 bars, no gaps, no connectors (docs/v3/DESIGN-SYSTEM.md §4) ---------- */
 main { padding: 10px 10px 60px; }
-.chart { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(112px, auto); gap: 0; transition: opacity .15s; border-top: 1px solid var(--rule-2); border-right: 1px solid var(--rule-2); background: none; }
-.bar { container-type: inline-size; position: relative; display: flex; flex-direction: column; text-align: left; font: inherit; color: inherit; padding: 6px 8px 6px; background: transparent; border: 0; border-left: 1px solid var(--rule-2); border-bottom: 1px solid var(--rule-2); border-radius: 0; min-height: 112px; }
-.bar.zone-start { border-left-width: 2px; border-left-color: var(--rule-3); }
-.bar.sec-start { border-left-color: transparent; }
-.bar.sec-start::before, .bar.sec-start::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-left: 1px solid var(--ink-hi); }
-.bar.sec-start::after { left: 4px; }
-.bar:hover { background: color-mix(in srgb, var(--rule-1) 55%, transparent); }
+/* "Ledger" direction: a bordered cell per bar read as a spreadsheet. 36 bars now read as a
+   ledger/score - one hairline rule under each row of 4, a quiet inset mark for a key-centre
+   or section start, and the current bar carries weight (bold chord + a single accent rule)
+   rather than a boxed-in ring. Pitch/role colour and a11y structure below are unchanged. */
+.chart { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(112px, auto); gap: 0; transition: opacity .15s; border-top: 1px solid var(--rule-1); background: none; }
+.bar { container-type: inline-size; position: relative; display: flex; flex-direction: column; text-align: left; font: inherit; color: inherit; padding: 10px 14px 8px; background: transparent; border: 0; border-bottom: 1px solid var(--rule-1); border-radius: 0; min-height: 112px; }
+.bar.zone-start { box-shadow: inset 2px 0 0 var(--rule-2); }
+.bar.sec-start { box-shadow: inset 2px 0 0 var(--ink-mid); }
+.bar:hover { background: color-mix(in srgb, var(--rule-1) 45%, transparent); }
 .bar:focus-visible { outline-offset: -3px; }
-.bar.current { box-shadow: inset 0 0 0 2px var(--ink-hi); }
+.bar.current { box-shadow: inset 3px 0 0 var(--accent); background: color-mix(in srgb, var(--rule-1) 55%, transparent); }
+.bar.current.zone-start, .bar.current.sec-start { box-shadow: inset 3px 0 0 var(--accent); }
 .lane-a { display: flex; align-items: center; gap: 6px; height: 16px; }
 .secchip { font-family: var(--mono); font-size: var(--fs-1); font-weight: 800; background: var(--ink-hi); color: var(--on-color); padding: 0 6px; line-height: 16px; flex: none; }
 .keylab { font-family: var(--mono); font-size: var(--fs-1); font-weight: 700; color: var(--ink-mid); letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -378,14 +398,25 @@ main { padding: 10px 10px 60px; }
 .chord.now { background: var(--ink-hi); box-shadow: none; outline: 1px solid var(--on-color); outline-offset: -1px; }
 .chord.now .cname { color: var(--on-color); }
 .chord.now .rn, .chord.now .rnalt { color: var(--on-color); opacity: .72; }
-.stepmark { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-bottom: 2px; border: 1px solid var(--rule-3); color: var(--ink-mid); font: 700 var(--fs-1)/1 var(--mono); }
+/* "Ledger" direction: the 2/5/1 badge was a bordered square, one more box among many. It is
+   now a small filled dot sitting on the group bracket's own line - the same line-and-dot
+   language as the bracket beneath it, so "which step" and "which group" read as one device,
+   closer to a stepper than a row of separate badges. Numerals, aria-labels unchanged. */
+.stepmark { display: inline-flex; align-items: center; justify-content: center; min-width: 16px; height: 16px; margin-bottom: 3px; border: none; border-radius: 50%; background: var(--rule-2); color: var(--ground); font: 700 10px/1 var(--mono); }
 .stepmark[hidden] { display: none; }
-.chord.now .stepmark { background: var(--accent); border-color: var(--accent); color: var(--on-color); }
-.bar.active-group:not(.current) .stepmark { border-color: var(--ink-mid); }
+.chord.now .stepmark { background: var(--accent); color: var(--on-color); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.bar.active-group:not(.current) .stepmark { background: var(--ink-mid); }
 .chord.next .cname { text-decoration: none; box-shadow: inset 0 0 0 1px var(--ink-hi); padding: 0 2px; }
 /* lane D: melody piano-roll, collapsed to zero height when melody is off */
 .lane-d { position: relative; height: 0; overflow: visible; }
 .chart.mel-on .lane-d { height: 22px; margin-top: 4px; overflow: visible; }
+/* "Ledger" direction, goal 4: the melody lane is a separate system from the ii-V-I bracket
+   above it and must say so on screen, not just in the Settings panel - this caption is pure
+   CSS (:has()) so it tracks .chart.mel-on without any script change, and it never implies the
+   draft is reviewed: it names it a draft every time the lane is visible. */
+.melodylanecap { display: none; margin: 10px 0 0; font-size: var(--fs-1); color: var(--ink-lo); }
+.melodylanecap b { color: var(--mel); font-weight: 700; }
+.chartcol:has(.chart.mel-on) .melodylanecap { display: block; }
 /* V4 problem 3: each note is its own boxed capsule (not a border-top across a shared baseline), so a
    dashed note can never visually fuse with its neighbor regardless of dash-phase alignment. */
 .meln { position: absolute; height: 4px; background: var(--mel); border-radius: 2px; transform: translateY(-50%); }
@@ -456,17 +487,19 @@ body.cap .kbd { --kh: 72px; }
   .ctls #morebtn { margin-left: auto; }
   .ctls .kmode { display: none; }
   .kmode2 { display: flex !important; }
-  .stage { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 880px) minmax(220px, 1fr); grid-template-rows: auto auto auto; column-gap: 12px; align-items: start; margin-top: 4px; }
+  .stage { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 880px) minmax(220px, 1fr); grid-template-rows: auto auto auto auto; column-gap: 12px; align-items: start; margin-top: 4px; }
   .band, .kwrap { display: contents; }
-  .now { grid-column: 1; grid-row: 1; align-self: start; flex: none; }
-  .beatwrap { grid-column: 1; grid-row: 2; flex: none; flex-direction: row; justify-content: flex-start; gap: 8px; align-self: center; }
+  .kwrap .twohandbar { grid-column: 2; grid-row: 1; width: 100%; margin: 2px 0; }
+  .kwrap .twohandstatus { grid-column: 2; grid-row: 2; width: 100%; margin: 2px 0 6px; }
+  .now { grid-column: 1; grid-row: 3; align-self: start; flex: none; }
+  .beatwrap { grid-column: 1; grid-row: 4; flex: none; flex-direction: row; justify-content: flex-start; gap: 8px; align-self: center; }
   .beatwrap .barinfo { display: block; }
-  .next { grid-column: 3; grid-row: 1 / span 2; flex: none; align-self: start; }
-  .kwrap .kbd { grid-column: 2; grid-row: 1 / span 3; margin: 0; width: 100%; }
+  .next { grid-column: 3; grid-row: 3 / span 2; flex: none; align-self: start; }
+  .kwrap .kbd { grid-column: 2; grid-row: 3 / span 2; margin: 0; width: 100%; }
   .kwrap { display: contents; }
   .kwrap .kedge-l, .kwrap .kedge-r { margin-top: 0; }
-  .kedge-l { grid-column: 1; grid-row: 3; justify-self: end; align-self: end; }
-  .kedge-r { grid-column: 3; grid-row: 3; justify-self: start; align-self: end; }
+  .kedge-l { grid-column: 1; grid-row: 4; justify-self: end; align-self: end; }
+  .kedge-r { grid-column: 3; grid-row: 4; justify-self: start; align-self: end; }
   .kwrap .echip { white-space: normal; line-height: 15px; padding: 1px 8px; border-radius: 8px; }
   .zwrap { margin-top: 3px; }
 }
@@ -479,14 +512,23 @@ body.cap .kbd { --kh: 72px; }
   .sticky { padding-top: 3px; padding-bottom: 4px; }
   .ctl2.flow { display: flex; padding: 4px 10px 0; background: var(--bg); }
   .band { margin-top: 3px; }
+  .ctl1, .keygrp { min-width: 0; max-width: 100%; }
+  .keygrp { flex-wrap: wrap; }
+  #keycyclestatus { flex: 1 1 100%; margin-left: 0; overflow-wrap: anywhere; }
+  .band { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  .band .now { grid-column: 1 / -1; flex-wrap: wrap; }
+  .band .cn { white-space: normal; overflow-wrap: anywhere; }
+  .band .zoneline { white-space: normal; flex-wrap: wrap; overflow-wrap: anywhere; }
+  .band .next { grid-column: 1; width: 100%; }
+  .band .beatwrap { grid-column: 2; }
   .kwrap { margin-top: 3px; }
+  .twohandbar, .twohandstatus { max-width: 100%; }
   :root { --fs-chord: var(--fs-5); }
   .nownotes { display: none; }
 }
 @media (max-width: 1099px) { .nownotes { display: none; } }
 
 /* info panel header / summary */
-.infod > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 0 12px; font-weight: 700; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 .sumlab { color: var(--soft); }
 .sumnow { color: var(--text); }
 @media (max-width: 999px) {
@@ -502,7 +544,7 @@ body.cap .kbd { --kh: 72px; }
   .work:has(#info:not([open])) { grid-template-columns: minmax(0, 1fr) auto; }
   .work:has(#info:not([open])) .info { overflow: visible; }
 }
-.isec { padding: 8px 10px 10px; margin-top: 8px; }
+.isec { padding-top: 8px; margin-top: 16px; }
 .isec h2 { margin-bottom: 6px; }
 .gitem { padding: 4px 10px; }
 .gchords { font-size: var(--fs-md); font-weight: 700; }

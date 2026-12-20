@@ -5,3 +5,7 @@ node_modules/
 *.jpeg
 *.jpg
 app/dist/
+
+# Raw source material and recordings are local only.
+library/
+*.mov

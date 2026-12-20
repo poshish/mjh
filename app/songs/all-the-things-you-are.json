@@ -908,21 +908,21 @@
       "bar": 31,
       "beat": 3,
       "midi": 55,
-      "dur": 0.667,
+      "dur": 0.6666666666666666,
       "conf": "verified"
     },
     {
       "bar": 31,
-      "beat": 3,
+      "beat": 3.6666666666666665,
       "midi": 55,
-      "dur": 0.667,
+      "dur": 0.6666666666666666,
       "conf": "verified"
     },
     {
       "bar": 31,
-      "beat": 3,
+      "beat": 4.333333333333333,
       "midi": 55,
-      "dur": 0.667,
+      "dur": 0.6666666666666666,
       "conf": "verified"
     },
     {
@@ -987,6 +987,13 @@
       "midi": 56,
       "dur": 4,
       "conf": "verified"
+    },
+    {
+      "bar": 36,
+      "beat": 1,
+      "dur": 4,
+      "conf": "verified",
+      "rest": true
     }
   ]
 }

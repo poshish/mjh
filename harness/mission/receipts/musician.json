@@ -1,0 +1,26 @@
+{
+  "missionId": "jazz-two-hand-2026-12-20",
+  "role": "musician",
+  "seat": "independent-musician",
+  "candidateDigest": "2665576583c2e533a68d6ba843129085aeb71c1a77bf3a0801aa6f3a7f83b7d4",
+  "verdict": "hold",
+  "evidence": [
+    "docs/receipts/music-review-2026-12-20.md",
+    "docs/receipts/music-full-2026-12-20.md"
+  ],
+  "findings": [
+    {
+      "severity": "blocking",
+      "resolved": false,
+      "description": "Five disputed pitches, missing explicit bar 36 rest, and zero of 36 bars independently certified for all score dimensions."
+    }
+  ],
+  "independent": true,
+  "completeNoteByNote": false,
+  "sourceIdentity": {
+    "match": "exact",
+    "sha256": "38bb2e15279edf81ff25b132db7c8b859c66c977737cf361647457d44a2bb7d3",
+    "evidence": "Exact local photograph matches the Library copy byte-for-byte; this establishes source identity, not complete note truth."
+  },
+  "bars": []
+}

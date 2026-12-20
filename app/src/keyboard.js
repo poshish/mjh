@@ -60,6 +60,12 @@ export class Keyboard {
     this.ro.observe(container);
   }
 
+  setRange(low) {
+    if (this.low === low) return;
+    this.low = low; this.high = low + 36; this.dims = '';
+    this.build(); this.apply();
+  }
+
   /** (Re)draw the SVG for the current size. Returns false if nothing needed doing. */
   build() {
     const cw = Math.max(240, Math.round(this.container.clientWidth || 600));
@@ -91,11 +97,11 @@ export class Keyboard {
     el('stop', { offset: '0%', 'stop-color': 'var(--mel)', 'stop-opacity': 0.95 }, melGrad);
     el('stop', { offset: '55%', 'stop-color': 'var(--mel)', 'stop-opacity': 0.45 }, melGrad);
     el('stop', { offset: '100%', 'stop-color': 'var(--mel)', 'stop-opacity': 0 }, melGrad);
-    // octave bands: C3, C4, C5 (C6 is the single top key)
+    // Three octave bands plus the final C, following the selected slider range.
     this.bands = [];
     const strip = el('g', { class: 'bandstrip' }, this.svg);
     const bandW = 7 * ww;
-    [48, 60, 72].forEach((m, i) => {
+    [low, low + 12, low + 24].forEach((m, i) => {
       const x = i * bandW;
       const bg = el('rect', { class: 'bandbg', x, y: 0, width: bandW, height: STRIP }, strip);
       const t = el('text', { class: 'bandlab', x: x + 7, y: 14, 'font-size': 12 }, strip); t.textContent = 'C' + octOf(m) + (m === 60 ? ' (middle C)' : '');
@@ -161,16 +167,17 @@ export class Keyboard {
    * @param {Set}   s.pressed MIDI notes you are holding
    * @param {Array} s.melody  [{midi}] melody notes
    * @param {boolean} s.exactOctave  expert setting: another octave counts as wrong
+   * @param {boolean} s.twoHand  identify the current shape as left-hand notes
    */
-  update({ now = [], next = [], pressed = new Set(), melody = [], exactOctave = false }) {
-    this.state = { now, next, pressed, melody, exactOctave };
+  update({ now = [], next = [], pressed = new Set(), melody = [], exactOctave = false, twoHand = false }) {
+    this.state = { now, next, pressed, melody, exactOctave, twoHand };
     this.build();
     this.apply();
   }
 
   apply() {
     if (!this.svg) return;
-    const { now, next, pressed, melody, exactOctave } = this.state;
+    const { now, next, pressed, melody, exactOctave, twoHand } = this.state;
     for (const [, k] of this.keys) {
       k.g.setAttribute('class', 'key ' + (k.black ? 'black' : 'white'));
       k.t1.textContent = ''; k.t2.textContent = '';
@@ -234,7 +241,7 @@ export class Keyboard {
         b.hint.textContent = lo === hi ? (roomy ? `play in octave C${lo}` : 'play here') : (roomy ? `play in octaves C${lo}–C${hi}` : `play C${lo}–C${hi}`);
       }
     }
-    this.tintEls.forEach((t, i) => { const o = 3 + i, on = this.bandsUsed.includes(o); t.setAttribute('display', on ? 'block' : 'none'); t.classList.toggle('low', o === lo); });
+    this.tintEls.forEach((t, i) => { const o = octOf(this.low) + i, on = this.bandsUsed.includes(o); t.setAttribute('display', on ? 'block' : 'none'); t.classList.toggle('low', o === lo); });
 
     // edge chips: target or pressed notes outside the keyboard are never dropped
     const tgtOut = edgeOf(targets, this.low, this.high);
@@ -242,11 +249,13 @@ export class Keyboard {
     this.edge = edgeOf([...targets, ...pressed], this.low, this.high);
     this.paintEdge(now, melody, tgtOut, prsOut, perKey);
     const parts = now.map((n) => `${noteLabel(n)} ${noteName(n.display ?? n.name)}`);
+    const right = melody.map((n) => midiName(n.midi));
+    const shared = melody.filter((n) => now.some((x) => x.midi === n.midi)).map((n) => midiName(n.midi));
     const out = [];
     const { below, above } = this.edge;
     if (below.length) out.push(`${below.length} note${below.length > 1 ? 's' : ''} below the keyboard, lowest ${midiName(below[0])}`);
     if (above.length) out.push(`${above.length} note${above.length > 1 ? 's' : ''} above the keyboard, highest ${midiName(above[above.length - 1])}`);
-    this.svg.setAttribute('aria-label', 'Piano keyboard, C3 to C6.' + (parts.length ? ' Play: ' + parts.join(', ') + '.' : '') + (this.target !== null ? ` Target octave C${this.target}.` : '') + (out.length ? ' Out of range: ' + out.join('; ') + '.' : ''));
+    this.svg.setAttribute('aria-label', `Piano keyboard, C${octOf(this.low)} to C${octOf(this.high)}.` + (parts.length ? (twoHand ? ' Left hand: ' : ' Play: ') + parts.join(', ') + '.' : '') + (right.length ? ' Right-hand cue: ' + right.join(', ') + '.' : '') + (shared.length ? ' Shared key: ' + shared.join(', ') + '.' : '') + (this.target !== null ? ` Target octave C${this.target}.` : '') + (out.length ? ' Out of range: ' + out.join('; ') + '.' : ''));
   }
 
   paintEdge(now, melody, tgtOut, prsOut, perKey) {
@@ -257,7 +266,7 @@ export class Keyboard {
     const chip = (host, below, list, who) => {
       if (!list.length) return;
       const far = below ? list[0] : list[list.length - 1];   // lowest below, highest above
-      const n = list.length, word = below ? 'below' : 'above', o = octOf(foldIntoRange(far));
+      const n = list.length, word = below ? 'below' : 'above', o = octOf(foldIntoRange(far, this.low, this.high));
       const bad = who === 'pressed' && list.some((m) => perKey.get(m) === 'wrong');
       let txt, cls;
       if (who === 'target') { txt = `${n} ${word}: ${nm(far)} · play in octave ${o}`; cls = 'target'; }

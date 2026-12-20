@@ -1,0 +1,24 @@
+{
+  "verdict": "hold",
+  "errors": [
+    "builder pass receipt missing, failing, or stale",
+    "musician pass receipt missing, failing, or stale",
+    "design pass receipt missing, failing, or stale",
+    "qa pass receipt missing, failing, or stale",
+    "production full-transcription gate remains closed",
+    "independent complete note-by-note review absent",
+    "36-bar music coverage absent",
+    "QA cleanBuild not evidenced as pass",
+    "QA browser1440 not evidenced as pass",
+    "QA browser1000 not evidenced as pass",
+    "QA browser620 not evidenced as pass",
+    "QA playback not evidenced as pass",
+    "QA overflow not evidenced as pass",
+    "QA keyCentre not evidenced as pass",
+    "QA melodyCue not evidenced as pass",
+    "QA fourth not evidenced as pass",
+    "QA keyboardFocus not evidenced as pass",
+    "QA accessibleLabels not evidenced as pass",
+    "musician has open blocking finding"
+  ]
+}

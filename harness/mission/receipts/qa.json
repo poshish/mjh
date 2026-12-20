@@ -1,0 +1,77 @@
+{
+  "missionId": "jazz-two-hand-2026-12-20",
+  "role": "qa",
+  "seat": "independent-qa",
+  "candidateDigest": "2665576583c2e533a68d6ba843129085aeb71c1a77bf3a0801aa6f3a7f83b7d4",
+  "verdict": "hold",
+  "evidence": [
+    "docs/receipts/qa-final-2026-12-20.md"
+  ],
+  "findings": [
+    {
+      "severity": "blocking",
+      "summary": "Complete score and measured browser/build/accessibility verification missing",
+      "resolved": false
+    }
+  ],
+  "independent": true,
+  "reviewedBuilderSeat": "jazz-builder",
+  "checks": {
+    "tests": {
+      "result": "pass",
+      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+    },
+    "audit": {
+      "result": "pass",
+      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+    },
+    "publicMedia": {
+      "result": "pass",
+      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+    },
+    "cleanBuild": {
+      "result": "unavailable",
+      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+    },
+    "browser1440": {
+      "result": "unavailable",
+      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+    },
+    "browser1000": {
+      "result": "unavailable",
+      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+    },
+    "browser620": {
+      "result": "unavailable",
+      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+    },
+    "playback": {
+      "result": "unavailable",
+      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+    },
+    "overflow": {
+      "result": "unavailable",
+      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+    },
+    "keyCentre": {
+      "result": "unavailable",
+      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+    },
+    "melodyCue": {
+      "result": "unavailable",
+      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+    },
+    "fourth": {
+      "result": "unavailable",
+      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+    },
+    "keyboardFocus": {
+      "result": "unavailable",
+      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+    },
+    "accessibleLabels": {
+      "result": "unavailable",
+      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+    }
+  }
+}
