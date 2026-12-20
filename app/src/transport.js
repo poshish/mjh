@@ -11,7 +11,7 @@ export class Transport {
    * @param {()=>void} o.onEnd   called when a non-looping run finishes
    */
   constructor(o) {
-    Object.assign(this, { bpm: 90, loop: { start: 0, end: 144, enabled: true }, countIn: true, beatsPerBar: 4, clickOn: true, clickVol: 0.5, subdiv: false, swing: 0 }, o);
+    Object.assign(this, { bpm: 90, loop: { start: 0, end: 144, enabled: true }, countIn: true, beatsPerBar: 4, clickOn: true, clickVol: 0.5, subdiv: false, swing: 0, triplet: false }, o);
     this.ctx = null;
     this.pos = 0; // last audible beat (absolute, 0-based)
     this.playing = false;
@@ -85,7 +85,13 @@ export class Transport {
         beat = this.nextBeat;
         const tag = this.onSchedule?.(beat, this.nextTime, 0);
         this._click(this.nextTime, (beat % this.beatsPerBar) === 0 ? 'hi' : 'lo', false);
-        if (this.subdiv) this._click(this.nextTime + this.spb * this._andFrac(), 'sub', false);
+        if (this.triplet) {
+          // Even triplet feel: two extra equally-spaced clicks per beat (ta-ka-ta), independent of the swing ratio.
+          this._click(this.nextTime + this.spb * (1 / 3), 'sub', false);
+          this._click(this.nextTime + this.spb * (2 / 3), 'sub', false);
+        } else if (this.subdiv) {
+          this._click(this.nextTime + this.spb * this._andFrac(), 'sub', false);
+        }
         this.queue.push({ beat, time: this.nextTime, tag, count: 0 });
         this.nextBeat++;
         if (this.nextBeat >= this.loop.end) {

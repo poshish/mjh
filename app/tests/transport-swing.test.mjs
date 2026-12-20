@@ -89,3 +89,51 @@ test('clickVol scales both main and sub click volume', () => {
   assert.ok(vols.some((v) => Math.abs(v - 0.35 * 0.2) < 1e-9));
   assert.ok(vols.some((v) => Math.abs(v - 0.18 * 0.2) < 1e-9));
 });
+
+test('triplet mode schedules two equally-spaced sub clicks per beat (three total), independent of swing', () => {
+  const t = new Transport({ bpm: 120, beatsPerBar: 4, countIn: false, loop: { start: 0, end: 4, enabled: true } });
+  t.ctx = fakeCtx(0);
+  t.playing = true;
+  t.nextBeat = 0;
+  t.nextTime = 0;
+  t.countLeft = 0;
+  t.ending = false;
+  t.triplet = true;
+  t.swing = 1; // should be ignored while triplet is on
+  t.ctx.currentTime = 0.12; // pulls in exactly one beat at 120bpm (spb=0.5)
+  t._tick();
+  assert.equal(t.ctx._nodes.length, 3, 'main click + two triplet sub clicks scheduled for the beat');
+});
+
+test('triplet mode takes precedence over the swung "and" subdivision when both subdiv and triplet are on', () => {
+  const t = new Transport({ bpm: 120, beatsPerBar: 4, countIn: false, loop: { start: 0, end: 4, enabled: true } });
+  t.ctx = fakeCtx(0);
+  t.playing = true;
+  t.nextBeat = 0;
+  t.nextTime = 0;
+  t.countLeft = 0;
+  t.ending = false;
+  t.subdiv = true;
+  t.swing = 0.5;
+  t.triplet = true;
+  t.ctx.currentTime = 0.12;
+  t._tick();
+  // still exactly 3 nodes (main + 2 triplet subs), not 2 (main + swung sub)
+  assert.equal(t.ctx._nodes.length, 3, 'triplet wins over the swing subdivision for the same beat');
+});
+
+test('with triplet off, swing subdivision behaves exactly as before (one sub click)', () => {
+  const t = new Transport({ bpm: 120, beatsPerBar: 4, countIn: false, loop: { start: 0, end: 4, enabled: true } });
+  t.ctx = fakeCtx(0);
+  t.playing = true;
+  t.nextBeat = 0;
+  t.nextTime = 0;
+  t.countLeft = 0;
+  t.ending = false;
+  t.subdiv = true;
+  t.swing = 1;
+  t.triplet = false;
+  t.ctx.currentTime = 0.12;
+  t._tick();
+  assert.equal(t.ctx._nodes.length, 2, 'main click + one swung sub click, unchanged by the triplet feature');
+});
