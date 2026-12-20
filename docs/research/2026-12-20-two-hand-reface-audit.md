@@ -158,9 +158,13 @@ yet been opened in an actual browser window from this session — see "Open item
 
 ## Method (for reproducibility)
 
-A small Node script imported the app's own `app/src/song.js` (`loadSong`) and
-`app/src/voicing.js` (`buildPlan`, `LEVEL.ROOTLESS`, `bass:'keyboard'`) unmodified, ran
-them against the real `all-the-things-you-are.json`, and cross-checked the resulting
-left-hand MIDI numbers against the song's stored melody MIDI numbers for every bar. No
-chord or melody data was invented, re-guessed, or hand-edited for this audit — every
-number traces back to the app's existing, tested code and the song's existing JSON.
+`docs/research/scripts/two-hand-audit.mjs` — run it from the repo root with
+`node docs/research/scripts/two-hand-audit.mjs`. It imports the app's own
+`app/src/song.js` (`loadSong`) and `app/src/voicing.js` (`buildPlan`, `LEVEL.ROOTLESS`,
+`bass:'keyboard'`) unmodified, runs them against the real `all-the-things-you-are.json`,
+and cross-checks the resulting left-hand MIDI numbers against the song's stored melody
+MIDI numbers for every bar, at all 5 octave-slider positions. It regenerates
+`two-hand-audit-data.json` and the bar-shaped data embedded in `two-hand-mockup.html`,
+byte-for-byte identical to what's committed here. No chord or melody data was invented,
+re-guessed, or hand-edited for this audit — every number traces back to the app's
+existing, tested code and the song's existing JSON.
