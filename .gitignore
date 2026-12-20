@@ -5,3 +5,7 @@ node_modules/
 *.jpeg
 *.jpg
 app/dist/
+
+# Raw source material: book-page photos, screen recordings - never published
+library/
+*.mov
