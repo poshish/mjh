@@ -11,7 +11,7 @@ export class Transport {
    * @param {()=>void} o.onEnd   called when a non-looping run finishes
    */
   constructor(o) {
-    Object.assign(this, { bpm: 90, loop: { start: 0, end: 144, enabled: true }, countIn: true, beatsPerBar: 4, clickOn: true, clickVol: 0.5 }, o);
+    Object.assign(this, { bpm: 90, loop: { start: 0, end: 144, enabled: true }, countIn: true, beatsPerBar: 4, clickOn: true, clickVol: 0.5, subdiv: false, swing: 0 }, o);
     this.ctx = null;
     this.pos = 0; // last audible beat (absolute, 0-based)
     this.playing = false;
@@ -85,6 +85,7 @@ export class Transport {
         beat = this.nextBeat;
         const tag = this.onSchedule?.(beat, this.nextTime, 0);
         this._click(this.nextTime, (beat % this.beatsPerBar) === 0 ? 'hi' : 'lo', false);
+        if (this.subdiv) this._click(this.nextTime + this.spb * this._andFrac(), 'sub', false);
         this.queue.push({ beat, time: this.nextTime, tag, count: 0 });
         this.nextBeat++;
         if (this.nextBeat >= this.loop.end) {
@@ -107,13 +108,16 @@ export class Transport {
     }
   }
 
+  /** Fraction of a beat where the "and" subdivision click falls: 0.5 (straight 8ths) up to 2/3 (full triplet swing). */
+  _andFrac() { return 0.5 + Math.max(0, Math.min(1, this.swing)) * (1 / 6); }
+
   _click(time, kind, count) {
     if (!this.clickOn) return;
     const ctx = this.ctx;
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.type = 'square';
-    o.frequency.value = kind === 'hi' ? (count ? 1600 : 1250) : (count ? 1100 : 850);
-    const v = 0.35 * this.clickVol;
+    o.frequency.value = kind === 'hi' ? (count ? 1600 : 1250) : kind === 'sub' ? 700 : (count ? 1100 : 850);
+    const v = (kind === 'sub' ? 0.18 : 0.35) * this.clickVol;
     g.gain.setValueAtTime(0.0001, time);
     g.gain.exponentialRampToValueAtTime(v, time + 0.002);
     g.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);

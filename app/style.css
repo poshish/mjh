@@ -129,6 +129,7 @@ select { cursor: pointer; }
 input[type=number] { width: 46px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
 input[type=number]::-webkit-inner-spin-button { display: none; }
 input[type=range] { accent-color: var(--ink-hi); }
+.clickvol input, .clickswing input { width: 100px; }
 .tempo { gap: 1px; }
 .tempo #bpm { display: none; width: 120px; margin-left: 6px; }
 #key { font-weight: 800; min-width: 58px; font-size: var(--fs-md); }

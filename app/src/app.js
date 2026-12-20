@@ -39,6 +39,8 @@ const S = {
   keyMode: store.get('keyMode', 'fixed', (v) => KEYMODES.includes(v)),
   countIn: store.get('countIn', true, isBool),
   click: store.get('click', true, isBool),
+  clickVol: store.get('clickVol', 50, Number.isInteger),
+  swing: store.get('swing', 0, Number.isInteger),
   hear: store.get('hear', false, isBool),
   rn: store.get('rn', true, isBool),
   exactOctave: store.get('exactOctave', false, isBool),   // expert: a chord tone in another octave counts as wrong
@@ -110,7 +112,7 @@ new ResizeObserver(() => document.documentElement.style.setProperty('--sticky-h'
 const beatEls = Array.from({ length: song.bpb }, (_, i) => { const e = document.createElement('i'); e.textContent = String(i + 1); $('beats').append(e); return e; });
 
 const transport = new Transport({
-  bpm: S.bpm, countIn: S.countIn, beatsPerBar: song.bpb,
+  bpm: S.bpm, countIn: S.countIn, beatsPerBar: song.bpb, clickVol: S.clickVol / 100, swing: S.swing / 100, subdiv: S.swing > 0,
   loop: { start: 0, end: song.totalBeats, enabled: true },
   onSchedule(beat, when) {
     // a queued key change starts exactly on a bar line
@@ -676,6 +678,10 @@ for (const id of ['keymode', 'keymode2']) $(id).addEventListener('change', (e) =
 const bind = (id, k, after) => { $(id).checked = S[k]; $(id).addEventListener('change', (e) => { S[k] = e.target.checked; store.set(k, S[k]); after?.(); }); };
 bind('countin', 'countIn', () => { transport.countIn = S.countIn; });
 bind('click', 'click', () => { transport.clickOn = S.click; });
+$('clickvol').value = String(S.clickVol);
+$('clickvol').addEventListener('input', (e) => { S.clickVol = Number(e.target.value); store.set('clickVol', S.clickVol); transport.clickVol = S.clickVol / 100; });
+$('clickswing').value = String(S.swing);
+$('clickswing').addEventListener('input', (e) => { S.swing = Number(e.target.value); store.set('swing', S.swing); transport.swing = S.swing / 100; transport.subdiv = S.swing > 0; });
 bind('hear', 'hear');
 bind('rn', 'rn', () => { chart.showRN(S.rn); buildInfo(); render(); });
 bind('exact', 'exactOctave', render);
