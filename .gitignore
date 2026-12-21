@@ -9,3 +9,7 @@ app/dist/
 # Raw source material and recordings are local only.
 library/
 *.mov
+
+# Per-symbol transcription evidence references pixel coordinates in the (unpublished) photographed
+# source; keep local, same discipline as the photos themselves.
+harness/mission/evidence/
