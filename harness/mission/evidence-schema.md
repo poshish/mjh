@@ -50,6 +50,17 @@ Used by the `score-transcriber-a`/`score-transcriber-b`/adjudicator seats (see `
 Only disagreements are listed; agreeing bars/beats are not duplicated here (they pass straight through
 to `adjudication.json` as confirmed).
 
+**2026-12-21 note:** on the first real run of this workflow, `disagreements.json` ended up bar-level
+(one entry per bar, comparing each reader's whole-bar event list) rather than per-event as specified
+above. That was good enough to drive the adjudicator's work, but it isn't the full per-event register this
+schema calls for. `disagreement-register-per-event.json` (same directory) is the corrected, fully
+per-event version: each bar's reader-A and reader-B events are aligned by onset order and diffed
+individually, each paired with the adjudicator's corresponding resolved event and an explicit `agree`
+flag, plus an `eventCountMismatch` flag for bars where the two readers didn't even agree on how many
+events the bar contains (8 of 36 bars, on this run - itself a useful signal: a count mismatch means the
+readers disagreed about rhythm/subdivision, not just pitch). Future runs of this workflow should produce
+the per-event form directly rather than the bar-level one.
+
 ## `adjudication.json` — the expert-musician seat's resolution
 ```json
 {

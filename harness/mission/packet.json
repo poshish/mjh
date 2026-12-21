@@ -3,7 +3,7 @@
   "lead": "harness lead",
   "branch": "wip/two-hand-integration",
   "baseCommit": "8789500",
-  "candidateDigest": "2665576583c2e533a68d6ba843129085aeb71c1a77bf3a0801aa6f3a7f83b7d4",
+  "candidateDigest": "753a820cfd12779dd1cf12e9dc16a45519c0a2ca38f21965942232ab232d524e",
   "candidatePaths": [
     "app/songs/all-the-things-you-are.json",
     "app/src/app.js",
@@ -20,7 +20,12 @@
     "docs/research/2026-12-20-design-language-portable.md",
     "app/tests/melody.test.mjs",
     "app/tests/two-hand.test.mjs",
-    "docs/research/two-hand-mockup.html"
+    "docs/research/two-hand-mockup.html",
+    "app/tests/melody-source.test.mjs",
+    "docs/receipts/omr-evaluation-2026-12-20.md",
+    "docs/TRANSCRIPTION-WORKFLOW.md",
+    "harness/ROSTER.md",
+    "harness/mission/evidence-schema.md"
   ],
   "source": "Owner's photographed bass-clef arrangement in ignored local library; do not substitute a different score",
   "acceptance": [
@@ -44,11 +49,12 @@
     },
     {
       "role": "musician",
-      "tier": "T2",
+      "tier": "T3",
       "seat": "independent-musician",
       "files": [
         "harness/mission/receipts/musician.json"
-      ]
+      ],
+      "note": "Escalated from T2: the two independent score-transcriber readings disagreed on 35 of 36 bars with a per-system calibration pattern, requiring a T3 expert-musician adjudicator to re-derive each staff grid independently. Full sub-procedure and evidence in harness/mission/evidence/all-the-things-you-are/ (local, git-ignored) and docs/receipts/."
     },
     {
       "role": "design",
