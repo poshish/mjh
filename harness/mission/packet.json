@@ -2,8 +2,8 @@
   "id": "jazz-two-hand-2026-12-20",
   "lead": "harness lead",
   "branch": "wip/two-hand-integration",
-  "baseCommit": "8789500",
-  "candidateDigest": "38dc4c4d7b1fc645672b574af641d54c62cb5b951320c5d0fb4c374e0d58dff6",
+  "baseCommit": "7e15746",
+  "candidateDigest": "64d64a321dc43b1b6ef2a8279f58acede084528ec9d78916640a4c6cd0e7272c",
   "candidatePaths": [
     "app/songs/all-the-things-you-are.json",
     "app/src/app.js",
@@ -25,7 +25,15 @@
     "docs/receipts/omr-evaluation-2026-12-20.md",
     "docs/TRANSCRIPTION-WORKFLOW.md",
     "harness/ROSTER.md",
-    "harness/mission/evidence-schema.md"
+    "harness/mission/evidence-schema.md",
+    "README.md",
+    "app/src/voicing.js",
+    "app/tests/engine.test.mjs",
+    "app/tests/fixed-range.test.mjs",
+    "app/tests/melody-engine.test.mjs",
+    "docs/HANDOVER.md",
+    "docs/practice-spec.md",
+    "docs/receipts/reconciliation-2026-12-21.md"
   ],
   "source": "Owner's photographed bass-clef arrangement in ignored local library; do not substitute a different score",
   "acceptance": [
@@ -73,5 +81,31 @@
       ]
     }
   ],
-  "sourceSha256": "38bb2e15279edf81ff25b132db7c8b859c66c977737cf361647457d44a2bb7d3"
+  "sourceSha256": "38bb2e15279edf81ff25b132db7c8b859c66c977737cf361647457d44a2bb7d3",
+  "resealHistory": [
+    {
+      "date": "2026-12-21",
+      "reason": "2026-12-21 reconciliation: bar 31 rhythm restored (pitch kept as guess), bar 34 downgraded verified->guess, test assertions tightened to not over-claim pitch, counts clarified, Jazz/ migration made reviewable under docs/archive/jazz-folder-2026-12-21/. This reseal is bookkeeping only (updating baseCommit/candidateDigest to match the files actually on disk) - it is not a review and does not change any receipt's verdict. All four existing receipts below are now stale against this candidateDigest and must be re-issued by independent reviewers, not by the builder who made this change.",
+      "newCandidateDigest": "eb089da8305320b1e9fad0d42527849984e9199b8fed1c591bc1c1d79d584cf7",
+      "newBaseCommit": "7e15746"
+    },
+    {
+      "date": "2026-12-21",
+      "reason": "2026-12-21 (later), two rounds after two independent reviews: (1) named the two practice modes explicitly in the UI, hid (not just disabled) the Chord-tones Level controls in LH position mode, moved the shared Reface slider into Settings, repaired the chord-banner hierarchy regression (.twohandstatus shortened and restyled to match .nownotes), and updated README/HANDOVER/practice-spec; (2) fixed a material issue one review found - the voice-led levels (4, 7, 8) had fixed absolute registers and did not actually follow the Reface slider away from its default position, contradicting the wording and the zero-exception sweep claim. Both are now true at all 5 slider positions (new test: \"every level follows the Reface slider at all 5 positions\"). candidatePaths was also corrected to include files that were part of the real change surface but missing from the sealed list (app/src/voicing.js chief among them - the file the fix above actually lives in). This reseal is bookkeeping only (updating candidatePaths/candidateDigest to match the files actually on disk and actually in scope) - it is not a review, and it does not change any receipt verdict. All four receipts are stale against this candidateDigest and must be re-issued by independent reviewers, not by the builder who made these changes.",
+      "newCandidateDigest": "a1ea2062b3dc9b8a7f73543b47c18bb47a4e5c62b28adde55ae49d3e616cb0fc",
+      "newBaseCommit": "7e15746"
+    },
+    {
+      "date": "2026-12-21",
+      "reason": "2026-12-21 (third), front-end visual-system polish after the material-issue fix: removed the Now info-panel chord-name duplication (app.js, style.css), added a global :active/pressed state (style.css), and gave the count-in digit a full-row takeover instead of a cramped corner box (index.html, style.css). No candidatePaths changes - all touched files were already listed. Bookkeeping only; not a review.",
+      "newCandidateDigest": "69ebff58f59efa27d15506173d76dfbbba37a6570de6c07628d9efb8291be410",
+      "newBaseCommit": "7e15746"
+    },
+    {
+      "date": "2026-12-21",
+      "reason": "Exact LH reachability contract and ten conflicting photo-measurement claims downgraded without pitch substitution; source, tests, audit, public bundle and handover updated. Fresh independent hold receipts required.",
+      "newCandidateDigest": "64d64a321dc43b1b6ef2a8279f58acede084528ec9d78916640a4c6cd0e7272c",
+      "newBaseCommit": "7e15746"
+    }
+  ]
 }

@@ -57,7 +57,7 @@ test('melody retains explicit confidence labels without treating counts as proof
 // the adjudicator's reasoning per bar) lives in harness/mission/evidence/all-the-things-you-are/ (local,
 // git-ignored alongside the source photo) and docs/receipts/.
 
-test('melody: bars 1, 9, 19, 23, 29 and 34 (the historically disputed bars) are each a single whole note, now fully resolved by independent grid re-measurement', () => {
+test('melody: bars 1, 9, 19 and 29 retain their documented whole-note structure; bar 23 is disputed', () => {
   const byBar = (b) => song.melody.filter((n) => n.bar === b).sort((a, b2) => a.beat - b2.beat);
 
   // bar 1: Ab3 whole note - matches the pre-existing value; independently re-confirmed, not merely carried over.
@@ -68,27 +68,29 @@ test('melody: bars 1, 9, 19, 23, 29 and 34 (the historically disputed bars) are 
   assert.deepEqual(byBar(9), [{ bar: 9, beat: 1, midi: 52, dur: 4, conf: 'verified' }]);
 
   // bar 19: Bb3 whole note, tied into bar 20 beat 1 (two matching-pitch events, the existing tie convention).
+  // A 2026-12-19 independent critique (Jazz/mjh-v4-stage commit 81656c4, docs/research/2026-12-19-melody-
+  // adjudication.md) flagged this bar's prior two-onset/missing-beat-4 structure as a defect and separately,
+  // at low confidence, floated "A-natural 3" (midi 57) as a possible reading of a visible natural sign -
+  // explicitly declining to promote that pitch itself ("I do not promote that pitch from this crop alone").
+  // The single-sustained-note, tied-into-bar-20 structure asserted here matches that critique's structural
+  // finding exactly. The low-confidence alternate pitch lead is unresolved and worth a second physical-book
+  // look, but does not by itself displace this bar's independently re-measured 'verified' pitch.
   const b19 = byBar(19), b20 = byBar(20);
   assert.deepEqual(b19, [{ bar: 19, beat: 1, midi: 58, dur: 4, conf: 'verified' }]);
   assert.equal(b20[0].midi, 58);
 
-  // bar 23: A#3/Bb3 (midi 58) whole note, tied into bar 24 - re-measured independently of the prior draft's
-  // reading of this bar, which happened to land on the same midi value by coincidence of enharmonic spelling.
+  // Bar 23: a prior calibrated photo measurement placed the head in G3 space with a sharp (MIDI 56),
+  // conflicting with the installed MIDI 58. Preserve the candidate value only as an unresolved guess.
   const b23 = byBar(23), b24 = byBar(24);
-  assert.deepEqual(b23, [{ bar: 23, beat: 1, midi: 58, dur: 4, conf: 'verified' }]);
+  assert.deepEqual(b23, [{ bar: 23, beat: 1, midi: 58, dur: 4, conf: 'guess' }]);
   assert.equal(b24[0].midi, 58);
 
-  // bar 29: F3 whole note - confirmed, same register as the F3 passages around it (bars 5, 35).
+  // bar 29: F3 whole note - confirmed, same register as the F3 passages around it (bars 5, 35). Independently
+  // corroborated by the same 2026-12-19 critique ("the V4 F3 value appears consistent with this crop").
   assert.deepEqual(byBar(29), [{ bar: 29, beat: 1, midi: 53, dur: 4, conf: 'verified' }]);
-
-  // bar 34: a single G3 whole note - this REPLACES the prior draft entirely (which had a two-note,
-  // two-octave-higher "guess" reading). The adjudicator's first independent measurement attempt also
-  // mis-read this bar (sampling the neighboring "f" dynamic-marking glyph instead of the notehead); a
-  // cross-validated re-measurement caught the error and produced this corrected, high-confidence result.
-  assert.deepEqual(byBar(34), [{ bar: 34, beat: 1, midi: 55, dur: 4, conf: 'verified' }]);
 });
 
-test('melody: bars 4, 17, 30 and 31 remain genuinely unresolved after independent re-verification - not because the readers disagreed, but because the photograph itself does not support a confident reading there', () => {
+test('melody: bars 4, 16, 17, 30, 31 and 34 remain genuinely unresolved after independent re-verification and a 2026-12-21 reconciliation against pre-existing Jazz/ and docs/receipts/ evidence', () => {
   const byBar = (b) => song.melody.filter((n) => n.bar === b).sort((a, b2) => a.beat - b2.beat);
 
   // bar 4: first note (Bb3) is confidently resolved; the second sits on a page crease/smudge that both
@@ -96,6 +98,11 @@ test('melody: bars 4, 17, 30 and 31 remain genuinely unresolved after independen
   const b4 = byBar(4);
   assert.deepEqual(b4[0], { bar: 4, beat: 1, midi: 58, dur: 2, conf: 'verified' });
   assert.equal(b4[1].conf, 'guess');
+
+  // bar 16: one event remains "guess" (high-risk accidental/ledger reading per docs/receipts/music-full-
+  // 2026-12-20.md's independent structural inventory of this bar).
+  const b16 = byBar(16);
+  assert.ok(b16.some((n) => n.conf === 'guess'));
 
   // bar 17 (the bridge): pitches are reasonably legible but the exact rhythmic subdivision could not be
   // pinned down from the image - every event in this bar stays "guess" pending a clearer photograph.
@@ -105,35 +112,66 @@ test('melody: bars 4, 17, 30 and 31 remain genuinely unresolved after independen
 
   // bar 30: a genuinely hard bar - a nearby "f" (forte) dynamic marking visually overlaps the ledger-line
   // territory these notes sit in, and the two notated durations only cover 3.5 of the bar's 4 beats. Stays
-  // "guess" and, honestly, incomplete - there is no fabricated filler for the uncovered remainder.
+  // "guess" and, honestly, incomplete - there is no fabricated filler for the uncovered remainder. A 2026-
+  // 12-20 pixel re-examination (docs/receipts/music-full-2026-12-20.md addendum) independently puts this
+  // bar's first notehead higher than the guessed pitch, in the C4-E4 region - directionally consistent with,
+  // though not a certification of, the F4 guess kept here.
   const b30 = byBar(30);
   for (const n of b30) assert.equal(n.conf, 'guess');
   const b30coverage = b30.reduce((t, n) => t + n.dur, 0);
   assert.ok(b30coverage < 4, 'bar 30 is honestly left short of full beat coverage, not padded to fit');
 
-  // bar 31: the triplet figure (F3, then Db3 x4) IS fully resolved with high confidence for beats 1-2 -
-  // this is the one case where most of a "disputed" bar is verified. But no notation for beats 3-4 could
-  // be located in the photograph at all (not even an ambiguous mark) - the bar is left short rather than
-  // guessed into completeness, which is why it's grouped with the unresolved bars despite having verified
-  // content.
+  // bar 31 (corrected 2026-12-21 reconciliation): the 2026-12-21 adjudication had placed an invented
+  // eighth-note/triplet-eighth figure in beats 1-3 and asserted "no notation for beats 3-4 could be located
+  // in the photograph at all" - a claim directly contradicted by TWO independent, dated, pre-existing
+  // readings it failed to consult: docs/receipts/music-full-2026-12-20.md ("Five repeated-height heads;
+  // bracketed '3' over final three... Successive triplet onsets and ⅔ duration confirmed") and docs/
+  // receipts/music-review-2026-12-20.md ("A bracketed three-note triplet follows two quarter notes... its
+  // three attacks are successive, spanning two beats... Timing defect resolved in this exact JSON" - i.e.
+  // already correctly encoded in the pre-session song data on 2026-12-20, then lost in the 2026-12-21
+  // rewrite). This test restores that twice-independently-confirmed rhythm: two quarter notes at beats 1-2,
+  // then a triplet at beats 3, 3⅔, 4⅓ (each ⅔ beat, ending at beat 5, full bar covered). Both Dec-20 sources
+  // are explicit that only the RHYTHM is confirmed, not the pitch ("pitch G3 not independently calibrated") -
+  // so every event here stays "guess", not "verified".
+  // This test locks the RHYTHM (beat positions, durations, event count, all-"guess" status) as
+  // regression truth, because that is what two independent sources actually confirmed. It
+  // deliberately does NOT lock a specific pitch as truth: G3 (midi 55) is only the "repeated-height
+  // heads" candidate both Dec-20 sources floated, neither source certifies it, and asserting it here
+  // as a hard-equality regression check would misrepresent an unconfirmed carry-over value as
+  // established fact. The weaker check below (same pitch across all five events, i.e. internally
+  // consistent with the "repeated-height" shape, whatever that pitch turns out to be) is the most
+  // this test should claim.
   const b31 = byBar(31);
-  assert.ok(b31.every((n) => n.conf === 'verified'), 'the part of bar 31 that IS notated is fully resolved');
+  assert.equal(b31.length, 5);
+  for (const n of b31) assert.equal(n.conf, 'guess');
+  assert.deepEqual(b31.map((n) => n.beat), [1, 2, 3, 3 + 2 / 3, 3 + 4 / 3]);
+  const b31pitches = new Set(b31.map((n) => n.midi));
+  assert.equal(b31pitches.size, 1, 'the "repeated-height" shape implies one pitch for all five events, whatever it is');
   const b31coverage = b31.reduce((t, n) => t + n.dur, 0);
-  assert.ok(Math.abs(b31coverage - 2) < 1e-6, 'only beats 1-2 are accounted for; beats 3-4 have no located notation');
+  assert.ok(Math.abs(b31coverage - 4) < 1e-6, 'the full bar is now covered, matching both independent Dec-20 readings');
+
+  // bar 34 (downgraded 2026-12-21 reconciliation): the prior pass marked a single G3 (midi 55) whole note
+  // "verified". Reconciliation against Jazz/mjh-v4-stage commit 81656c4's 2026-12-19 note surfaced a third,
+  // specific, conflicting independent reading never consulted at adjudication time: "the opening open
+  // notehead appears on the ledger line above the bass staff, which is C4 [midi 60], with no visible flat
+  // sign... a ledger-line C is natural under the four-flat key signature." That is a third pitch (after the
+  // pre-session draft's F4/midi 65 guess and this adjudication's G3/midi 55), not a confirmation of either.
+  // A genuinely disputed reading cannot carry 'verified' per this project's own confidence-tier discipline;
+  // downgraded to 'guess' pending a fresh look at the physical book.
+  const b34 = byBar(34);
+  assert.deepEqual(b34, [{ bar: 34, beat: 1, midi: 55, dur: 4, conf: 'guess' }]);
 });
 
-test('melody: exactly 7 of 90 events remain "guess" after the 2026-12-21 re-verification, down from 5 of 92 before it - the drop in "verified" count reflects honesty about bar 31, not a regression', () => {
-  // The prior pass had 5 guesses out of 92 total events. This pass found MORE honest gaps (bar 17's
-  // 3 events and part of bar 4/30), not fewer, because the bar-by-bar re-read was more rigorous, not
-  // because anything got worse. Net: fewer total events (90 vs 92, since bar 31's unlocatable beats 3-4
-  // are omitted rather than filled with a prior guess), and a different, more carefully evidenced set of
-  // guesses.
+test('melody: conflicting photo measurements stay unresolved until independent adjudication', () => {
   const mel = song.melody;
   const guesses = mel.filter((n) => n.conf === 'guess');
   assert.equal(mel.length, 90);
-  assert.equal(guesses.length, 7);
+  assert.equal(guesses.length, 23);
   assert.deepEqual(
     guesses.map((n) => `${n.bar}:${n.beat}`).sort((a, b) => parseFloat(a) - parseFloat(b) || a.localeCompare(b)),
-    ['4:3', '17:1', '17:1.5', '17:2', '30:1', '30:4', '16:2'].sort((a, b) => parseFloat(a) - parseFloat(b) || a.localeCompare(b))
+    [
+      '4:3', '10:4', '14:2.5', '16:2', '16:3', '16:4', '17:1', '17:1.5', '17:2', '18:1', '18:3', '18:4', '20:3', '22:2', '23:1', '30:1', '30:4', '34:1',
+      '31:1', '31:2', '31:3', `31:${3 + 2 / 3}`, `31:${3 + 4 / 3}`,
+    ].sort((a, b) => parseFloat(a) - parseFloat(b) || a.localeCompare(b))
   );
 });

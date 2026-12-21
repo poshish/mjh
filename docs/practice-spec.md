@@ -44,7 +44,7 @@ Register: lowest note ≥ D3 (MIDI 50), highest ≤ A4 (MIDI 69) (HMC); sources 
 - Bo7 (bar 32): spell as the leading tone of the chord it resolves to (D♯°7 in C), never with double flats.
 - Off-keyboard notes (e.g. level-8 bass below C3) get an on-screen tag.
 - Interval labels come from the semitones (♭3, ♭5, ♭7, °7, ♭9, 13), never a fixed 3/5/7/9.
-- Keyboard register: default C3–C6 (MIDI 48–84), roots placed C3–B3.
+- Keyboard register: default C2–C5 (MIDI 36–72), the Reface's factory slider position 0; roots placed C2–B2. Both this default and the displayed keyboard window follow the Reface octave-slider control in Settings (2026-12-21; was a hard-coded C3–C6/+1 assumption, see docs/HANDOVER.md).
 
 ## Open questions (owner input welcome)
 - Rosenwinkel: does the owner remember the octave, the rhythm (per beat? per bar?), or the source (video title)? If yes, upgrade level 4.

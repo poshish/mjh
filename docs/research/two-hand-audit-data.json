@@ -1943,7 +1943,7 @@
     ],
     "melMidi": 56,
     "melName": "A♭3",
-    "confidence": "verified",
+    "confidence": "guess",
     "collisions": [],
     "perSlider": [
       {
@@ -3277,7 +3277,7 @@
     ],
     "melMidi": 53,
     "melName": "F3",
-    "confidence": "verified",
+    "confidence": "guess",
     "collisions": [],
     "perSlider": [
       {
@@ -3847,7 +3847,7 @@
     ],
     "melMidi": 52,
     "melName": "E3",
-    "confidence": "verified",
+    "confidence": "guess",
     "collisions": [],
     "perSlider": [
       {
@@ -3943,7 +3943,7 @@
     ],
     "melMidi": 58,
     "melName": "B♭3",
-    "confidence": "verified",
+    "confidence": "guess",
     "collisions": [],
     "perSlider": [
       {
@@ -4321,7 +4321,7 @@
     ],
     "melMidi": 58,
     "melName": "B♭3",
-    "confidence": "verified",
+    "confidence": "guess",
     "collisions": [],
     "perSlider": [
       {
@@ -4511,7 +4511,7 @@
     ],
     "melMidi": 50,
     "melName": "D3",
-    "confidence": "verified",
+    "confidence": "guess",
     "collisions": [
       50
     ],
@@ -4608,7 +4608,7 @@
     ],
     "melMidi": 58,
     "melName": "B♭3",
-    "confidence": "verified",
+    "confidence": "guess",
     "collisions": [],
     "perSlider": [
       {
@@ -4991,7 +4991,7 @@
     ],
     "melMidi": 58,
     "melName": "B♭3",
-    "confidence": "verified",
+    "confidence": "guess",
     "collisions": [],
     "perSlider": [
       {
@@ -5570,7 +5570,7 @@
     ],
     "melMidi": 46,
     "melName": "B♭2",
-    "confidence": "verified",
+    "confidence": "guess",
     "collisions": [],
     "perSlider": [
       {
@@ -5861,7 +5861,7 @@
     ],
     "melMidi": 58,
     "melName": "B♭3",
-    "confidence": "verified",
+    "confidence": "guess",
     "collisions": [],
     "perSlider": [
       {
@@ -7267,7 +7267,7 @@
   {
     "bar": 31,
     "beat": 1,
-    "dur": 0.5,
+    "dur": 1,
     "chordEvent": 32,
     "chordBeat": 120,
     "chord": "Cm7",
@@ -7295,9 +7295,9 @@
         "role": "3"
       }
     ],
-    "melMidi": 53,
-    "melName": "F3",
-    "confidence": "verified",
+    "melMidi": 55,
+    "melName": "G3",
+    "confidence": "guess",
     "collisions": [],
     "perSlider": [
       {
@@ -7310,7 +7310,7 @@
           67
         ],
         "melOut": [
-          53
+          55
         ],
         "twoHandOut": []
       },
@@ -7350,102 +7350,7 @@
           58
         ],
         "melOut": [
-          53
-        ],
-        "twoHandOut": [
-          36,
-          39
-        ]
-      }
-    ]
-  },
-  {
-    "bar": 31,
-    "beat": 1.5,
-    "dur": 0.5,
-    "chordEvent": 32,
-    "chordBeat": 120,
-    "chord": "Cm7",
-    "lhNotes": [
-      48,
-      58,
-      62,
-      63,
-      67
-    ],
-    "lhMidiNames": [
-      "C3",
-      "B♭3",
-      "D4",
-      "E♭4",
-      "G4"
-    ],
-    "twoHand": [
-      {
-        "midi": 36,
-        "role": "R"
-      },
-      {
-        "midi": 39,
-        "role": "3"
-      }
-    ],
-    "melMidi": 49,
-    "melName": "C♯3",
-    "confidence": "verified",
-    "collisions": [],
-    "perSlider": [
-      {
-        "pos": -2,
-        "label": "C0–C3",
-        "lhOut": [
-          58,
-          62,
-          63,
-          67
-        ],
-        "melOut": [
-          49
-        ],
-        "twoHandOut": []
-      },
-      {
-        "pos": -1,
-        "label": "C1–C4",
-        "lhOut": [
-          62,
-          63,
-          67
-        ],
-        "melOut": [],
-        "twoHandOut": []
-      },
-      {
-        "pos": 0,
-        "label": "C2–C5",
-        "lhOut": [],
-        "melOut": [],
-        "twoHandOut": []
-      },
-      {
-        "pos": 1,
-        "label": "C3–C6",
-        "lhOut": [],
-        "melOut": [],
-        "twoHandOut": [
-          36,
-          39
-        ]
-      },
-      {
-        "pos": 2,
-        "label": "C4–C7",
-        "lhOut": [
-          48,
-          58
-        ],
-        "melOut": [
-          49
+          55
         ],
         "twoHandOut": [
           36,
@@ -7457,7 +7362,7 @@
   {
     "bar": 31,
     "beat": 2,
-    "dur": 0.3333333333333333,
+    "dur": 1,
     "chordEvent": 32,
     "chordBeat": 120,
     "chord": "Cm7",
@@ -7485,9 +7390,9 @@
         "role": "3"
       }
     ],
-    "melMidi": 49,
-    "melName": "C♯3",
-    "confidence": "verified",
+    "melMidi": 55,
+    "melName": "G3",
+    "confidence": "guess",
     "collisions": [],
     "perSlider": [
       {
@@ -7500,7 +7405,7 @@
           67
         ],
         "melOut": [
-          49
+          55
         ],
         "twoHandOut": []
       },
@@ -7540,7 +7445,7 @@
           58
         ],
         "melOut": [
-          49
+          55
         ],
         "twoHandOut": [
           36,
@@ -7551,8 +7456,8 @@
   },
   {
     "bar": 31,
-    "beat": 2.3333333333333335,
-    "dur": 0.3333333333333333,
+    "beat": 3,
+    "dur": 0.6666666666666666,
     "chordEvent": 32,
     "chordBeat": 120,
     "chord": "Cm7",
@@ -7580,9 +7485,9 @@
         "role": "3"
       }
     ],
-    "melMidi": 49,
-    "melName": "C♯3",
-    "confidence": "verified",
+    "melMidi": 55,
+    "melName": "G3",
+    "confidence": "guess",
     "collisions": [],
     "perSlider": [
       {
@@ -7595,7 +7500,7 @@
           67
         ],
         "melOut": [
-          49
+          55
         ],
         "twoHandOut": []
       },
@@ -7635,7 +7540,7 @@
           58
         ],
         "melOut": [
-          49
+          55
         ],
         "twoHandOut": [
           36,
@@ -7646,8 +7551,8 @@
   },
   {
     "bar": 31,
-    "beat": 2.6666666666666665,
-    "dur": 0.3333333333333333,
+    "beat": 3.6666666666666665,
+    "dur": 0.6666666666666666,
     "chordEvent": 32,
     "chordBeat": 120,
     "chord": "Cm7",
@@ -7675,9 +7580,9 @@
         "role": "3"
       }
     ],
-    "melMidi": 49,
-    "melName": "C♯3",
-    "confidence": "verified",
+    "melMidi": 55,
+    "melName": "G3",
+    "confidence": "guess",
     "collisions": [],
     "perSlider": [
       {
@@ -7690,7 +7595,7 @@
           67
         ],
         "melOut": [
-          49
+          55
         ],
         "twoHandOut": []
       },
@@ -7730,7 +7635,102 @@
           58
         ],
         "melOut": [
-          49
+          55
+        ],
+        "twoHandOut": [
+          36,
+          39
+        ]
+      }
+    ]
+  },
+  {
+    "bar": 31,
+    "beat": 4.333333333333333,
+    "dur": 0.6666666666666666,
+    "chordEvent": 32,
+    "chordBeat": 120,
+    "chord": "Cm7",
+    "lhNotes": [
+      48,
+      58,
+      62,
+      63,
+      67
+    ],
+    "lhMidiNames": [
+      "C3",
+      "B♭3",
+      "D4",
+      "E♭4",
+      "G4"
+    ],
+    "twoHand": [
+      {
+        "midi": 36,
+        "role": "R"
+      },
+      {
+        "midi": 39,
+        "role": "3"
+      }
+    ],
+    "melMidi": 55,
+    "melName": "G3",
+    "confidence": "guess",
+    "collisions": [],
+    "perSlider": [
+      {
+        "pos": -2,
+        "label": "C0–C3",
+        "lhOut": [
+          58,
+          62,
+          63,
+          67
+        ],
+        "melOut": [
+          55
+        ],
+        "twoHandOut": []
+      },
+      {
+        "pos": -1,
+        "label": "C1–C4",
+        "lhOut": [
+          62,
+          63,
+          67
+        ],
+        "melOut": [],
+        "twoHandOut": []
+      },
+      {
+        "pos": 0,
+        "label": "C2–C5",
+        "lhOut": [],
+        "melOut": [],
+        "twoHandOut": []
+      },
+      {
+        "pos": 1,
+        "label": "C3–C6",
+        "lhOut": [],
+        "melOut": [],
+        "twoHandOut": [
+          36,
+          39
+        ]
+      },
+      {
+        "pos": 2,
+        "label": "C4–C7",
+        "lhOut": [
+          48,
+          58
+        ],
+        "melOut": [
+          55
         ],
         "twoHandOut": [
           36,
@@ -8354,7 +8354,7 @@
     ],
     "melMidi": 55,
     "melName": "G3",
-    "confidence": "verified",
+    "confidence": "guess",
     "collisions": [],
     "perSlider": [
       {

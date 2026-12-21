@@ -64,13 +64,16 @@
       <button class="chip" data-loop="zone" aria-label="Loop this key center"><span class="s">Center</span><span class="l">This key center</span></button>
       <button class="chip" data-loop="chorus" aria-label="Loop the whole tune"><span class="s">Tune</span><span class="l">Whole tune</span></button>
     </div>
-    <div class="grp lvl" role="group" aria-label="Level">
-      <button id="levelprev" class="sq" aria-label="Previous level" title="Previous level"><svg class="ic"><use href="#i-left"/></svg></button>
-      <button id="levelface" class="face" aria-haspopup="true" aria-expanded="false" title="Choose a level (keys 1–9)">
-        <span class="l1"><span id="levelnum"></span><span id="levelname"></span></span>
-        <span class="l2"><span id="levelchip" class="stchip"></span><span id="levelwhy" class="why"></span></span>
-      </button>
-      <button id="levelnext" class="sq" aria-label="Next level" title="Next level"><svg class="ic"><use href="#i-right"/></svg></button>
+    <div id="chordtonesgroup" class="modegroup">
+      <span class="silk modetag" id="chordtonestag">Chord tones</span>
+      <div class="grp lvl" role="group" aria-label="Chord tones level (single hand, flexible register)">
+        <button id="levelprev" class="sq" aria-label="Previous level" title="Previous level"><svg class="ic"><use href="#i-left"/></svg></button>
+        <button id="levelface" class="face" aria-haspopup="true" aria-expanded="false" title="Choose a level (keys 1–9)">
+          <span class="l1"><span id="levelnum"></span><span id="levelname"></span></span>
+          <span class="l2"><span id="levelchip" class="stchip"></span><span id="levelwhy" class="why"></span></span>
+        </button>
+        <button id="levelnext" class="sq" aria-label="Next level" title="Next level"><svg class="ic"><use href="#i-right"/></svg></button>
+      </div>
     </div>
     <button id="melodypill" class="chip melpill" hidden aria-pressed="false" title="Show a reviewed or personally recorded melody">♪ Melody</button>
     <span id="melodycap" class="melodycap" hidden><b>♪ melody</b> · reviewed or personally recorded</span>
@@ -116,7 +119,13 @@
       <button id="photobtn"><svg class="ic"><use href="#i-photo"/></svg> <span id="photobtntxt">Show the original chart photo</span></button>
     </div>
     <h2>MIDI keyboard</h2>
-    <p class="muted">In two-hand mode, the low LH root and selected chord tone override the ordinary level. The computer keys A–K cannot reach this low LH register; use MIDI hardware. Confirm the displayed octave-slider setting on your Reface.</p>
+    <p class="muted">The 37 keys shown here, and every chord tone's register in both Chord tones and LH position mode, follow the Reface octave slider below - set it to match your instrument's actual slider position. In LH position mode, the low LH root and selected chord tone override the ordinary level; the computer keys A–K cannot reach this low LH register, so use MIDI hardware there.</p>
+    <div class="srow">
+      <label>Reface octave slider <select id="refaceslider">
+        <option value="-2">−2 · C0–C3</option><option value="-1">−1 · C1–C4</option>
+        <option value="0">0 · C2–C5 (factory default)</option><option value="1">+1 · C3–C6</option><option value="2">+2 · C4–C7</option>
+      </select></label>
+    </div>
     <div class="srow">
       <label>Input <select id="midisel"><option>—</option></select></label>
       <span id="midistatus" class="muted"></span>
@@ -148,6 +157,7 @@
 
   <div class="stage">
   <div class="band" id="band">
+    <div id="bigcount" class="bigcount" aria-hidden="true"></div>
     <div class="now" id="nowcard">
       <div id="chordname" class="cn" aria-hidden="true"></div>
       <div class="cside">
@@ -163,22 +173,18 @@
     <div class="beatwrap">
       <div class="beats" id="beats" aria-hidden="true"></div>
       <div id="barinfo" class="barinfo"></div>
-      <div id="bigcount" class="bigcount" aria-hidden="true"></div>
     </div>
   </div>
 
   <div class="kwrap">
     <div class="twohandbar">
-      <label><input id="twohand" type="checkbox"> Two hands: low LH chord tone; RH only from your take or a complete reviewed score</label>
+      <span class="silk modetag">LH position</span>
+      <label><input id="twohand" type="checkbox" aria-label="Switch to LH position mode"> <span class="modewhy">low, exact Reface register; RH only from your take or a complete reviewed score</span></label>
       <label>Left hand <select id="lhinterval" aria-label="Two-hand left-hand chord tones">
         <option value="R">Root</option><option value="3">Root + 3rd</option><option value="5">Root + 5th</option><option value="7">Root + 7th</option>
       </select></label>
-      <label>Reface octave slider <select id="refaceslider">
-        <option value="-2">−2 · C0–C3</option><option value="-1">−1 · C1–C4</option>
-        <option value="0">0 · C2–C5 (assumed)</option><option value="1">+1 · C3–C6</option><option value="2">+2 · C4–C7</option>
-      </select></label>
     </div>
-    <p id="twohandstatus" class="twohandstatus" hidden></p>
+    <p id="twohandstatus" class="twohandstatus" role="status" aria-live="polite" hidden></p>
     <div id="kbd" class="kbd"></div>
     <div id="kedgeL" class="kedge-l"></div>
     <div id="kedgeR" class="kedge-r"></div>

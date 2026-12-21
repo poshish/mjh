@@ -1,14 +1,14 @@
-import { KEYS, keyById, keyLabel, pcOf, noteName } from './theory.js';
+import { KEYS, keyById, keyLabel, pcOf, noteName, midiName } from './theory.js';
 const dn = (n) => noteName(n.display ?? n.name);   // key labels use the single-accidental `display` spelling when the engine gives one
 import { loadSong, zoneName, zoneTonicPc, shiftFor, chordNameIn, groupChords, groupMode, groupRoles, groupTarget, groupEvents, guideTones, centerMove } from './song.js';
-import { buildPlan, LEVELS, LEVEL, displayNote } from './voicing.js';
+import { buildPlan, LEVELS, LEVEL, displayNote, RANGE } from './voicing.js';
 import { matchState } from './match.js';
 import { Transport } from './transport.js';
 import { Keyboard, noteLabel } from './keyboard.js';
 import { Chart, setChordText, groupLabel } from './chart.js';
 import { MidiIn } from './midi.js';
 import { selectMelodySource } from './melody-source.js';
-import { twoHandAt, leftHandShell, sliderRange } from './two-hand.js';
+import { twoHandAt, leftHandShell, leftHandReachability, sliderRange } from './two-hand.js';
 
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -252,6 +252,11 @@ function lowestRule(s) {
 const LOWNAME = (s) => { const low = [...s.notes].sort((a, b) => a.midi - b.midi)[0]; return dn(low) + (S.level === LEVEL.ROOTLESS ? ' (the bass)' : ' (the lowest note of the shape)'); };
 
 function render() {
+  // Shared Reface register: both the generic-level engine (RANGE, used for root placement and
+  // off-keyboard flagging in voicing.js) and the SVG keyboard's drawn window (keyboard.setRange(),
+  // below) follow the same S.refaceSlider state, in both ordinary and two-hand mode - see
+  // docs/HANDOVER.md's 2026-12-21 addendum on why these must not be two competing ranges.
+  Object.assign(RANGE, sliderRange(S.refaceSlider));
   paintKeyCycle();
   const key = keyById(S.uiKeyId);
   const beat = transport.pos;
@@ -272,15 +277,35 @@ function render() {
   const fullNextHand = handNext ? leftHandShell(handNext, keyById(nextHandKey), S.lhInterval) : [];
   const nextShape = hands ? fullNextHand.filter((n) => !handShape.some((cur) => cur.midi === n.midi))
     : nx ? nx.shape.notes.filter((n) => !nowMidis.has(n.midi)) : [];
-  keyboard.setRange(S.twoHand ? sliderRange(S.refaceSlider).low : 48);
+  keyboard.setRange(sliderRange(S.refaceSlider).low); // same shared slider in both modes
   keyboard.update({ now: handShape, next: nextShape, pressed: S.pressed, melody: hands ? hands.rh : mel, exactOctave: S.twoHand || S.exactOctave, twoHand: S.twoHand });
+  // 2026-12-21: shortened from a 3-4 sentence paragraph to one compact, muted line (see .twohandstatus
+  // in style.css and docs/HANDOVER.md's 2026-12-21 addendum). Dropped: hands.description (nownotes
+  // already lists the same LH/RH note names just above the keyboard - restating them here was the
+  // literal duplication the independent design critique flagged); the "Reface slider N assumed"
+  // restatement (the slider now has its own labeled, always-visible control in Settings, so this no
+  // longer needs repeating on every render). Kept, compacted: the RH source state (the one thing only
+  // this line conveys) and any conflict/crossing/out-of-range flags, as short tags instead of sentences.
   const hs = $('twohandstatus'); hs.hidden = !hands;
   if (hands) {
-    const { low, high } = sliderRange(S.refaceSlider);
-    const off = [...hands.lh, ...hands.rh].filter((n) => n.midi < low || n.midi > high);
-    const handText = `${S.melodyOn ? hands.description : hands.description.split(';')[0]}. ${hands.source}${S.melodyOn ? '' : '; RH display off'}. ${hands.rootConflicts.length && S.melodyOn ? 'RH/LH root conflict. ' : hands.unisons.length && S.melodyOn ? 'Shared key / unison. ' : ''}${hands.crossings.length && S.melodyOn ? 'Hands cross. ' : ''}${off.length ? `${off.length} target note(s) outside range. ` : ''}Reface slider ${S.refaceSlider > 0 ? '+' : ''}${S.refaceSlider} assumed.`;
+    const reach = leftHandReachability(hands.lh, S.refaceSlider);
+    const offRh = hands.rh.filter((n) => n.midi < reach.low || n.midi > reach.high);
+    const flags = [];
+    if (hands.rootConflicts.length && S.melodyOn) flags.push('RH/LH conflict');
+    else if (hands.unisons.length && S.melodyOn) flags.push('shared key');
+    if (hands.crossings.length && S.melodyOn) flags.push('hands cross');
+    if (offRh.length) flags.push(`${offRh.length} RH outside range`);
+    if (!S.melodyOn) flags.push('RH off');
+    const sliderText = `${S.refaceSlider > 0 ? '+' : ''}${S.refaceSlider}`;
+    const handText = (reach.playable ? '' : `LH UNPLAYABLE at slider ${sliderText}: ${reach.outside.map((n) => midiName(n.midi)).join(', ')} outside C${Math.floor(reach.low / 12) - 1}–C${Math.floor(reach.high / 12) - 1}. Use slider 0 for the low LH exercise; pitches are not shifted. `)
+      + hands.source + (flags.length ? ' · ' + flags.join(' · ') : '');
     if (hs.textContent !== handText) hs.textContent = handText;
+    hs.classList.toggle('unreachable', !reach.playable);
   }
+  // 2026-12-21: hide the whole Chord-tones mode group (not just disable its buttons) when LH
+  // position mode is on, so the two modes read as a switch between named modes rather than one
+  // control set that sometimes goes grey - see docs/HANDOVER.md's 2026-12-21 addendum.
+  $('chordtonesgroup').hidden = S.twoHand;
   for (const id of ['levelface', 'levelprev', 'levelnext']) $(id).disabled = S.twoHand;
   const nextEv = nextInfo(plan, beat)?.ev ?? null;
   chart.setBeat(beat, ev, nextEv, transport.playing);
@@ -435,10 +460,15 @@ function updateInfo(ev, key, beat) {
   ribbonEls.forEach(({ id, b }) => { const on = id === centerId(z); b.classList.toggle('cur', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
   groupEls.forEach(({ g, b }) => { const on = ev.group === g; b.classList.toggle('cur', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
   // Now
+  // 2026-12-21: this section used to repeat the chord name a second time, at a similarly large size
+  // (.inowchord, --fs-xl), right next to the sticky transport header's own chord display just above it
+  // - the literal duplication an independent UI/UX critique and this project's own earlier read-only
+  // design assessment both flagged. The info panel's job here is the context the header doesn't
+  // already give (the chord's role in its ii-V-I, the guide tones), not a second copy of the headline,
+  // so the chord name itself is no longer rendered here; .inowrole is now the lead line.
   const now = $('infonow'); now.textContent = '';
   const name = chordNameIn(ev, key);
   const top = hh('div', 'inowtop', now);
-  const cn = hh('span', 'inowchord', top); setChordText(cn, name);
   let role = null, roleTxt;
   if (ev.group) {
     const g = ev.group, chords = groupChords(song, g, key), roles = groupRoles(chords, g);
@@ -692,7 +722,7 @@ bind('preview', 'preview', render);
 bind('melodyon', 'melodyOn', () => { S.melodyExplicit = true; store.set('melodyExplicit', true); paintMelodyPill(); chart.setMelody(melodyForChart(), S.melodyOn && hasMelody()); render(); });
 bind('twohand', 'twoHand', () => { render(); });
 $('refaceslider').value = String(S.refaceSlider);
-$('refaceslider').addEventListener('change', (e) => { S.refaceSlider = Number(e.target.value); store.set('refaceSlider', S.refaceSlider); render(); });
+$('refaceslider').addEventListener('change', (e) => { S.refaceSlider = Number(e.target.value); store.set('refaceSlider', S.refaceSlider); plans.clear(); render(); });
 $('lhinterval').value = S.lhInterval;
 $('lhinterval').addEventListener('change', (e) => { S.lhInterval = e.target.value; store.set('lhInterval', S.lhInterval); render(); });
 bind('announce', 'announce', () => { lastAnnounce = ''; if (!S.announce) $('announcer').textContent = ''; else render(); });

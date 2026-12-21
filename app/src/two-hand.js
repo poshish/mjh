@@ -6,6 +6,13 @@ import { selectMelodySource, reviewedMelodyComplete } from './melody-source.js';
 
 export const sliderRange = (position) => ({ low: 36 + 12 * position, high: 72 + 12 * position });
 
+/** Physical reachability; exact LH pitches never move to suit the slider. */
+export function leftHandReachability(notes, position) {
+  const range = sliderRange(position);
+  const outside = notes.filter((n) => n.midi < range.low || n.midi > range.high);
+  return { ...range, outside, playable: outside.length === 0 };
+}
+
 /** Low root plus one selected chord tone, preserving actual engine spellings and roles. */
 export function leftHandShell(ev, key, interval = '3') {
   if (!['R', '3', '5', '7'].includes(interval)) throw new RangeError('Unsupported LH interval');

@@ -36,8 +36,16 @@
 html { scroll-padding-top: var(--sticky-h, 260px); }
 body { margin: 0; background: var(--bg); color: var(--text); font-size: var(--fs-md); line-height: 1.3; }
 button, select, input { font: inherit; color: inherit; }
-button { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; min-height: var(--ctl); cursor: pointer; }
+button { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; min-height: var(--ctl); cursor: pointer; transition: border-color .1s ease, background-color .1s ease, transform .05s ease; }
 button:hover { border-color: var(--line2); }
+/* 2026-12-21: no :active/pressed state existed anywhere in the app - one of the specifics an
+   independent UI/UX critique named. A small, deliberately understated press: a touch darker, a touch
+   smaller, so every button (toolbar square buttons, chips, the level face, chord-chart bars that are
+   buttons) gets the same tactile feedback without a bespoke rule per control. Disabled under
+   prefers-reduced-motion by the existing blanket rule below. */
+button:active { background-color: color-mix(in srgb, var(--panel2) 80%, black); transform: scale(.97); }
+button:disabled:active { transform: none; background-color: var(--panel2); }
+.chip:active, .bar:active { transform: scale(.97); }
 :focus-visible { outline: 2px solid var(--ink-hi); outline-offset: 2px; box-shadow: 0 0 0 4px var(--ink); }
 .muted { color: var(--muted); font-size: var(--fs-sm); }
 .sr { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
@@ -57,8 +65,10 @@ kbd, dt { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 
 .isec h2 { margin: 0 0 8px; font-size: var(--fs-sm); font-weight: 700; color: var(--muted); text-transform: none; letter-spacing: .02em; }
 .infonow { display: flex; flex-direction: column; gap: 6px; }
 .inowtop { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-.inowchord { font-size: var(--fs-xl); font-weight: 800; line-height: 1; white-space: nowrap; }
-.inowrole { font-size: var(--fs-md); font-weight: 700; color: var(--soft); }
+/* 2026-12-21: .inowchord (a second, --fs-xl copy of the chord name already shown in the sticky
+   transport header) removed - see app.js. .inowrole is now this section's lead line, promoted from
+   --fs-md/700 to --fs-lg/800 so it still reads as a heading, just not a restated chord name. */
+.inowrole { font-size: var(--fs-lg); font-weight: 800; color: var(--text); }
 .inowrn { font-size: var(--fs-sm); color: var(--muted); }
 .itones { font-size: var(--fs-md); color: var(--text); }
 .itones b { font-size: var(--fs-lg); margin: 0 1px; }
@@ -157,6 +167,16 @@ input[type=range] { accent-color: var(--ink-hi); }
 .keydelta.pending { color: var(--ink-hi); border: 1px dashed var(--ink-hi); padding: 0 4px; border-radius: 2px; }
 #keyhome:disabled { opacity: .4; cursor: default; }
 .lvl { gap: 4px; flex: 1 1 200px; min-width: 0; max-width: 400px; }
+/* 2026-12-21: two named practice modes (docs/HANDOVER.md addendum) - "Chord tones" (the ordinary,
+   ambiguity-free default here in the toolbar) and "LH position" (the .twohandbar near the keyboard,
+   below). .silk already carries this project's one small-uppercase-label idiom (see "header modules"
+   note above); reused here, inline, not as a re-introduction of the discontinued bordered corner-label
+   panels - just enough that a user never has to infer the distinction from a greyed-out control. */
+.modegroup { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 200px; max-width: 400px; }
+.modetag { flex: none; white-space: nowrap; }
+.twohandbar .modetag { margin-right: 2px; }
+.modewhy { color: var(--muted); font-size: var(--fs-xs); }
+@container col (max-width: 599px) { .modetag { display: none; } }
 .face { flex: 1; min-width: 0; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 2px 8px; line-height: 1.15; }
 .face .l1 { display: flex; gap: 6px; align-items: baseline; min-width: 0; font-size: var(--fs-sm); font-weight: 700; }
 .face .l1 #levelnum { color: var(--muted); font-weight: 400; font-size: var(--fs-xs); flex: none; }
@@ -194,7 +214,7 @@ input[type=range] { accent-color: var(--ink-hi); }
 /* "Ledger" direction, goal 3: a little more air around the stage so the chord/next/keyboard
    group reads as one stable block rather than sitting flush against the header - nothing here
    moves between playback states, it is the same margin whether paused, playing or counting in. */
-.band { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 2px 10px; margin-top: 10px; }
+.band { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 2px 10px; margin-top: 10px; position: relative; }
 .now { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; border-radius: 10px; padding: 0 2px; }
 .cn { font-size: var(--fs-chord); font-weight: 800; line-height: 1; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: lining-nums; }
 .cr { font-size: 1em; }
@@ -235,7 +255,13 @@ input[type=range] { accent-color: var(--ink-hi); }
 .beats i.idle { border-color: var(--accent); }
 .beats i.cnt { background: var(--soft); border-color: var(--soft); color: var(--ink); }
 .barinfo { font-size: var(--fs-xs); color: var(--muted); line-height: 1; }
-.bigcount { position: absolute; left: 0; right: 0; top: 0; bottom: 15px; display: none; align-items: center; justify-content: center; font-size: var(--fs-chord); font-weight: 800; line-height: 1; color: var(--accent); background: var(--bg); }
+/* 2026-12-21: used to be confined to .beatwrap's own ~112px-wide corner box, cramped for a number
+   whose whole purpose is to be read at a glance before playing starts - an independent UI/UX critique
+   named this specifically ("a dedicated takeover" was the phrase it used). Moved from a child of
+   .beatwrap to a child of .band (which now anchors it: position: relative above) so it can cover the
+   entire play row - chord name, next-chord preview and beat dots alike - at a size that reads across
+   a room, with a solid backdrop so nothing shows through while it counts in. */
+.bigcount { position: absolute; inset: 0; z-index: 5; display: none; align-items: center; justify-content: center; font-size: calc(var(--fs-chord) * 1.6); font-weight: 800; line-height: 1; color: var(--accent); background: var(--bg); border-radius: 10px; box-shadow: 0 0 0 2px var(--rule-2) inset; }
 body.countin .bigcount { display: flex; }
 body.countin .chart { opacity: .45; }
 
@@ -330,7 +356,13 @@ body.countin .chart { opacity: .45; }
 .twohandbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 8px auto; max-width: 880px; font-size: var(--fs-sm); }
 .twohandbar label { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; overflow-wrap: anywhere; }
 .twohandbar select { max-width: 100%; }
-.twohandstatus { max-width: 880px; margin: 4px auto 8px; font-size: var(--fs-sm); color: var(--ink-hi); overflow-wrap: anywhere; }
+/* 2026-12-21: was max-width:880px/font-size:--fs-sm/color:--ink-hi (full-brightness ink on a line of
+   secondary, disclosure-only text) - the exact hierarchy-breaking rule an independent design critique
+   and an earlier read-only assessment both flagged. Restyled to match .nownotes's compact pattern
+   (below) instead of competing with the chord banner: muted colour, small size, one line, ellipsis
+   rather than wrap. See docs/HANDOVER.md's 2026-12-21 addendum. */
+.twohandstatus { max-width: 880px; margin: 2px auto 6px; font-size: var(--fs-xs); color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.twohandstatus.unreachable { white-space: normal; overflow: visible; color: var(--ink-hi); border-left: 3px solid var(--wrong); padding-left: 8px; }
 .zlabel { pointer-events: none; }
 .zhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); pointer-events: none; transition: left .08s linear; }
 .zflash { position: absolute; inset: 0; border-radius: 0; opacity: 0; pointer-events: none; }
@@ -525,9 +557,11 @@ body.cap .kbd { --kh: 72px; }
   .kwrap { margin-top: 3px; }
   .twohandbar, .twohandstatus { max-width: 100%; }
   :root { --fs-chord: var(--fs-5); }
-  .nownotes { display: none; }
+  /* 2026-12-21: .nownotes used to be hidden below 1099px, right where its compact pattern was most
+     needed, leaving only the verbose .twohandstatus paragraph visible at narrow widths - an
+     architecture inversion flagged independently twice (2026-12-20 design critique, 2026-12-21
+     read-only assessment). Now visible at every width; see docs/HANDOVER.md's 2026-12-21 addendum. */
 }
-@media (max-width: 1099px) { .nownotes { display: none; } }
 
 /* info panel header / summary */
 .sumlab { color: var(--soft); }

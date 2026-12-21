@@ -109,20 +109,22 @@ test('shiftFor: transposing to the song\'s own key is always a no-op shift', () 
   }
 });
 
-test('edgeOf (37-key range, C3-C6/MIDI 48-84): notes outside the Reface range are classified below/above, never silently dropped', () => {
-  assert.equal(KB_LOW, 48);
-  assert.equal(KB_HIGH, 84);
-  const { below, above } = edgeOf([40, 48, 60, 84, 90]);
-  assert.deepEqual(below, [40], 'a note below C3 is flagged "below", not clamped into range');
-  assert.deepEqual(above, [90], 'a note above C6 is flagged "above", not clamped into range');
-  // edge values themselves (exactly 48 and 84) are in-range, not edge cases
-  assert.ok(!below.includes(48) && !above.includes(84));
+test('edgeOf (37-key range, C2-C5/MIDI 36-72): notes outside the Reface range are classified below/above, never silently dropped', () => {
+  // 2026-12-21: KB_LOW/KB_HIGH's default moved from C3-C6 (48-84, Reface slider +1) to C2-C5
+  // (36-72, the Reface factory default, slider 0) - see docs/HANDOVER.md's 2026-12-21 addendum.
+  assert.equal(KB_LOW, 36);
+  assert.equal(KB_HIGH, 72);
+  const { below, above } = edgeOf([28, 36, 48, 72, 78]);
+  assert.deepEqual(below, [28], 'a note below C2 is flagged "below", not clamped into range');
+  assert.deepEqual(above, [78], 'a note above C5 is flagged "above", not clamped into range');
+  // edge values themselves (exactly 36 and 72) are in-range, not edge cases
+  assert.ok(!below.includes(36) && !above.includes(72));
 });
 
 test('edgeOf: a transposed melody that runs off the Reface range at some keys is still fully reported (regression guard for the next song)', () => {
   // A wide-register synthetic melody (spans more than two octaves before any transposition) - realistic for
   // a song that, unlike this one, might not fit comfortably inside 37 keys at every key centre.
-  const wideMelody = [48 + 2, 48 + 14, 48 + 30]; // low, mid, high within range at shift 0
+  const wideMelody = [KB_LOW + 2, KB_LOW + 14, KB_LOW + 30]; // low, mid, high within range at shift 0
   for (let sh = -6; sh <= 5; sh++) {
     const shifted = wideMelody.map((m) => m + sh);
     const { below, above } = edgeOf(shifted);

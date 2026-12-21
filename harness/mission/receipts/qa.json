@@ -2,30 +2,21 @@
   "missionId": "jazz-two-hand-2026-12-20",
   "role": "qa",
   "seat": "independent-qa",
-  "candidateDigest": "753a820cfd12779dd1cf12e9dc16a45519c0a2ca38f21965942232ab232d524e",
+  "candidateDigest": "64d64a321dc43b1b6ef2a8279f58acede084528ec9d78916640a4c6cd0e7272c",
   "verdict": "hold",
   "evidence": [
-    "app/tests/melody-source.test.mjs",
-    "app/tests/two-hand.test.mjs",
-    "app/src/melody-source.js",
-    "app/songs/all-the-things-you-are.json",
-    "harness/mission/packet.json"
+    "docs/receipts/qa-lh-melody-2026-12-21.md"
   ],
   "findings": [
     {
-      "severity": "info",
-      "summary": "Melody gate correctly remains closed after the new 90-event (83 verified / 7 guess, bars 4/16/17/30) melody.json was installed. reviewedMelodyComplete(song) returns false and selectMelodySource(song) returns [] when run directly against the live module and the actual song file (verified by this reviewer, not by trusting a summary). No unverified note leaks into app/keyboard/two-hand RH cue code paths; app/tests/melody-source.test.mjs and app/tests/two-hand.test.mjs explicitly assert this 'score melody withheld pending independent review' behavior and both pass.",
-      "resolved": true
-    },
-    {
       "severity": "blocking",
-      "summary": "No reachable live/preview URL exists for this branch from this QA session: wip/two-hand-integration is 1 local commit ahead of origin (beb30e8 'Install the independently adjudicated melody' is not pushed), and push is blocked from this bridged session. The built-in browser pane also has no open project folder, so even a local file:// open of the built dist/jazzhands.html failed ('the Browser pane has no open project folder to open files from'). All visual/browser/accessibility/hardware-dependent checks (browser1440, browser1000, browser620, playback, overflow, keyCentre, melodyCue, fourth, keyboardFocus, accessibleLabels) are therefore genuinely unavailable from here, same as the prior receipt - not fabricated.",
-      "resolved": false
+      "resolved": false,
+      "summary": "23 uncertain pitched events and no complete musical review; clean esbuild 0.28.2 install/build failed; measured browser and assistive technology checks unavailable."
     },
     {
       "severity": "info",
-      "summary": "harness/mission/packet.json has an uncommitted working-tree change (candidateDigest bump to 753a820..., T2->T3 musician escalation note, added candidatePaths) that this QA pass did not make and did not modify. Flagging for the harness lead/builder to commit or revert; not altered by this receipt.",
-      "resolved": false
+      "resolved": true,
+      "summary": "Exact LH pitch reachability has explicit UNPLAYABLE status and wrapping source styling; tests/audit/public-media checks pass on the reviewed digest."
     }
   ],
   "independent": true,
@@ -33,83 +24,61 @@
   "checks": {
     "tests": {
       "result": "pass",
-      "evidence": "node --test 'tests/*.test.mjs' in app/ -> 83/83 passing, 0 failing, 0 skipped (run directly by this reviewer, 2026-12-21)"
+      "evidence": "docs/receipts/qa-lh-melody-2026-12-21.md"
     },
     "audit": {
       "result": "pass",
-      "evidence": "grep -c data:image index.html -> 0 matches in public bundle. .gitignore excludes *.jpg/*.jpeg, library/, harness/mission/evidence/, app/dist/. git check-ignore -v confirmed harness/mission/evidence/all-the-things-you-are/reader-a.json and app/songs/all-the-things-you-are.jpg are both ignored."
+      "evidence": "docs/receipts/qa-lh-melody-2026-12-21.md"
     },
     "publicMedia": {
       "result": "pass",
-      "evidence": "Public ../index.html (207 KB, no photo) regenerated cleanly from `node build.mjs`; local dist/jazzhands.html (499 KB, with photo) also regenerated. No data:image payload found in the public file."
+      "evidence": "docs/receipts/qa-lh-melody-2026-12-21.md"
     },
     "cleanBuild": {
-      "result": "pass",
-      "evidence": "`node build.mjs` in app/ exited 0 with no errors, printing 'local dist/jazzhands.html 499 KB (with photo)' and 'public ../index.html 207 KB (no photo)'."
+      "result": "fail",
+      "evidence": "docs/receipts/qa-lh-melody-2026-12-21.md"
     },
     "browser1440": {
       "result": "unavailable",
-      "evidence": "No reachable URL: branch not pushed (local HEAD beb30e8 is 1 commit ahead of origin/wip/two-hand-integration) and push is blocked from this session; built-in browser also has no local project folder open to load dist/jazzhands.html via file://."
+      "evidence": "docs/receipts/qa-lh-melody-2026-12-21.md"
     },
     "browser1000": {
       "result": "unavailable",
-      "evidence": "Same as browser1440: no reachable preview from this environment."
+      "evidence": "docs/receipts/qa-lh-melody-2026-12-21.md"
     },
     "browser620": {
       "result": "unavailable",
-      "evidence": "Same as browser1440: no reachable preview from this environment."
+      "evidence": "docs/receipts/qa-lh-melody-2026-12-21.md"
     },
     "playback": {
       "result": "unavailable",
-      "evidence": "Requires a running browser session (and/or physical Reface hardware) to audibly verify; neither reachable from this session. Code-level check confirms selectMelodySource(song) returns [] so no melody audio should be synthesizable regardless, but this was not observed live."
+      "evidence": "docs/receipts/qa-lh-melody-2026-12-21.md"
     },
     "overflow": {
       "result": "unavailable",
-      "evidence": "Requires visual/browser inspection at narrow viewport widths; no reachable preview from this session."
+      "evidence": "docs/receipts/qa-lh-melody-2026-12-21.md"
     },
     "keyCentre": {
       "result": "unavailable",
-      "evidence": "Requires visual/browser inspection; no reachable preview from this session."
+      "evidence": "docs/receipts/qa-lh-melody-2026-12-21.md"
     },
     "melodyCue": {
       "result": "unavailable",
-      "evidence": "Requires visual/browser inspection of the on-screen melody cue; no reachable preview from this session. Code-level review (melody-source.js, melody-source.test.mjs, two-hand.test.mjs) confirms the data layer withholds all melody/RH events; the on-screen rendering itself was not visually observed."
+      "evidence": "docs/receipts/qa-lh-melody-2026-12-21.md"
     },
     "fourth": {
       "result": "unavailable",
-      "evidence": "Requires visual/browser inspection of the +4th/Chorus legibility feature; no reachable preview from this session."
+      "evidence": "docs/receipts/qa-lh-melody-2026-12-21.md"
     },
     "keyboardFocus": {
       "result": "unavailable",
-      "evidence": "Requires live keyboard-navigation testing in a browser (tab order, focus rings); no reachable preview from this session."
+      "evidence": "docs/receipts/qa-lh-melody-2026-12-21.md"
     },
     "accessibleLabels": {
       "result": "unavailable",
-      "evidence": "Requires a real screen reader or live DOM/ARIA inspection in a browser; no reachable preview and no screen-reader hardware/software available from this session."
+      "evidence": "docs/receipts/qa-lh-melody-2026-12-21.md"
     }
   },
-  "liveBrowserAddendum_2026-12-21": {
-    "note": "Added after the branch was pushed, by the orchestrating session (not independent of the builder - treat as supplementary evidence, not a substitute for the independent QA receipt above).",
-    "url": "https://raw.githack.com/poshish/mjh/wip/two-hand-integration/index.html",
-    "commit": "88fe88a",
-    "findings": {
-      "consoleErrors": "0 (page.consoleMessages() empty on load; page.pageErrors() 0 after interaction)",
-      "melodyCue": "CONFIRMED LIVE: Settings > Melody panel reads 'The bundled melody draft is withheld from keyboard and chart guidance until the entire transcription is independently reviewed... No verified full-song melody transcription yet.' Two-hand mode panel independently shows the same: 'no playable right-hand score cue, bundled melody withheld pending independent review'.",
-      "browser1440": "pass - loads, renders, no horizontal overflow (scrollWidth == 1440)",
-      "browser1000": "pass - no horizontal overflow (scrollWidth == 1000)",
-      "browser620": "unavailable - this browser pane's viewport emulation floors at ~890px regardless of requested width; could not force a true 620px viewport to test. Not a claim of pass or fail at 620px.",
-      "overflow": "pass at 1440/1000 (see above); not evidenced at 620 for the reason above",
-      "twoHandMode": "enabled live, jumped to bar 13 (the hand-crossing finding bar): LH shows root+3rd correctly for the bar's chord, RH stays empty (gate closed) as designed, 0 console errors. Visually confirms the two-hand mode itself is not broken by the new melody data - the crossing finding only matters once a take is recorded or the gate opens, neither of which is live-testable without a recorded take.",
-      "keyCentre": "pass - key-center labels (KEY A-flat, KEY E-flat, KEY G, KEY E) and ii-V-I grouping render correctly across the chart as jumped-to"
-    },
-    "stillUnavailable": [
-      "playback (audio)",
-      "fourth",
-      "keyCentre transposition interaction",
-      "keyboardFocus",
-      "accessibleLabels (not systematically audited)",
-      "physical Reface hardware",
-      "real screen reader"
-    ]
-  }
+  "historicalReviewDigest": "753a820cfd12779dd1cf12e9dc16a45519c0a2ca38f21965942232ab232d524e",
+  "historicalReviewNote": "The prior receipt and live-browser addendum applied to earlier revisions only and are preserved in Git history; neither is a current pass."
 }

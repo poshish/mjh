@@ -227,13 +227,18 @@ test('labels show the quality: Gm7♭5 ♭3 ♭5 ♭7, C7♭9 ♭9, B°7 ♭♭7
   assert.equal(lab(2, '13', LEVEL.ROOTLESS), '13');               // Eb7
 });
 
-test('register: levels 0-6 roots sit C3-B3 and everything fits the 37-key range', () => {
-  assert.deepEqual(RANGE, { low: 48, high: 84 });
+test('register: levels 0-6 roots sit at the bottom of RANGE and everything fits the 37-key range', () => {
+  // 2026-12-21: RANGE's default moved from C3-C6 (48-84) to C2-C5 (36-72), the Reface CS factory
+  // octave-slider position, to reconcile the ordinary keyboard view with the Reface slider model
+  // two-hand mode already used - see docs/HANDOVER.md's 2026-12-21 addendum. Root placement and the
+  // 37-key fit both move with it; this test locks in the new default and checks the relationship
+  // (roots at RANGE.low..RANGE.low+11, everything inside RANGE), not a specific hardcoded octave.
+  assert.deepEqual(RANGE, { low: 36, high: 72 });
   for (const k of KEYS) {
     for (const id of [0, 1, 2, 3, 5, 6]) {
       for (const { shapes } of buildPlan(song.events, k, id)) {
         const root = shapes[0].notes.find((n) => n.role === 'R');
-        assert.ok(root.midi >= 48 && root.midi <= 59, `${k.id} L${id} ${midiName(root.midi)}`);
+        assert.ok(root.midi >= RANGE.low && root.midi <= RANGE.low + 11, `${k.id} L${id} ${midiName(root.midi)}`);
       }
     }
     for (const L of LEVELS.slice(0, 8)) {
@@ -442,8 +447,15 @@ test('notes expose display (<=1 accidental, key family) and offKeyboard; level 8
       }
     }
   }
+  // 2026-12-21: level 8's 'low' bass sits at a fixed MIDI 36 (C2, independent of RANGE - see voicing.js).
+  // Before RANGE's default moved from C3-C6 to C2-C5, that bass note (36) sat below RANGE.low (48) and
+  // was correctly flagged off-keyboard. Now RANGE.low is 36 too, so this exact note is the new window's
+  // bottom key, not below it - offKeyboard is correctly false, which is a real, welcome side effect of
+  // the range reconciliation (this note no longer needs an octave shift to reach), not a regression.
   const p = buildPlan(song.events, keyById('C'), 8, { bass: 'low' });
-  assert.ok(p[0].shapes[0].notes[0].offKeyboard); // bass below C3
+  const bassMidi = p[0].shapes[0].notes[0].midi;
+  assert.ok(bassMidi >= 36 && bassMidi < 48, `expected a low-bass note in the newly-included 36-47 band, got ${bassMidi}`);
+  assert.equal(p[0].shapes[0].notes[0].offKeyboard, false);
   const d = buildPlan(song.events, keyById('D'), 2)[0]; // sanity: display exists on every level
   assert.ok(d.shapes[0].notes[0].display);
 });

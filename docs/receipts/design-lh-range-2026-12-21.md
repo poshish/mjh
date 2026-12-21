@@ -1,0 +1,12 @@
+# Independent design review — LH range warning
+
+21 December 2026. Read-only design critic on the existing `mjh` checkout, branch `wip/two-hand-integration`, HEAD `7e15746`. Exact source snapshot from `node harness/mission/release-gate.mjs snapshot`: `64d64a321dc43b1b6ef2a8279f58acede084528ec9d78916640a4c6cd0e7272c`. This receipt is separate from builder and musician work. No app source was edited by this reviewer.
+
+| Area | Source-level observation | Judgment / limit |
+|---|---|---|
+| Unreachable LH | `leftHandReachability()` computes exact MIDI notes outside the selected window. `app.js` prefixes the status with `LH UNPLAYABLE at slider …`, names missing pitches, gives the displayed C-to-C range and suggests slider 0. It does not transpose the LH target. | The contract is clear in text. “Unplayable” is appropriately prominent for an exercise that always grades exact octave. |
+| Visual warning | `.twohandstatus.unreachable` overrides the normal one-line ellipsis with visible wrapping, bright ink and a left error rule. `.kwrap .twohandstatus` spans both narrow grid columns; the wide rule places it in the center column. | Source CSS should prevent the most important warning from being clipped by the ordinary status truncation. Its height at 620 px and interaction with sticky header/chart visibility are unmeasured. |
+| Accessibility | The status has `role=status` and `aria-live=polite`. Keyboard SVG text identifies LH note roles and out-of-range notes; the RH draft remains absent from cues. | Semantics exist in source, but timing, duplicate announcements and actual screen-reader wording need a real assistive-technology session. |
+| Hierarchy | The ordinary status is muted and compact; the exceptional warning becomes full-bright. The current chord remains the dominant type size; a blocked physical exercise justifies a stronger warning. | Coherent with the Are.na/DSI-derived quiet baseline and one clear exceptional state. Optical playback hierarchy at 1440/1000/620 px is unverified. |
+
+**Verdict: source-level repair accepted; release verification incomplete.** Prior local browser access was denied with a prohibition on alternate routes, so I did not use an indirect local browser route. No measured 620 px overflow, sticky-height, 1440/1000 playback, focus, contrast, screen reader or physical Reface claim is made. Source changes after the digest above invalidate this review until rechecked.

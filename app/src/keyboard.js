@@ -1,4 +1,7 @@
-// SVG piano keyboard, FIXED at MIDI 48-84 (C3-C6, the 37 keys of the owner's Reface CS). It never moves or re-windows.
+// SVG piano keyboard, showing 37 keys of the owner's Reface CS. The window defaults to MIDI 36-72
+// (C2-C5, the Reface's factory octave-slider position) and moves as a whole 37-key block via
+// setRange() whenever the app's shared Reface-slider state changes - in both ordinary and
+// two-hand mode (see app.js). It is never re-windowed to a size other than 37 keys.
 // Three octave bands (C3 | C4 | C5) are separated and labelled; the band that holds the current chord's lowest note is the
 // "target octave" (tinted, bracketed, with text). Notes outside 48-84 are never dropped: they become edge chips at the
 // left/right edge (arrow, count, note name). Colour is never the only cue: every active key carries its interval label
@@ -7,7 +10,7 @@
 import { noteName, midiName } from './theory.js';
 import { matchState } from './match.js';
 
-export const KB_LOW = 48, KB_HIGH = 84;
+export const KB_LOW = 36, KB_HIGH = 72;
 const BLACK = new Set([1, 3, 6, 8, 10]);
 const NS = 'http://www.w3.org/2000/svg';
 const STRIP = 20;               // octave-band label strip above the keys
@@ -80,7 +83,7 @@ export class Keyboard {
     const ww = cw / whites.length, bw = Math.min(ww * 0.58, 24), H = kh, BH = Math.round(H * 0.6);
     const RAILS = 22;   // voice-rail strip under the keybed (bass / voicing / melody, 6px each + 2px gaps)
     this.metrics = { ww, bw, H, BH, whites: whites.length };
-    this.svg = el('svg', { viewBox: `0 0 ${cw} ${STRIP + H + RAILS}`, width: cw, height: STRIP + H + RAILS, class: 'kbd-svg', role: 'img', 'aria-label': 'Piano keyboard, C3 to C6' }, this.container);
+    this.svg = el('svg', { viewBox: `0 0 ${cw} ${STRIP + H + RAILS}`, width: cw, height: STRIP + H + RAILS, class: 'kbd-svg', role: 'img', 'aria-label': `Piano keyboard, C${octOf(this.low)} to C${octOf(this.high)}` }, this.container);
     // hatched fills for "right note, other octave": a pattern per role colour (never a solid fill, so it can
     // never be mistaken for the role itself). Colours come from CSS custom properties, not hardcoded hex
     // (docs/v3/PLAN.md finding (d)) - the two rects are styled by class, the pattern only sets geometry.

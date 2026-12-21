@@ -25,7 +25,12 @@ Engine tests: `cd app && node --test tests/engine.test.mjs`
 - **Transport.** Metronome, count-in, pause that holds your place, loops (whole tune / section / key centre / this ii–V–I),
   key change queued to the next bar, optional key change every chorus (stay / +4th / +½ / random).
 - **Keyboard view.** The chord's keys lit with interval labels (1, ♭3, ♭7, ♭9, 13 …) plus a next-chord outline.
-  With a MIDI keyboard, a ✔ shows when you play the target shape.
+  With a MIDI keyboard, a ✔ shows when you play the target shape. The drawn range and every level's register follow one
+  **Reface octave slider** setting (Settings → MIDI keyboard; factory default C2–C5) in both modes.
+- **Two practice modes.** **Chord tones** is the ordinary, flexible single-hand level ladder (0–8) above. **LH position**
+  is a separate mode for a low, exact left-hand shell (root/3rd/5th/7th) at the Reface's real register, optionally paired
+  with the right-hand score melody - or, as a secondary, clearly subordinate alternative, your own recorded take (see below).
+- **Metronome options.** Count-in, click volume, swing, and a triplet subdivision click for bars with triplet rhythm.
 
 ## Practice levels — what each one is, and how sure we are
 
@@ -43,7 +48,11 @@ Source of truth: [`docs/practice-spec.md`](docs/practice-spec.md). Evidence: [`d
 
 ## Known limitations (read before trusting)
 
-- **Melody transcription is partial.** The entire bundled draft is withheld from playable RH cues until a complete independent score review passes. The two-hand exercise can show your own recorded RH take; record it in Settings.
+- **Melody transcription is partial.** Of 90 transcribed events, 77 are independently verified and 13 remain `guess`
+  (disputed bars, cross-checked against dated receipts in `docs/receipts/`); the bundled score melody stays withheld from
+  playable RH cues until a note-by-note independent review passes in full (`app/src/melody-source.js`). In the meantime,
+  LH position mode can instead play back your own recorded take - an optional, secondary aid, not a release substitute
+  for the reviewed score.
 - **Rosenwinkel's "1‑7, 5‑3"** could not be traced to a primary source — level 5 is a generic, experimental version.
   If you remember the masterclass (octave, rhythm, video title) tell us and the level can be upgraded.
 - **Levels 7 and 8 are mechanical.** What a working pianist omits or reorders is a matter of taste; check with a teacher.

@@ -5,9 +5,29 @@
 
 import { chordInfo, mod, isSharpKey, pcOf } from './theory.js';
 
-/** Default keyboard register: 37 keys C3..C6 (MIDI 60 = C4). Roots for levels 0-6 sit C3..B3. */
-export const RANGE = { low: 48, high: 84 };
-/** Hard cap for the top note of the voice-led levels (C5), see practice-spec "Register". */
+/** Shared keyboard register for the generic (non-voice-led) levels and the SVG keyboard's display
+ *  window. Defaults to the Reface CS factory octave-slider position (0 = C2..C5, MIDI 36..72) and is
+ *  kept in sync at runtime with whichever Reface slider position the app (ordinary or two-hand mode)
+ *  currently has selected - see app.js, which mutates RANGE.low/RANGE.high and calls
+ *  keyboard.setRange() from the same shared state so the two never drift apart. Roots for levels
+ *  0-3, 5 and 6 sit at RANGE.low..RANGE.low+11.
+ *
+ *  2026-12-21: the voice-led levels (4, 7, 8) used to keep fixed absolute registers regardless of
+ *  RANGE - correct at the default slider position (where they happened to coincide with it), but an
+ *  independent review's 13-position sweep found this literally unusable away from default (e.g. at
+ *  slider -2, all 1,014 level-4 notes and 2,446/2,522 level-8 notes fell outside the drawn keyboard -
+ *  edge cues reported it, but "every level follows the slider" was false everywhere except the
+ *  default). Fixed by transposing their hardcoded constants by RANGE_OFFSET below: a uniform shift
+ *  changes absolute register only, never the verified relative intervals/spans/voice-leading those
+ *  constants encode, and at the default slider position RANGE_OFFSET is 0, so every existing
+ *  engine-test assertion for these levels is unchanged. */
+export const RANGE = { low: 36, high: 72 };
+/** How far the current slider position has moved every register from the default (0 at slider 0,
+ *  ±12 per step, same granularity as RANGE itself) - added to the voice-led levels' own constants so
+ *  they move with the slider exactly as the generic levels and the keyboard window already do. */
+const RANGE_OFFSET = () => RANGE.low - 36;
+/** Hard cap for the top note of the voice-led levels at the default slider position (C5), see
+ *  practice-spec "Register"; shifted by RANGE_OFFSET() at every other position. */
 const TOP_CAP = 72;
 
 export const LEVELS = [
@@ -100,27 +120,33 @@ const note = (info, role, midi) => ({
 
 /**
  * Build shapes for every chord event at a level.
- * opts.bass (level 8 only): 'keyboard' (default) puts the bass root C3-B3 and the voicing above it, everything inside
- *   RANGE; 'low' puts the bass root C2-B2 (needs the keyboard's octave button on 37 keys) and the voicing D3-C5.
+ * opts.bass (level 8 only): 'keyboard' (default) puts the bass root at MIDI 48 (C3) and the voicing
+ *   above it; 'low' puts the bass root at MIDI 36 (C2, needs the keyboard's octave button on 37
+ *   keys) and the voicing D3-C5 - at the default slider position. These are independently tuned
+ *   registers for level 8's voice-leading (the relative spans and spacing are not derived from
+ *   RANGE), but as of 2026-12-21 they move with the Reface slider by the same offset as RANGE, so
+ *   they stay on the drawn keyboard at every slider position, not just the default.
  * opts.startType (level 8): 'A' | 'B' forces the first chord's voicing type (to reproduce a textbook example).
  */
 export function buildPlan(events, key, level, opts = {}) {
   const infos = events.map((e) => chordInfo(e.chord, key));
-  if (level === LEVEL.GUIDE) return voiceLead(events, infos, guideCandidates, { lowMin: 53, lowMax: 64, top: TOP_CAP, centre: 62 });
-  if (level === LEVEL.CLOSED) return voiceLead(events, infos, closedCandidates, { lowMin: 48, lowMax: 61, top: TOP_CAP, centre: 58, clash: true });
+  const off = RANGE_OFFSET();
+  const top = TOP_CAP + off;
+  if (level === LEVEL.GUIDE) return voiceLead(events, infos, guideCandidates, { lowMin: 53 + off, lowMax: 64 + off, top, centre: 62 + off });
+  if (level === LEVEL.CLOSED) return voiceLead(events, infos, closedCandidates, { lowMin: 48 + off, lowMax: 61 + off, top, centre: 58 + off, clash: true });
   if (level === LEVEL.ROOTLESS) {
     const low = opts.bass === 'low';
     return voiceLead(events, infos, rootlessCandidates, {
-      centre: 62, top: TOP_CAP, bassLo: low ? 36 : 48, startType: opts.startType, dropBassIfStuck: !low,
-      // window of the voicing's lowest note, given the bass note
-      window: low ? () => ({ lowMin: 50, lowMax: TOP_CAP }) : (bass) => ({ lowMin: Math.max(50, bass + 1), lowMax: TOP_CAP }),
+      centre: 62 + off, top, bassLo: (low ? 36 : 48) + off, startType: opts.startType, dropBassIfStuck: !low,
+      // window of the voicing's lowest note, given the bass note - both shifted by the same slider offset
+      window: low ? () => ({ lowMin: 50 + off, lowMax: top }) : (bass) => ({ lowMin: Math.max(50 + off, bass + 1), lowMax: top }),
     });
   }
 
   return events.map((ev, i) => {
     const info = infos[i];
     const q = info.q;
-    const R = midiFor(info.pc, RANGE.low); // root C3..B3
+    const R = midiFor(info.pc, RANGE.low); // root at the bottom of the current register
     const N = (role, m) => note(info, role, m);
     let shapes;
     switch (level) {

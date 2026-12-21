@@ -2,10 +2,17 @@
   "missionId": "jazz-two-hand-2026-12-20",
   "role": "design",
   "seat": "design-critic",
-  "candidateDigest": "2665576583c2e533a68d6ba843129085aeb71c1a77bf3a0801aa6f3a7f83b7d4",
+  "candidateDigest": "64d64a321dc43b1b6ef2a8279f58acede084528ec9d78916640a4c6cd0e7272c",
   "verdict": "hold",
   "evidence": [
-    "docs/receipts/design-final-2026-12-20.md — independent source-level recheck at candidate digest 2665576583c2e533a68d6ba843129085aeb71c1a77bf3a0801aa6f3a7f83b7d4; browser verification remains open"
+    "docs/receipts/design-lh-range-2026-12-21.md \u2014 independent source-level LH warning and responsive hierarchy review at exact digest"
   ],
-  "findings": []
+  "findings": [
+    {
+      "severity": "blocking",
+      "resolved": false,
+      "description": "Measured browser playback at 1440/1000/620 px, sticky height/overflow, keyboard focus, contrast and real screen reader remain unverified."
+    }
+  ],
+  "supersededNote": "Stale as of 2026-12-21 (third addendum): candidateDigest is now 69ebff58f59efa27d15506173d76dfbbba37a6570de6c07628d9efb8291be410 after the voice-led-levels fix and a round of front-end visual-system polish (Now-panel dedup, :active states, count-in takeover). This note records staleness only; the verdict, evidence and findings below describe this receipt's own original review, not the current candidate. A fresh, independent receipt is required before any sign-off - not from the builder who made these changes."
 }

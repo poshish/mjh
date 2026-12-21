@@ -2,18 +2,18 @@
   "missionId": "jazz-two-hand-2026-12-20",
   "role": "builder",
   "seat": "jazz-builder",
-  "candidateDigest": "2665576583c2e533a68d6ba843129085aeb71c1a77bf3a0801aa6f3a7f83b7d4",
+  "candidateDigest": "64d64a321dc43b1b6ef2a8279f58acede084528ec9d78916640a4c6cd0e7272c",
   "verdict": "hold",
   "evidence": [
-    "docs/HANDOVER.md \u2014 final candidate, source/build command results and release limits",
-    "app/tests/two-hand.test.mjs \u2014 four LH modes and draft RH gate regression",
-    "docs/research/two-hand-audit-data.json \u2014 regenerated event/chord mapping"
+    "docs/HANDOVER.md \u2014 21 December LH range and melody disagreement pickup",
+    "app/tests/two-hand.test.mjs \u2014 all slider/key/role reachability and A-flat counts",
+    "docs/research/two-hand-audit-data.json \u2014 89 pitched events, 23 uncertain, one explicit rest in song"
   ],
   "findings": [
     {
       "severity": "blocking",
       "resolved": false,
-      "description": "Faithful full-score RH transcription and live browser/clean-build evidence remain incomplete."
+      "description": "Faithful full-song independent melody review, measured browser/device QA and clean declared-dependency build remain open."
     }
   ]
 }
