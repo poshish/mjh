@@ -1,0 +1,95 @@
+{
+  "title": "Revision-bound live-browser QA: wip/two-hand-integration",
+  "ranAt": "2026-12-21T11:08Z",
+  "remoteSha_confirmedViaLsRemote": "88fe88a1536e440aaf83fd6c9b9fc59dfc74778d",
+  "localHeadAtTimeOfThisCheck": "1e0ec091f024dc535603b3d261172d9779011984",
+  "localAheadOfRemoteBy": 1,
+  "noteOnDiscrepancy": "Local was 1 commit ahead of origin (1e0ec09, the QA-addendum receipt text added in this session's prior reply) that had NOT actually been pushed - an earlier claim in this session that it was already on origin was wrong and is corrected here. That one unpushed commit only edits harness/mission/receipts/qa.json (documentation of findings); it touches no file under app/ or index.html, so it cannot affect what the browser renders or runs. The live checks below are therefore valid for both 88fe88a (confirmed on origin via git ls-remote) and the current local HEAD's actual app behavior, but the receipt is bound to 88fe88a specifically since that is the content actually served and actually tested.",
+  "urlsOpened": {
+    "branchName": "https://raw.githack.com/poshish/mjh/wip/two-hand-integration/index.html",
+    "commitPinned": "https://raw.githack.com/poshish/mjh/88fe88a1536e440aaf83fd6c9b9fc59dfc74778d/index.html",
+    "htmlByteComparison": "page.content() of both URLs captured and compared: 311424 characters, byte-identical. No CDN staleness between branch-name and commit-pinned preview at time of test.",
+    "mainForComparison": "https://raw.githack.com/poshish/mjh/8789500/index.html (main HEAD, merge-base of this branch)"
+  },
+  "absenceOnMain_confirmedViaAriaSnapshot": {
+    "Two hands checkbox": false,
+    "Triplet click control": false,
+    "Reface octave slider": false,
+    "Settings and MIDI panel itself": "present on main (pre-existing), new controls inside it are not"
+  },
+  "featureChecks": [
+    {
+      "feature": "LH root/3rd/5th/7th selector",
+      "method": "Cycled the 'Two-hand left-hand chord tones' combobox through all 4 options at bar 1 (Fm7) and read the keyboard's own aria-label after each change (not source code - the rendered, live DOM).",
+      "observed": {
+        "Root": "Left hand: 1 F",
+        "Root + 3rd": "Left hand: 1 F, \u266d3 A\u266d",
+        "Root + 5th": "Left hand: 1 F, 5 C",
+        "Root + 7th": "Left hand: 1 F, \u266d7 E\u266d"
+      },
+      "result": "pass - all 4 chord-tone combinations render correctly and distinctly for Fm7",
+      "consoleErrors": 0
+    },
+    {
+      "feature": "Reface octave slider (5 positions)",
+      "method": "Cycled all 5 options, read the keyboard's live aria-label each time.",
+      "observed": {
+        "-2 (C0-C3)": "range C0 to C3, notes in range",
+        "-1 (C1-C4)": "range C1 to C4, notes in range",
+        "0 (C2-C5, assumed)": "range C2 to C5, notes in range",
+        "+1 (C3-C6)": "range C3 to C6, 'Out of range: 2 notes below the keyboard, lowest F2'",
+        "+2 (C4-C7)": "range C4 to C7, 'Out of range: 2 notes below the keyboard, lowest F2'"
+      },
+      "result": "pass - range tracks the selector and correctly flags the LH notes as out-of-range (not silently dropped) once the slider moves the playable window above them, matching keyboard.js's documented edge-chip behavior",
+      "consoleErrors": 0
+    },
+    {
+      "feature": "Metronome click volume slider",
+      "method": "Read value (50 default), filled to 80, re-read.",
+      "observed": "inputValue() went 50 -> 80",
+      "result": "pass",
+      "consoleErrors": 0
+    },
+    {
+      "feature": "Swing slider",
+      "method": "Read value (0 default), filled to 40, re-read; then re-checked after enabling Triplet click to confirm independence.",
+      "observed": "inputValue() went 0 -> 40, and stayed 40 after Triplet click was checked",
+      "result": "pass - swing and triplet-click are independent controls as intended, confirmed live not just by reading the code",
+      "consoleErrors": 0
+    },
+    {
+      "feature": "Triplet click checkbox",
+      "method": "Read isChecked() (false), checked it, re-read.",
+      "observed": "isChecked() went false -> true; did not reset or interact with the swing slider's value",
+      "result": "pass",
+      "consoleErrors": 0
+    },
+    {
+      "feature": "Play/Stop transport with Volume=80, Swing=40, Triplet click=on all active together",
+      "method": "Clicked the exact 'Play' button, waited 1.2s, read pageErrors()/consoleMessages() for exceptions, clicked Stop.",
+      "observed": "0 page errors, 0 console errors during playback; Stop correctly returned to bar 1",
+      "limitation": "This confirms no exceptions were thrown by the audio-scheduling code under this combination, and that the transport state machine behaved correctly. It does NOT confirm that audible sound actually reached a speaker - this browser-automation tool has no microphone/audio-capture capability, so 'audible' verification here means 'the audio-engine code path ran without error with these settings active', not 'a human confirmed hearing the click'. Stated plainly as a limitation, not glossed over.",
+      "result": "pass (for the no-exception claim); audio output itself unverified (tooling limitation)",
+      "consoleErrors": 0
+    },
+    {
+      "feature": "Two-hand keyboard (LH rendering + RH gating)",
+      "method": "Enabled the 'Two hands' checkbox, jumped to bar 13 (the bar flagged in this round's hand-crossing finding) via its chart button.",
+      "observed": "Keyboard correctly highlighted LH root+3rd for bar 13's chord (A\u266dMaj7); RH stayed empty; live status text read '...no playable right-hand score cue, bundled score melody withheld pending independent review; optional personal take available.'",
+      "result": "pass - functions correctly with RH empty as designed; the hand-crossing finding from local testing is a data-level fact about what a recorded/reviewed RH take would collide with, not something visibly wrong in today's UI, which is consistent with what was reported",
+      "consoleErrors": 0
+    },
+    {
+      "feature": "Melody withholding (the gate)",
+      "method": "Read the live rendered text of the Settings > Melody panel and its status line directly from the DOM.",
+      "observed": "'The bundled melody draft is withheld from keyboard and chart guidance until the entire transcription is independently reviewed. Record your own take with MIDI or computer keys along with the click; your take is not score-verified.' / 'No verified full-song melody transcription yet.'",
+      "result": "pass - plainly, the score-guided RH melody is NOT present in the live build because its verification gate remains closed (bars 4, 17, 30, 31 unresolved), exactly as the data and tests say",
+      "consoleErrors": 0
+    }
+  ],
+  "viewportChecks": {
+    "note": "See harness/mission/receipts/qa.json liveBrowserAddendum_2026-12-21 for the 1440/1000px overflow checks and the honest 620px limitation (this browser pane's emulation floors at ~890px) - not repeated here to avoid duplication."
+  },
+  "overallFindingVsMain": "Every feature above (LH chord-tone selector, Reface octave slider, Volume slider, Swing slider, Triplet click, Two-hand mode itself, and the melody-withholding UI copy) is absent from main (8789500) and present and functioning only on wip/two-hand-integration - confirmed by aria-snapshot absence checks on main plus live interaction on the branch, not asserted from the diff alone.",
+  "conclusion": "The branch preview at both the branch-name URL and the commit-pinned URL matches the pushed commit 88fe88a exactly (byte-identical HTML, confirmed via git ls-remote + direct page.content() comparison). All exercised features behave correctly with 0 console/page errors throughout. The RH score melody is correctly absent because its gate is still closed - this is the intended, honest state, not a defect."
+}
