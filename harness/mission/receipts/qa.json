@@ -2,15 +2,29 @@
   "missionId": "jazz-two-hand-2026-12-20",
   "role": "qa",
   "seat": "independent-qa",
-  "candidateDigest": "2665576583c2e533a68d6ba843129085aeb71c1a77bf3a0801aa6f3a7f83b7d4",
+  "candidateDigest": "753a820cfd12779dd1cf12e9dc16a45519c0a2ca38f21965942232ab232d524e",
   "verdict": "hold",
   "evidence": [
-    "docs/receipts/qa-final-2026-12-20.md"
+    "app/tests/melody-source.test.mjs",
+    "app/tests/two-hand.test.mjs",
+    "app/src/melody-source.js",
+    "app/songs/all-the-things-you-are.json",
+    "harness/mission/packet.json"
   ],
   "findings": [
     {
+      "severity": "info",
+      "summary": "Melody gate correctly remains closed after the new 90-event (83 verified / 7 guess, bars 4/16/17/30) melody.json was installed. reviewedMelodyComplete(song) returns false and selectMelodySource(song) returns [] when run directly against the live module and the actual song file (verified by this reviewer, not by trusting a summary). No unverified note leaks into app/keyboard/two-hand RH cue code paths; app/tests/melody-source.test.mjs and app/tests/two-hand.test.mjs explicitly assert this 'score melody withheld pending independent review' behavior and both pass.",
+      "resolved": true
+    },
+    {
       "severity": "blocking",
-      "summary": "Complete score and measured browser/build/accessibility verification missing",
+      "summary": "No reachable live/preview URL exists for this branch from this QA session: wip/two-hand-integration is 1 local commit ahead of origin (beb30e8 'Install the independently adjudicated melody' is not pushed), and push is blocked from this bridged session. The built-in browser pane also has no open project folder, so even a local file:// open of the built dist/jazzhands.html failed ('the Browser pane has no open project folder to open files from'). All visual/browser/accessibility/hardware-dependent checks (browser1440, browser1000, browser620, playback, overflow, keyCentre, melodyCue, fourth, keyboardFocus, accessibleLabels) are therefore genuinely unavailable from here, same as the prior receipt - not fabricated.",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "summary": "harness/mission/packet.json has an uncommitted working-tree change (candidateDigest bump to 753a820..., T2->T3 musician escalation note, added candidatePaths) that this QA pass did not make and did not modify. Flagging for the harness lead/builder to commit or revert; not altered by this receipt.",
       "resolved": false
     }
   ],
@@ -19,59 +33,59 @@
   "checks": {
     "tests": {
       "result": "pass",
-      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+      "evidence": "node --test 'tests/*.test.mjs' in app/ -> 83/83 passing, 0 failing, 0 skipped (run directly by this reviewer, 2026-12-21)"
     },
     "audit": {
       "result": "pass",
-      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+      "evidence": "grep -c data:image index.html -> 0 matches in public bundle. .gitignore excludes *.jpg/*.jpeg, library/, harness/mission/evidence/, app/dist/. git check-ignore -v confirmed harness/mission/evidence/all-the-things-you-are/reader-a.json and app/songs/all-the-things-you-are.jpg are both ignored."
     },
     "publicMedia": {
       "result": "pass",
-      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+      "evidence": "Public ../index.html (207 KB, no photo) regenerated cleanly from `node build.mjs`; local dist/jazzhands.html (499 KB, with photo) also regenerated. No data:image payload found in the public file."
     },
     "cleanBuild": {
-      "result": "unavailable",
-      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+      "result": "pass",
+      "evidence": "`node build.mjs` in app/ exited 0 with no errors, printing 'local dist/jazzhands.html 499 KB (with photo)' and 'public ../index.html 207 KB (no photo)'."
     },
     "browser1440": {
       "result": "unavailable",
-      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+      "evidence": "No reachable URL: branch not pushed (local HEAD beb30e8 is 1 commit ahead of origin/wip/two-hand-integration) and push is blocked from this session; built-in browser also has no local project folder open to load dist/jazzhands.html via file://."
     },
     "browser1000": {
       "result": "unavailable",
-      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+      "evidence": "Same as browser1440: no reachable preview from this environment."
     },
     "browser620": {
       "result": "unavailable",
-      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+      "evidence": "Same as browser1440: no reachable preview from this environment."
     },
     "playback": {
       "result": "unavailable",
-      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+      "evidence": "Requires a running browser session (and/or physical Reface hardware) to audibly verify; neither reachable from this session. Code-level check confirms selectMelodySource(song) returns [] so no melody audio should be synthesizable regardless, but this was not observed live."
     },
     "overflow": {
       "result": "unavailable",
-      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+      "evidence": "Requires visual/browser inspection at narrow viewport widths; no reachable preview from this session."
     },
     "keyCentre": {
       "result": "unavailable",
-      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+      "evidence": "Requires visual/browser inspection; no reachable preview from this session."
     },
     "melodyCue": {
       "result": "unavailable",
-      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+      "evidence": "Requires visual/browser inspection of the on-screen melody cue; no reachable preview from this session. Code-level review (melody-source.js, melody-source.test.mjs, two-hand.test.mjs) confirms the data layer withholds all melody/RH events; the on-screen rendering itself was not visually observed."
     },
     "fourth": {
       "result": "unavailable",
-      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+      "evidence": "Requires visual/browser inspection of the +4th/Chorus legibility feature; no reachable preview from this session."
     },
     "keyboardFocus": {
       "result": "unavailable",
-      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+      "evidence": "Requires live keyboard-navigation testing in a browser (tab order, focus rings); no reachable preview from this session."
     },
     "accessibleLabels": {
       "result": "unavailable",
-      "evidence": "docs/receipts/qa-final-2026-12-20.md"
+      "evidence": "Requires a real screen reader or live DOM/ARIA inspection in a browser; no reachable preview and no screen-reader hardware/software available from this session."
     }
   }
 }

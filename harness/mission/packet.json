@@ -3,7 +3,7 @@
   "lead": "harness lead",
   "branch": "wip/two-hand-integration",
   "baseCommit": "8789500",
-  "candidateDigest": "753a820cfd12779dd1cf12e9dc16a45519c0a2ca38f21965942232ab232d524e",
+  "candidateDigest": "38dc4c4d7b1fc645672b574af641d54c62cb5b951320c5d0fb4c374e0d58dff6",
   "candidatePaths": [
     "app/songs/all-the-things-you-are.json",
     "app/src/app.js",
