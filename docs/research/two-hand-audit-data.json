@@ -322,8 +322,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 58,
-    "melName": "B♭3",
+    "melMidi": 56,
+    "melName": "A♭3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -338,7 +338,7 @@
           72
         ],
         "melOut": [
-          58
+          56
         ],
         "twoHandOut": []
       },
@@ -378,7 +378,7 @@
           51
         ],
         "melOut": [
-          58
+          56
         ],
         "twoHandOut": [
           39,
@@ -418,8 +418,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 58,
-    "melName": "B♭3",
+    "melMidi": 56,
+    "melName": "A♭3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -434,7 +434,7 @@
           72
         ],
         "melOut": [
-          58
+          56
         ],
         "twoHandOut": []
       },
@@ -474,7 +474,7 @@
           51
         ],
         "melOut": [
-          58
+          56
         ],
         "twoHandOut": [
           39,
@@ -514,8 +514,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 58,
-    "melName": "B♭3",
+    "melMidi": 56,
+    "melName": "A♭3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -530,7 +530,7 @@
           72
         ],
         "melOut": [
-          58
+          56
         ],
         "twoHandOut": []
       },
@@ -570,7 +570,7 @@
           51
         ],
         "melOut": [
-          58
+          56
         ],
         "twoHandOut": [
           39,
@@ -610,8 +610,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 58,
-    "melName": "B♭3",
+    "melMidi": 56,
+    "melName": "A♭3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -626,7 +626,7 @@
           72
         ],
         "melOut": [
-          58
+          56
         ],
         "twoHandOut": []
       },
@@ -666,7 +666,7 @@
           51
         ],
         "melOut": [
-          58
+          56
         ],
         "twoHandOut": [
           39,
@@ -678,102 +678,6 @@
   {
     "bar": 4,
     "beat": 1,
-    "dur": 1,
-    "chordEvent": 3,
-    "chordBeat": 12,
-    "chord": "A♭Maj7",
-    "lhNotes": [
-      56,
-      60,
-      63,
-      67,
-      70
-    ],
-    "lhMidiNames": [
-      "A♭3",
-      "C4",
-      "E♭4",
-      "G4",
-      "B♭4"
-    ],
-    "twoHand": [
-      {
-        "midi": 44,
-        "role": "R"
-      },
-      {
-        "midi": 48,
-        "role": "3"
-      }
-    ],
-    "melMidi": 56,
-    "melName": "A♭3",
-    "confidence": "verified",
-    "collisions": [
-      56
-    ],
-    "perSlider": [
-      {
-        "pos": -2,
-        "label": "C0–C3",
-        "lhOut": [
-          56,
-          60,
-          63,
-          67,
-          70
-        ],
-        "melOut": [
-          56
-        ],
-        "twoHandOut": []
-      },
-      {
-        "pos": -1,
-        "label": "C1–C4",
-        "lhOut": [
-          63,
-          67,
-          70
-        ],
-        "melOut": [],
-        "twoHandOut": []
-      },
-      {
-        "pos": 0,
-        "label": "C2–C5",
-        "lhOut": [],
-        "melOut": [],
-        "twoHandOut": []
-      },
-      {
-        "pos": 1,
-        "label": "C3–C6",
-        "lhOut": [],
-        "melOut": [],
-        "twoHandOut": [
-          44
-        ]
-      },
-      {
-        "pos": 2,
-        "label": "C4–C7",
-        "lhOut": [
-          56
-        ],
-        "melOut": [
-          56
-        ],
-        "twoHandOut": [
-          44,
-          48
-        ]
-      }
-    ]
-  },
-  {
-    "bar": 4,
-    "beat": 2,
     "dur": 2,
     "chordEvent": 3,
     "chordBeat": 12,
@@ -802,12 +706,10 @@
         "role": "3"
       }
     ],
-    "melMidi": 60,
-    "melName": "C4",
+    "melMidi": 58,
+    "melName": "B♭3",
     "confidence": "verified",
-    "collisions": [
-      60
-    ],
+    "collisions": [],
     "perSlider": [
       {
         "pos": -2,
@@ -820,7 +722,7 @@
           70
         ],
         "melOut": [
-          60
+          58
         ],
         "twoHandOut": []
       },
@@ -857,7 +759,9 @@
         "lhOut": [
           56
         ],
-        "melOut": [],
+        "melOut": [
+          58
+        ],
         "twoHandOut": [
           44,
           48
@@ -867,8 +771,8 @@
   },
   {
     "bar": 4,
-    "beat": 4,
-    "dur": 1,
+    "beat": 3,
+    "dur": 2,
     "chordEvent": 3,
     "chordBeat": 12,
     "chord": "A♭Maj7",
@@ -896,12 +800,10 @@
         "role": "3"
       }
     ],
-    "melMidi": 56,
-    "melName": "A♭3",
-    "confidence": "verified",
-    "collisions": [
-      56
-    ],
+    "melMidi": 53,
+    "melName": "F3",
+    "confidence": "guess",
+    "collisions": [],
     "perSlider": [
       {
         "pos": -2,
@@ -914,7 +816,7 @@
           70
         ],
         "melOut": [
-          56
+          53
         ],
         "twoHandOut": []
       },
@@ -952,7 +854,7 @@
           56
         ],
         "melOut": [
-          56
+          53
         ],
         "twoHandOut": [
           44,
@@ -1562,12 +1464,10 @@
         "role": "3"
       }
     ],
-    "melMidi": 55,
-    "melName": "G3",
+    "melMidi": 53,
+    "melName": "F3",
     "confidence": "verified",
-    "collisions": [
-      55
-    ],
+    "collisions": [],
     "perSlider": [
       {
         "pos": -2,
@@ -1580,7 +1480,7 @@
           69
         ],
         "melOut": [
-          55
+          53
         ],
         "twoHandOut": []
       },
@@ -1620,7 +1520,7 @@
           59
         ],
         "melOut": [
-          55
+          53
         ],
         "twoHandOut": [
           43,
@@ -1850,8 +1750,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 51,
-    "melName": "E♭3",
+    "melMidi": 52,
+    "melName": "E3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -1865,7 +1765,7 @@
           67
         ],
         "melOut": [
-          51
+          52
         ],
         "twoHandOut": []
       },
@@ -1905,7 +1805,7 @@
           58
         ],
         "melOut": [
-          51
+          52
         ],
         "twoHandOut": [
           36,
@@ -2041,8 +1941,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 52,
-    "melName": "E3",
+    "melMidi": 56,
+    "melName": "A♭3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -2057,7 +1957,7 @@
           72
         ],
         "melOut": [
-          52
+          56
         ],
         "twoHandOut": []
       },
@@ -2097,7 +1997,7 @@
           53
         ],
         "melOut": [
-          52
+          56
         ],
         "twoHandOut": [
           41,
@@ -2137,8 +2037,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 52,
-    "melName": "E3",
+    "melMidi": 50,
+    "melName": "D3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -2153,7 +2053,7 @@
           72
         ],
         "melOut": [
-          52
+          50
         ],
         "twoHandOut": [
           50
@@ -2194,7 +2094,7 @@
           58
         ],
         "melOut": [
-          52
+          50
         ],
         "twoHandOut": [
           46,
@@ -2234,8 +2134,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 52,
-    "melName": "E3",
+    "melMidi": 50,
+    "melName": "D3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -2250,7 +2150,7 @@
           72
         ],
         "melOut": [
-          52
+          50
         ],
         "twoHandOut": [
           50
@@ -2291,7 +2191,7 @@
           58
         ],
         "melOut": [
-          52
+          50
         ],
         "twoHandOut": [
           46,
@@ -2331,8 +2231,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 52,
-    "melName": "E3",
+    "melMidi": 50,
+    "melName": "D3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -2347,7 +2247,7 @@
           72
         ],
         "melOut": [
-          52
+          50
         ],
         "twoHandOut": [
           50
@@ -2388,7 +2288,7 @@
           58
         ],
         "melOut": [
-          52
+          50
         ],
         "twoHandOut": [
           46,
@@ -2428,8 +2328,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 52,
-    "melName": "E3",
+    "melMidi": 50,
+    "melName": "D3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -2444,7 +2344,7 @@
           72
         ],
         "melOut": [
-          52
+          50
         ],
         "twoHandOut": [
           50
@@ -2485,7 +2385,7 @@
           58
         ],
         "melOut": [
-          52
+          50
         ],
         "twoHandOut": [
           46,
@@ -2525,8 +2425,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 52,
-    "melName": "E3",
+    "melMidi": 50,
+    "melName": "D3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -2541,7 +2441,7 @@
           70
         ],
         "melOut": [
-          52
+          50
         ],
         "twoHandOut": []
       },
@@ -2581,7 +2481,7 @@
           51
         ],
         "melOut": [
-          52
+          50
         ],
         "twoHandOut": [
           39,
@@ -2621,8 +2521,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 60,
-    "melName": "C4",
+    "melMidi": 56,
+    "melName": "A♭3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -2637,7 +2537,7 @@
           70
         ],
         "melOut": [
-          60
+          56
         ],
         "twoHandOut": []
       },
@@ -2676,7 +2576,9 @@
         "lhOut": [
           51
         ],
-        "melOut": [],
+        "melOut": [
+          56
+        ],
         "twoHandOut": [
           39,
           43
@@ -2715,8 +2617,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 53,
-    "melName": "F3",
+    "melMidi": 50,
+    "melName": "D3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -2731,7 +2633,7 @@
           70
         ],
         "melOut": [
-          53
+          50
         ],
         "twoHandOut": []
       },
@@ -2771,7 +2673,7 @@
           51
         ],
         "melOut": [
-          53
+          50
         ],
         "twoHandOut": [
           39,
@@ -2811,8 +2713,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 48,
-    "melName": "C3",
+    "melMidi": 49,
+    "melName": "C♯3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -2826,7 +2728,9 @@
           67,
           70
         ],
-        "melOut": [],
+        "melOut": [
+          49
+        ],
         "twoHandOut": []
       },
       {
@@ -2863,7 +2767,7 @@
           56
         ],
         "melOut": [
-          48
+          49
         ],
         "twoHandOut": [
           44,
@@ -2995,8 +2899,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 48,
-    "melName": "C3",
+    "melMidi": 46,
+    "melName": "B♭2",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -3035,7 +2939,9 @@
         "pos": 1,
         "label": "C3–C6",
         "lhOut": [],
-        "melOut": [],
+        "melOut": [
+          46
+        ],
         "twoHandOut": [
           44
         ]
@@ -3047,7 +2953,7 @@
           56
         ],
         "melOut": [
-          48
+          46
         ],
         "twoHandOut": [
           44,
@@ -3087,8 +2993,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 48,
-    "melName": "C3",
+    "melMidi": 46,
+    "melName": "B♭2",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -3127,7 +3033,9 @@
         "pos": 1,
         "label": "C3–C6",
         "lhOut": [],
-        "melOut": [],
+        "melOut": [
+          46
+        ],
         "twoHandOut": [
           44
         ]
@@ -3139,7 +3047,7 @@
           56
         ],
         "melOut": [
-          48
+          46
         ],
         "twoHandOut": [
           44,
@@ -3179,8 +3087,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 49,
-    "melName": "C♯3",
+    "melMidi": 46,
+    "melName": "B♭2",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -3194,9 +3102,7 @@
           67,
           69
         ],
-        "melOut": [
-          49
-        ],
+        "melOut": [],
         "twoHandOut": []
       },
       {
@@ -3221,7 +3127,9 @@
         "pos": 1,
         "label": "C3–C6",
         "lhOut": [],
-        "melOut": [],
+        "melOut": [
+          46
+        ],
         "twoHandOut": [
           45
         ]
@@ -3233,7 +3141,7 @@
           57
         ],
         "melOut": [
-          49
+          46
         ],
         "twoHandOut": [
           45,
@@ -3367,8 +3275,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 48,
-    "melName": "C3",
+    "melMidi": 53,
+    "melName": "F3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -3382,7 +3290,9 @@
           67,
           69
         ],
-        "melOut": [],
+        "melOut": [
+          53
+        ],
         "twoHandOut": []
       },
       {
@@ -3419,7 +3329,7 @@
           57
         ],
         "melOut": [
-          48
+          53
         ],
         "twoHandOut": [
           45,
@@ -3552,8 +3462,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 48,
-    "melName": "C3",
+    "melMidi": 46,
+    "melName": "B♭2",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -3592,7 +3502,9 @@
         "pos": 1,
         "label": "C3–C6",
         "lhOut": [],
-        "melOut": [],
+        "melOut": [
+          46
+        ],
         "twoHandOut": [
           38,
           42
@@ -3605,7 +3517,7 @@
           50
         ],
         "melOut": [
-          48
+          46
         ],
         "twoHandOut": [
           38,
@@ -3837,9 +3749,9 @@
         "role": "3"
       }
     ],
-    "melMidi": 49,
-    "melName": "C♯3",
-    "confidence": "verified",
+    "melMidi": 50,
+    "melName": "D3",
+    "confidence": "guess",
     "collisions": [],
     "perSlider": [
       {
@@ -3853,7 +3765,7 @@
           69
         ],
         "melOut": [
-          49
+          50
         ],
         "twoHandOut": []
       },
@@ -3893,7 +3805,7 @@
           59
         ],
         "melOut": [
-          49
+          50
         ],
         "twoHandOut": [
           43,
@@ -3933,8 +3845,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 53,
-    "melName": "F3",
+    "melMidi": 52,
+    "melName": "E3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -3949,7 +3861,7 @@
           69
         ],
         "melOut": [
-          53
+          52
         ],
         "twoHandOut": []
       },
@@ -3989,7 +3901,7 @@
           59
         ],
         "melOut": [
-          53
+          52
         ],
         "twoHandOut": [
           43,
@@ -4029,12 +3941,10 @@
         "role": "3"
       }
     ],
-    "melMidi": 62,
-    "melName": "D4",
+    "melMidi": 58,
+    "melName": "B♭3",
     "confidence": "verified",
-    "collisions": [
-      62
-    ],
+    "collisions": [],
     "perSlider": [
       {
         "pos": -2,
@@ -4047,7 +3957,7 @@
           69
         ],
         "melOut": [
-          62
+          58
         ],
         "twoHandOut": []
       },
@@ -4059,9 +3969,7 @@
           66,
           69
         ],
-        "melOut": [
-          62
-        ],
+        "melOut": [],
         "twoHandOut": []
       },
       {
@@ -4088,7 +3996,9 @@
           55,
           59
         ],
-        "melOut": [],
+        "melOut": [
+          58
+        ],
         "twoHandOut": [
           43,
           47
@@ -4099,100 +4009,6 @@
   {
     "bar": 17,
     "beat": 1,
-    "dur": 1.5,
-    "chordEvent": 18,
-    "chordBeat": 64,
-    "chord": "Am7",
-    "lhNotes": [
-      57,
-      60,
-      64,
-      67,
-      71
-    ],
-    "lhMidiNames": [
-      "A3",
-      "C4",
-      "E4",
-      "G4",
-      "B4"
-    ],
-    "twoHand": [
-      {
-        "midi": 45,
-        "role": "R"
-      },
-      {
-        "midi": 48,
-        "role": "3"
-      }
-    ],
-    "melMidi": 60,
-    "melName": "C4",
-    "confidence": "verified",
-    "collisions": [
-      60
-    ],
-    "perSlider": [
-      {
-        "pos": -2,
-        "label": "C0–C3",
-        "lhOut": [
-          57,
-          60,
-          64,
-          67,
-          71
-        ],
-        "melOut": [
-          60
-        ],
-        "twoHandOut": []
-      },
-      {
-        "pos": -1,
-        "label": "C1–C4",
-        "lhOut": [
-          64,
-          67,
-          71
-        ],
-        "melOut": [],
-        "twoHandOut": []
-      },
-      {
-        "pos": 0,
-        "label": "C2–C5",
-        "lhOut": [],
-        "melOut": [],
-        "twoHandOut": []
-      },
-      {
-        "pos": 1,
-        "label": "C3–C6",
-        "lhOut": [],
-        "melOut": [],
-        "twoHandOut": [
-          45
-        ]
-      },
-      {
-        "pos": 2,
-        "label": "C4–C7",
-        "lhOut": [
-          57
-        ],
-        "melOut": [],
-        "twoHandOut": [
-          45,
-          48
-        ]
-      }
-    ]
-  },
-  {
-    "bar": 17,
-    "beat": 2.5,
     "dur": 0.5,
     "chordEvent": 18,
     "chordBeat": 64,
@@ -4221,9 +4037,9 @@
         "role": "3"
       }
     ],
-    "melMidi": 59,
-    "melName": "B3",
-    "confidence": "verified",
+    "melMidi": 58,
+    "melName": "B♭3",
+    "confidence": "guess",
     "collisions": [],
     "perSlider": [
       {
@@ -4237,7 +4053,7 @@
           71
         ],
         "melOut": [
-          59
+          58
         ],
         "twoHandOut": []
       },
@@ -4275,7 +4091,7 @@
           57
         ],
         "melOut": [
-          59
+          58
         ],
         "twoHandOut": [
           45,
@@ -4286,8 +4102,8 @@
   },
   {
     "bar": 17,
-    "beat": 3,
-    "dur": 2,
+    "beat": 1.5,
+    "dur": 0.5,
     "chordEvent": 18,
     "chordBeat": 64,
     "chord": "Am7",
@@ -4315,12 +4131,10 @@
         "role": "3"
       }
     ],
-    "melMidi": 60,
-    "melName": "C4",
-    "confidence": "verified",
-    "collisions": [
-      60
-    ],
+    "melMidi": 49,
+    "melName": "C♯3",
+    "confidence": "guess",
+    "collisions": [],
     "perSlider": [
       {
         "pos": -2,
@@ -4333,7 +4147,7 @@
           71
         ],
         "melOut": [
-          60
+          49
         ],
         "twoHandOut": []
       },
@@ -4370,7 +4184,103 @@
         "lhOut": [
           57
         ],
+        "melOut": [
+          49
+        ],
+        "twoHandOut": [
+          45,
+          48
+        ]
+      }
+    ]
+  },
+  {
+    "bar": 17,
+    "beat": 2,
+    "dur": 3,
+    "chordEvent": 18,
+    "chordBeat": 64,
+    "chord": "Am7",
+    "lhNotes": [
+      57,
+      60,
+      64,
+      67,
+      71
+    ],
+    "lhMidiNames": [
+      "A3",
+      "C4",
+      "E4",
+      "G4",
+      "B4"
+    ],
+    "twoHand": [
+      {
+        "midi": 45,
+        "role": "R"
+      },
+      {
+        "midi": 48,
+        "role": "3"
+      }
+    ],
+    "melMidi": 58,
+    "melName": "B♭3",
+    "confidence": "guess",
+    "collisions": [],
+    "perSlider": [
+      {
+        "pos": -2,
+        "label": "C0–C3",
+        "lhOut": [
+          57,
+          60,
+          64,
+          67,
+          71
+        ],
+        "melOut": [
+          58
+        ],
+        "twoHandOut": []
+      },
+      {
+        "pos": -1,
+        "label": "C1–C4",
+        "lhOut": [
+          64,
+          67,
+          71
+        ],
         "melOut": [],
+        "twoHandOut": []
+      },
+      {
+        "pos": 0,
+        "label": "C2–C5",
+        "lhOut": [],
+        "melOut": [],
+        "twoHandOut": []
+      },
+      {
+        "pos": 1,
+        "label": "C3–C6",
+        "lhOut": [],
+        "melOut": [],
+        "twoHandOut": [
+          45
+        ]
+      },
+      {
+        "pos": 2,
+        "label": "C4–C7",
+        "lhOut": [
+          57
+        ],
+        "melOut": [
+          58
+        ],
         "twoHandOut": [
           45,
           48
@@ -4409,12 +4319,10 @@
         "role": "3"
       }
     ],
-    "melMidi": 60,
-    "melName": "C4",
+    "melMidi": 58,
+    "melName": "B♭3",
     "confidence": "verified",
-    "collisions": [
-      60
-    ],
+    "collisions": [],
     "perSlider": [
       {
         "pos": -2,
@@ -4427,7 +4335,7 @@
           71
         ],
         "melOut": [
-          60
+          58
         ],
         "twoHandOut": []
       },
@@ -4465,7 +4373,9 @@
         "lhOut": [
           50
         ],
-        "melOut": [],
+        "melOut": [
+          58
+        ],
         "twoHandOut": [
           38,
           42
@@ -4504,8 +4414,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 52,
-    "melName": "E3",
+    "melMidi": 51,
+    "melName": "E♭3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -4520,7 +4430,7 @@
           71
         ],
         "melOut": [
-          52
+          51
         ],
         "twoHandOut": []
       },
@@ -4559,7 +4469,7 @@
           50
         ],
         "melOut": [
-          52
+          51
         ],
         "twoHandOut": [
           38,
@@ -4599,10 +4509,12 @@
         "role": "3"
       }
     ],
-    "melMidi": 52,
-    "melName": "E3",
+    "melMidi": 50,
+    "melName": "D3",
     "confidence": "verified",
-    "collisions": [],
+    "collisions": [
+      50
+    ],
     "perSlider": [
       {
         "pos": -2,
@@ -4615,7 +4527,7 @@
           71
         ],
         "melOut": [
-          52
+          50
         ],
         "twoHandOut": []
       },
@@ -4654,7 +4566,7 @@
           50
         ],
         "melOut": [
-          52
+          50
         ],
         "twoHandOut": [
           38,
@@ -4694,12 +4606,10 @@
         "role": "3"
       }
     ],
-    "melMidi": 60,
-    "melName": "C4",
+    "melMidi": 58,
+    "melName": "B♭3",
     "confidence": "verified",
-    "collisions": [
-      60
-    ],
+    "collisions": [],
     "perSlider": [
       {
         "pos": -2,
@@ -4712,7 +4622,7 @@
           71
         ],
         "melOut": [
-          60
+          58
         ],
         "twoHandOut": []
       },
@@ -4750,7 +4660,9 @@
         "lhOut": [
           50
         ],
-        "melOut": [],
+        "melOut": [
+          58
+        ],
         "twoHandOut": [
           38,
           42
@@ -4981,8 +4893,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 47,
-    "melName": "B2",
+    "melMidi": 50,
+    "melName": "D3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -4996,7 +4908,9 @@
           66,
           69
         ],
-        "melOut": [],
+        "melOut": [
+          50
+        ],
         "twoHandOut": []
       },
       {
@@ -5021,9 +4935,7 @@
         "pos": 1,
         "label": "C3–C6",
         "lhOut": [],
-        "melOut": [
-          47
-        ],
+        "melOut": [],
         "twoHandOut": [
           43,
           47
@@ -5037,7 +4949,7 @@
           59
         ],
         "melOut": [
-          47
+          50
         ],
         "twoHandOut": [
           43,
@@ -5077,12 +4989,10 @@
         "role": "3"
       }
     ],
-    "melMidi": 55,
-    "melName": "G3",
+    "melMidi": 58,
+    "melName": "B♭3",
     "confidence": "verified",
-    "collisions": [
-      55
-    ],
+    "collisions": [],
     "perSlider": [
       {
         "pos": -2,
@@ -5095,7 +5005,7 @@
           69
         ],
         "melOut": [
-          55
+          58
         ],
         "twoHandOut": []
       },
@@ -5135,7 +5045,7 @@
           59
         ],
         "melOut": [
-          55
+          58
         ],
         "twoHandOut": [
           43,
@@ -5273,8 +5183,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 57,
-    "melName": "A3",
+    "melMidi": 59,
+    "melName": "B3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -5289,7 +5199,7 @@
           72
         ],
         "melOut": [
-          57
+          59
         ],
         "twoHandOut": []
       },
@@ -5329,7 +5239,7 @@
           54
         ],
         "melOut": [
-          57
+          59
         ],
         "twoHandOut": [
           42,
@@ -5658,8 +5568,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 47,
-    "melName": "B2",
+    "melMidi": 46,
+    "melName": "B♭2",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -5702,7 +5612,7 @@
         "label": "C3–C6",
         "lhOut": [],
         "melOut": [
-          47
+          46
         ],
         "twoHandOut": [
           47
@@ -5715,7 +5625,7 @@
           59
         ],
         "melOut": [
-          47
+          46
         ],
         "twoHandOut": [
           47,
@@ -5852,12 +5762,10 @@
         "role": "3"
       }
     ],
-    "melMidi": 59,
-    "melName": "B3",
+    "melMidi": 57,
+    "melName": "A3",
     "confidence": "verified",
-    "collisions": [
-      59
-    ],
+    "collisions": [],
     "perSlider": [
       {
         "pos": -2,
@@ -5870,7 +5778,7 @@
           72
         ],
         "melOut": [
-          59
+          57
         ],
         "twoHandOut": [
           51
@@ -5911,7 +5819,7 @@
           59
         ],
         "melOut": [
-          59
+          57
         ],
         "twoHandOut": [
           47,
@@ -5951,8 +5859,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 56,
-    "melName": "A♭3",
+    "melMidi": 58,
+    "melName": "B♭3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -5967,7 +5875,7 @@
           71
         ],
         "melOut": [
-          56
+          58
         ],
         "twoHandOut": []
       },
@@ -6007,7 +5915,7 @@
           52
         ],
         "melOut": [
-          56
+          58
         ],
         "twoHandOut": [
           40,
@@ -6045,8 +5953,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 56,
-    "melName": "A♭3",
+    "melMidi": 58,
+    "melName": "B♭3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -6059,7 +5967,7 @@
           70
         ],
         "melOut": [
-          56
+          58
         ],
         "twoHandOut": []
       },
@@ -6098,7 +6006,7 @@
           48
         ],
         "melOut": [
-          56
+          58
         ],
         "twoHandOut": [
           36,
@@ -6430,8 +6338,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 58,
-    "melName": "B♭3",
+    "melMidi": 56,
+    "melName": "A♭3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -6446,7 +6354,7 @@
           72
         ],
         "melOut": [
-          58
+          56
         ],
         "twoHandOut": []
       },
@@ -6486,7 +6394,7 @@
           51
         ],
         "melOut": [
-          58
+          56
         ],
         "twoHandOut": [
           39,
@@ -6526,8 +6434,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 58,
-    "melName": "B♭3",
+    "melMidi": 56,
+    "melName": "A♭3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -6542,7 +6450,7 @@
           72
         ],
         "melOut": [
-          58
+          56
         ],
         "twoHandOut": []
       },
@@ -6582,7 +6490,7 @@
           51
         ],
         "melOut": [
-          58
+          56
         ],
         "twoHandOut": [
           39,
@@ -6622,8 +6530,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 58,
-    "melName": "B♭3",
+    "melMidi": 56,
+    "melName": "A♭3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -6638,7 +6546,7 @@
           72
         ],
         "melOut": [
-          58
+          56
         ],
         "twoHandOut": []
       },
@@ -6678,7 +6586,7 @@
           51
         ],
         "melOut": [
-          58
+          56
         ],
         "twoHandOut": [
           39,
@@ -6718,8 +6626,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 58,
-    "melName": "B♭3",
+    "melMidi": 56,
+    "melName": "A♭3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -6734,7 +6642,7 @@
           72
         ],
         "melOut": [
-          58
+          56
         ],
         "twoHandOut": []
       },
@@ -6774,7 +6682,7 @@
           51
         ],
         "melOut": [
-          58
+          56
         ],
         "twoHandOut": [
           39,
@@ -6910,12 +6818,10 @@
         "role": "3"
       }
     ],
-    "melMidi": 60,
-    "melName": "C4",
+    "melMidi": 58,
+    "melName": "B♭3",
     "confidence": "verified",
-    "collisions": [
-      60
-    ],
+    "collisions": [],
     "perSlider": [
       {
         "pos": -2,
@@ -6928,7 +6834,7 @@
           70
         ],
         "melOut": [
-          60
+          58
         ],
         "twoHandOut": []
       },
@@ -6965,7 +6871,9 @@
         "lhOut": [
           56
         ],
-        "melOut": [],
+        "melOut": [
+          58
+        ],
         "twoHandOut": [
           44,
           48
@@ -7004,12 +6912,10 @@
         "role": "3"
       }
     ],
-    "melMidi": 56,
-    "melName": "A♭3",
+    "melMidi": 53,
+    "melName": "F3",
     "confidence": "verified",
-    "collisions": [
-      56
-    ],
+    "collisions": [],
     "perSlider": [
       {
         "pos": -2,
@@ -7022,7 +6928,7 @@
           70
         ],
         "melOut": [
-          56
+          53
         ],
         "twoHandOut": []
       },
@@ -7060,7 +6966,7 @@
           56
         ],
         "melOut": [
-          56
+          53
         ],
         "twoHandOut": [
           44,
@@ -7195,8 +7101,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 56,
-    "melName": "A♭3",
+    "melMidi": 65,
+    "melName": "F4",
     "confidence": "guess",
     "collisions": [],
     "perSlider": [
@@ -7211,7 +7117,7 @@
           68
         ],
         "melOut": [
-          56
+          65
         ],
         "twoHandOut": []
       },
@@ -7223,7 +7129,9 @@
           64,
           68
         ],
-        "melOut": [],
+        "melOut": [
+          65
+        ],
         "twoHandOut": []
       },
       {
@@ -7250,9 +7158,7 @@
           49,
           59
         ],
-        "melOut": [
-          56
-        ],
+        "melOut": [],
         "twoHandOut": [
           37,
           40
@@ -7263,7 +7169,7 @@
   {
     "bar": 30,
     "beat": 4,
-    "dur": 1,
+    "dur": 0.5,
     "chordEvent": 31,
     "chordBeat": 116,
     "chord": "D♭m7",
@@ -7291,10 +7197,12 @@
         "role": "3"
       }
     ],
-    "melMidi": 53,
-    "melName": "F3",
+    "melMidi": 63,
+    "melName": "E♭4",
     "confidence": "guess",
-    "collisions": [],
+    "collisions": [
+      63
+    ],
     "perSlider": [
       {
         "pos": -2,
@@ -7307,7 +7215,7 @@
           68
         ],
         "melOut": [
-          53
+          63
         ],
         "twoHandOut": []
       },
@@ -7319,7 +7227,9 @@
           64,
           68
         ],
-        "melOut": [],
+        "melOut": [
+          63
+        ],
         "twoHandOut": []
       },
       {
@@ -7346,9 +7256,7 @@
           49,
           59
         ],
-        "melOut": [
-          53
-        ],
+        "melOut": [],
         "twoHandOut": [
           37,
           40
@@ -7359,7 +7267,7 @@
   {
     "bar": 31,
     "beat": 1,
-    "dur": 1,
+    "dur": 0.5,
     "chordEvent": 32,
     "chordBeat": 120,
     "chord": "Cm7",
@@ -7387,8 +7295,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 55,
-    "melName": "G3",
+    "melMidi": 53,
+    "melName": "F3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -7402,7 +7310,7 @@
           67
         ],
         "melOut": [
-          55
+          53
         ],
         "twoHandOut": []
       },
@@ -7442,7 +7350,102 @@
           58
         ],
         "melOut": [
-          55
+          53
+        ],
+        "twoHandOut": [
+          36,
+          39
+        ]
+      }
+    ]
+  },
+  {
+    "bar": 31,
+    "beat": 1.5,
+    "dur": 0.5,
+    "chordEvent": 32,
+    "chordBeat": 120,
+    "chord": "Cm7",
+    "lhNotes": [
+      48,
+      58,
+      62,
+      63,
+      67
+    ],
+    "lhMidiNames": [
+      "C3",
+      "B♭3",
+      "D4",
+      "E♭4",
+      "G4"
+    ],
+    "twoHand": [
+      {
+        "midi": 36,
+        "role": "R"
+      },
+      {
+        "midi": 39,
+        "role": "3"
+      }
+    ],
+    "melMidi": 49,
+    "melName": "C♯3",
+    "confidence": "verified",
+    "collisions": [],
+    "perSlider": [
+      {
+        "pos": -2,
+        "label": "C0–C3",
+        "lhOut": [
+          58,
+          62,
+          63,
+          67
+        ],
+        "melOut": [
+          49
+        ],
+        "twoHandOut": []
+      },
+      {
+        "pos": -1,
+        "label": "C1–C4",
+        "lhOut": [
+          62,
+          63,
+          67
+        ],
+        "melOut": [],
+        "twoHandOut": []
+      },
+      {
+        "pos": 0,
+        "label": "C2–C5",
+        "lhOut": [],
+        "melOut": [],
+        "twoHandOut": []
+      },
+      {
+        "pos": 1,
+        "label": "C3–C6",
+        "lhOut": [],
+        "melOut": [],
+        "twoHandOut": [
+          36,
+          39
+        ]
+      },
+      {
+        "pos": 2,
+        "label": "C4–C7",
+        "lhOut": [
+          48,
+          58
+        ],
+        "melOut": [
+          49
         ],
         "twoHandOut": [
           36,
@@ -7454,7 +7457,7 @@
   {
     "bar": 31,
     "beat": 2,
-    "dur": 1,
+    "dur": 0.3333333333333333,
     "chordEvent": 32,
     "chordBeat": 120,
     "chord": "Cm7",
@@ -7482,8 +7485,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 55,
-    "melName": "G3",
+    "melMidi": 49,
+    "melName": "C♯3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -7497,7 +7500,7 @@
           67
         ],
         "melOut": [
-          55
+          49
         ],
         "twoHandOut": []
       },
@@ -7537,7 +7540,7 @@
           58
         ],
         "melOut": [
-          55
+          49
         ],
         "twoHandOut": [
           36,
@@ -7548,8 +7551,8 @@
   },
   {
     "bar": 31,
-    "beat": 3,
-    "dur": 0.6666666666666666,
+    "beat": 2.3333333333333335,
+    "dur": 0.3333333333333333,
     "chordEvent": 32,
     "chordBeat": 120,
     "chord": "Cm7",
@@ -7577,8 +7580,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 55,
-    "melName": "G3",
+    "melMidi": 49,
+    "melName": "C♯3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -7592,7 +7595,7 @@
           67
         ],
         "melOut": [
-          55
+          49
         ],
         "twoHandOut": []
       },
@@ -7632,7 +7635,7 @@
           58
         ],
         "melOut": [
-          55
+          49
         ],
         "twoHandOut": [
           36,
@@ -7643,8 +7646,8 @@
   },
   {
     "bar": 31,
-    "beat": 3.6666666666666665,
-    "dur": 0.6666666666666666,
+    "beat": 2.6666666666666665,
+    "dur": 0.3333333333333333,
     "chordEvent": 32,
     "chordBeat": 120,
     "chord": "Cm7",
@@ -7672,8 +7675,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 55,
-    "melName": "G3",
+    "melMidi": 49,
+    "melName": "C♯3",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -7687,7 +7690,7 @@
           67
         ],
         "melOut": [
-          55
+          49
         ],
         "twoHandOut": []
       },
@@ -7727,102 +7730,7 @@
           58
         ],
         "melOut": [
-          55
-        ],
-        "twoHandOut": [
-          36,
-          39
-        ]
-      }
-    ]
-  },
-  {
-    "bar": 31,
-    "beat": 4.333333333333333,
-    "dur": 0.6666666666666666,
-    "chordEvent": 32,
-    "chordBeat": 120,
-    "chord": "Cm7",
-    "lhNotes": [
-      48,
-      58,
-      62,
-      63,
-      67
-    ],
-    "lhMidiNames": [
-      "C3",
-      "B♭3",
-      "D4",
-      "E♭4",
-      "G4"
-    ],
-    "twoHand": [
-      {
-        "midi": 36,
-        "role": "R"
-      },
-      {
-        "midi": 39,
-        "role": "3"
-      }
-    ],
-    "melMidi": 55,
-    "melName": "G3",
-    "confidence": "verified",
-    "collisions": [],
-    "perSlider": [
-      {
-        "pos": -2,
-        "label": "C0–C3",
-        "lhOut": [
-          58,
-          62,
-          63,
-          67
-        ],
-        "melOut": [
-          55
-        ],
-        "twoHandOut": []
-      },
-      {
-        "pos": -1,
-        "label": "C1–C4",
-        "lhOut": [
-          62,
-          63,
-          67
-        ],
-        "melOut": [],
-        "twoHandOut": []
-      },
-      {
-        "pos": 0,
-        "label": "C2–C5",
-        "lhOut": [],
-        "melOut": [],
-        "twoHandOut": []
-      },
-      {
-        "pos": 1,
-        "label": "C3–C6",
-        "lhOut": [],
-        "melOut": [],
-        "twoHandOut": [
-          36,
-          39
-        ]
-      },
-      {
-        "pos": 2,
-        "label": "C4–C7",
-        "lhOut": [
-          48,
-          58
-        ],
-        "melOut": [
-          55
+          49
         ],
         "twoHandOut": [
           36,
@@ -7862,9 +7770,9 @@
         "role": "3"
       }
     ],
-    "melMidi": 56,
-    "melName": "A♭3",
-    "confidence": "guess",
+    "melMidi": 53,
+    "melName": "F3",
+    "confidence": "verified",
     "collisions": [],
     "perSlider": [
       {
@@ -7878,7 +7786,7 @@
           71
         ],
         "melOut": [
-          56
+          53
         ],
         "twoHandOut": [
           50
@@ -7919,7 +7827,7 @@
           59
         ],
         "melOut": [
-          56
+          53
         ],
         "twoHandOut": [
           47,
@@ -7959,9 +7867,9 @@
         "role": "3"
       }
     ],
-    "melMidi": 55,
-    "melName": "G3",
-    "confidence": "guess",
+    "melMidi": 51,
+    "melName": "E♭3",
+    "confidence": "verified",
     "collisions": [],
     "perSlider": [
       {
@@ -7975,7 +7883,7 @@
           71
         ],
         "melOut": [
-          55
+          51
         ],
         "twoHandOut": [
           50
@@ -8016,7 +7924,7 @@
           59
         ],
         "melOut": [
-          55
+          51
         ],
         "twoHandOut": [
           47,
@@ -8056,8 +7964,8 @@
         "role": "3"
       }
     ],
-    "melMidi": 49,
-    "melName": "C♯3",
+    "melMidi": 46,
+    "melName": "B♭2",
     "confidence": "verified",
     "collisions": [],
     "perSlider": [
@@ -8071,9 +7979,7 @@
           68,
           72
         ],
-        "melOut": [
-          49
-        ],
+        "melOut": [],
         "twoHandOut": [
           49
         ]
@@ -8101,7 +8007,9 @@
         "pos": 1,
         "label": "C3–C6",
         "lhOut": [],
-        "melOut": [],
+        "melOut": [
+          46
+        ],
         "twoHandOut": [
           46
         ]
@@ -8113,7 +8021,7 @@
           58
         ],
         "melOut": [
-          49
+          46
         ],
         "twoHandOut": [
           46,
@@ -8125,6 +8033,103 @@
   {
     "bar": 33,
     "beat": 2,
+    "dur": 1,
+    "chordEvent": 34,
+    "chordBeat": 128,
+    "chord": "B♭m7",
+    "lhNotes": [
+      58,
+      61,
+      65,
+      68,
+      72
+    ],
+    "lhMidiNames": [
+      "B♭3",
+      "C♯4",
+      "F4",
+      "A♭4",
+      "C5"
+    ],
+    "twoHand": [
+      {
+        "midi": 46,
+        "role": "R"
+      },
+      {
+        "midi": 49,
+        "role": "3"
+      }
+    ],
+    "melMidi": 46,
+    "melName": "B♭2",
+    "confidence": "verified",
+    "collisions": [],
+    "perSlider": [
+      {
+        "pos": -2,
+        "label": "C0–C3",
+        "lhOut": [
+          58,
+          61,
+          65,
+          68,
+          72
+        ],
+        "melOut": [],
+        "twoHandOut": [
+          49
+        ]
+      },
+      {
+        "pos": -1,
+        "label": "C1–C4",
+        "lhOut": [
+          61,
+          65,
+          68,
+          72
+        ],
+        "melOut": [],
+        "twoHandOut": []
+      },
+      {
+        "pos": 0,
+        "label": "C2–C5",
+        "lhOut": [],
+        "melOut": [],
+        "twoHandOut": []
+      },
+      {
+        "pos": 1,
+        "label": "C3–C6",
+        "lhOut": [],
+        "melOut": [
+          46
+        ],
+        "twoHandOut": [
+          46
+        ]
+      },
+      {
+        "pos": 2,
+        "label": "C4–C7",
+        "lhOut": [
+          58
+        ],
+        "melOut": [
+          46
+        ],
+        "twoHandOut": [
+          46,
+          49
+        ]
+      }
+    ]
+  },
+  {
+    "bar": 33,
+    "beat": 3,
     "dur": 1,
     "chordEvent": 34,
     "chordBeat": 128,
@@ -8221,7 +8226,7 @@
   },
   {
     "bar": 33,
-    "beat": 3,
+    "beat": 4,
     "dur": 1,
     "chordEvent": 34,
     "chordBeat": 128,
@@ -8317,206 +8322,9 @@
     ]
   },
   {
-    "bar": 33,
-    "beat": 4,
-    "dur": 1,
-    "chordEvent": 34,
-    "chordBeat": 128,
-    "chord": "B♭m7",
-    "lhNotes": [
-      58,
-      61,
-      65,
-      68,
-      72
-    ],
-    "lhMidiNames": [
-      "B♭3",
-      "C♯4",
-      "F4",
-      "A♭4",
-      "C5"
-    ],
-    "twoHand": [
-      {
-        "midi": 46,
-        "role": "R"
-      },
-      {
-        "midi": 49,
-        "role": "3"
-      }
-    ],
-    "melMidi": 58,
-    "melName": "B♭3",
-    "confidence": "verified",
-    "collisions": [
-      58
-    ],
-    "perSlider": [
-      {
-        "pos": -2,
-        "label": "C0–C3",
-        "lhOut": [
-          58,
-          61,
-          65,
-          68,
-          72
-        ],
-        "melOut": [
-          58
-        ],
-        "twoHandOut": [
-          49
-        ]
-      },
-      {
-        "pos": -1,
-        "label": "C1–C4",
-        "lhOut": [
-          61,
-          65,
-          68,
-          72
-        ],
-        "melOut": [],
-        "twoHandOut": []
-      },
-      {
-        "pos": 0,
-        "label": "C2–C5",
-        "lhOut": [],
-        "melOut": [],
-        "twoHandOut": []
-      },
-      {
-        "pos": 1,
-        "label": "C3–C6",
-        "lhOut": [],
-        "melOut": [],
-        "twoHandOut": [
-          46
-        ]
-      },
-      {
-        "pos": 2,
-        "label": "C4–C7",
-        "lhOut": [
-          58
-        ],
-        "melOut": [
-          58
-        ],
-        "twoHandOut": [
-          46,
-          49
-        ]
-      }
-    ]
-  },
-  {
     "bar": 34,
     "beat": 1,
-    "dur": 2,
-    "chordEvent": 35,
-    "chordBeat": 132,
-    "chord": "E♭7",
-    "lhNotes": [
-      51,
-      61,
-      65,
-      67,
-      72
-    ],
-    "lhMidiNames": [
-      "E♭3",
-      "C♯4",
-      "F4",
-      "G4",
-      "C5"
-    ],
-    "twoHand": [
-      {
-        "midi": 39,
-        "role": "R"
-      },
-      {
-        "midi": 43,
-        "role": "3"
-      }
-    ],
-    "melMidi": 65,
-    "melName": "F4",
-    "confidence": "guess",
-    "collisions": [
-      65
-    ],
-    "perSlider": [
-      {
-        "pos": -2,
-        "label": "C0–C3",
-        "lhOut": [
-          51,
-          61,
-          65,
-          67,
-          72
-        ],
-        "melOut": [
-          65
-        ],
-        "twoHandOut": []
-      },
-      {
-        "pos": -1,
-        "label": "C1–C4",
-        "lhOut": [
-          61,
-          65,
-          67,
-          72
-        ],
-        "melOut": [
-          65
-        ],
-        "twoHandOut": []
-      },
-      {
-        "pos": 0,
-        "label": "C2–C5",
-        "lhOut": [],
-        "melOut": [],
-        "twoHandOut": []
-      },
-      {
-        "pos": 1,
-        "label": "C3–C6",
-        "lhOut": [],
-        "melOut": [],
-        "twoHandOut": [
-          39,
-          43
-        ]
-      },
-      {
-        "pos": 2,
-        "label": "C4–C7",
-        "lhOut": [
-          51
-        ],
-        "melOut": [],
-        "twoHandOut": [
-          39,
-          43
-        ]
-      }
-    ]
-  },
-  {
-    "bar": 34,
-    "beat": 3,
-    "dur": 2,
+    "dur": 4,
     "chordEvent": 35,
     "chordBeat": 132,
     "chord": "E♭7",
@@ -8640,12 +8448,10 @@
         "role": "3"
       }
     ],
-    "melMidi": 56,
-    "melName": "A♭3",
+    "melMidi": 53,
+    "melName": "F3",
     "confidence": "verified",
-    "collisions": [
-      56
-    ],
+    "collisions": [],
     "perSlider": [
       {
         "pos": -2,
@@ -8658,7 +8464,7 @@
           70
         ],
         "melOut": [
-          56
+          53
         ],
         "twoHandOut": []
       },
@@ -8696,7 +8502,7 @@
           56
         ],
         "melOut": [
-          56
+          53
         ],
         "twoHandOut": [
           44,

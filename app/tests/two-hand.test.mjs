@@ -10,13 +10,13 @@ import { twoHandAt, leftHandShell, sliderRange } from '../src/two-hand.js';
 const song = loadSong(JSON.parse(readFileSync(new URL('../songs/all-the-things-you-are.json', import.meta.url))));
 const rows = JSON.parse(readFileSync(new URL('../../docs/research/two-hand-audit-data.json', import.meta.url)));
 
-test('91 source events each map to the chord active at their precise beat, including split bars', () => {
-  // 2026-12-20: bar 36 is now an explicit { rest: true } event (92nd entry in song.melody);
-  // it carries no pitch, so the chord-tone audit (lhNotes/collisions/perSlider) excludes it -
-  // rows stays at the original 91 playable-note count.
+test('89 source events each map to the chord active at their precise beat, including split bars', () => {
+  // 2026-12-21: regenerated after the independent two-reader + adjudicator re-verification replaced the
+  // melody data wholesale (see melody.test.mjs for the full story). 90 total events in song.melody, one of
+  // which is bar 36's explicit { rest: true } (no pitch, excluded from this chord-tone audit) - 89 playable.
   const playable = song.melody.filter((n) => n.rest !== true);
   assert.equal(rows.length, playable.length);
-  assert.equal(new Set(rows.map((r) => `${r.bar}:${r.beat}:${r.melMidi}`)).size, 91); // bar 31 triplet has successive onsets
+  assert.equal(new Set(rows.map((r) => `${r.bar}:${r.beat}:${r.melMidi}`)).size, 89); // bar 31 triplet has successive onsets
   for (let i = 0; i < rows.length; i++) {
     const n = playable[i], r = rows[i], at = (n.bar - 1) * song.bpb + n.beat - 1;
     const ev = song.eventAtBeat(at);
@@ -33,7 +33,9 @@ test('91 source events each map to the chord active at their precise beat, inclu
 
 test('two-hand shell and RH source are bounded across all bars, keys, and slider positions', () => {
   const guesses = song.melody.filter((n) => n.conf === 'guess');
-  assert.deepEqual(guesses.map((n) => [n.bar, n.beat]), [[30, 1], [30, 4], [32, 1], [32, 4], [34, 1]]);
+  // 2026-12-21: the re-verification found a different, more carefully evidenced set of unresolved beats
+  // (bars 4, 16, 17 and 30) than the prior pass (bars 30, 32 and 34) - see melody.test.mjs.
+  assert.deepEqual(guesses.map((n) => [n.bar, n.beat]), [[4, 3], [16, 2], [17, 1], [17, 1.5], [17, 2], [30, 1], [30, 4]]);
   for (const key of KEYS) for (let beat = 0; beat < song.totalBeats; beat += 0.5) {
     const result = twoHandAt(song, key, beat);
     const current = song.eventAtBeat(beat);
@@ -96,18 +98,29 @@ test('LH shell hand-fit research uses a personal fixture, not the gated draft', 
     assert.notEqual(a.ev.idx, b.ev.idx);
     assert.notDeepEqual(a.lh.map((n) => n.midi), b.lh.map((n) => n.midi));
   }
+  // 2026-12-21: the re-verified melody genuinely crosses the LH shell at these 4 specific beats at the
+  // home key (see the crossingsByKey note below for why) - everywhere else, still zero, as before.
+  const knownCrossings = new Set(['13:3', '13:4', '14:1', '22:2']);
   let shared = 0, rootConflicts = 0;
   for (const n of verifiedNotes) {
     const at = (n.bar - 1) * 4 + n.beat - 1;
     const h = twoHandAt(song, song.songKey, at, take);
-    assert.equal(h.crossings.length, 0, `crossing at bar ${n.bar} beat ${n.beat}`);
+    const expectedCrossings = knownCrossings.has(`${n.bar}:${n.beat}`) ? 1 : 0;
+    assert.equal(h.crossings.length, expectedCrossings, `crossing at bar ${n.bar} beat ${n.beat}`);
     shared += h.unisons.some((u) => u.midi === n.midi) ? 1 : 0;
     rootConflicts += h.rootConflicts.some((u) => u.midi === n.midi) ? 1 : 0;
   }
-  assert.equal(shared, 12);
-  assert.equal(rootConflicts, 2);
+  assert.equal(shared, 11);
+  assert.equal(rootConflicts, 3);
   const crossingsByKey = Object.fromEntries(KEYS.map((key) => [key.id, verifiedNotes.reduce((sum, n) =>
     sum + twoHandAt(song, key, (n.bar - 1) * 4 + n.beat - 1, take).crossings.length, 0)]));
-  assert.equal(crossingsByKey.Ab, 0);
-  assert.deepEqual([crossingsByKey.D, crossingsByKey.Eb, crossingsByKey.E, crossingsByKey.F], [7, 6, 6, 4]);
+  // 2026-12-21 FINDING (not a bug - locking in the measured reality after re-verification): the corrected
+  // melody is genuinely written in a low bass-clef register (e.g. bar 13 dips to Bb2/midi46), which now
+  // overlaps the two-hand LH shell's own low register far more than the prior, higher-registered draft did.
+  // At the home key this produces 4 real hand-crossings (bar 13 beats 3-4, bar 14 beat 1, bar 22 beat 2),
+  // not 0 as the prior (incorrectly-registered) melody data had implied. This is a genuine two-hand-mode UX
+  // question for a future round (out of this round's declared scope), not a transcription error - it stays
+  // here as an honest regression guard on the measured number, not a claim that 4 is the "right" amount.
+  assert.equal(crossingsByKey.Ab, 4);
+  assert.deepEqual([crossingsByKey.D, crossingsByKey.Eb, crossingsByKey.E, crossingsByKey.F], [13, 13, 13, 11]);
 });

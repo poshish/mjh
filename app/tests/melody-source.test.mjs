@@ -12,8 +12,14 @@ const reviewed = { bpb: 4, barCount: 2, melodyStatus: 'transcribed',
   { bar: 2, beat: 2, midi: 63, dur: 3, conf: 'verified' },
 ] };
 
-test('V4 draft is not a playable full-song transcription', () => {
-  assert.notEqual(draft.melodyStatus, 'transcribed');
+test('the real song, despite a genuine completed review, is still not a playable full-song transcription (7 of 90 events remain "guess" and two bars are structurally incomplete)', () => {
+  // 2026-12-21: melodyStatus is now 'transcribed' and melodyReview is populated - a real two-reader +
+  // adjudicator review did happen - but reviewedMelodyComplete is correctly still false, because the
+  // all-or-nothing gate design means one unresolved beat anywhere withholds the whole song. This is the
+  // intended behavior, not a bug: see docs/receipts/ for the full adjudication record.
+  assert.equal(draft.melodyStatus, 'transcribed');
+  assert.ok(draft.melodyReview && draft.melodyReview.source && draft.melodyReview.reviewer);
+  assert.equal(reviewedMelodyComplete(draft), false);
   assert.equal(selectMelodySource(draft).length, 0);
 });
 
