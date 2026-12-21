@@ -87,5 +87,29 @@
       "result": "unavailable",
       "evidence": "Requires a real screen reader or live DOM/ARIA inspection in a browser; no reachable preview and no screen-reader hardware/software available from this session."
     }
+  },
+  "liveBrowserAddendum_2026-12-21": {
+    "note": "Added after the branch was pushed, by the orchestrating session (not independent of the builder - treat as supplementary evidence, not a substitute for the independent QA receipt above).",
+    "url": "https://raw.githack.com/poshish/mjh/wip/two-hand-integration/index.html",
+    "commit": "88fe88a",
+    "findings": {
+      "consoleErrors": "0 (page.consoleMessages() empty on load; page.pageErrors() 0 after interaction)",
+      "melodyCue": "CONFIRMED LIVE: Settings > Melody panel reads 'The bundled melody draft is withheld from keyboard and chart guidance until the entire transcription is independently reviewed... No verified full-song melody transcription yet.' Two-hand mode panel independently shows the same: 'no playable right-hand score cue, bundled melody withheld pending independent review'.",
+      "browser1440": "pass - loads, renders, no horizontal overflow (scrollWidth == 1440)",
+      "browser1000": "pass - no horizontal overflow (scrollWidth == 1000)",
+      "browser620": "unavailable - this browser pane's viewport emulation floors at ~890px regardless of requested width; could not force a true 620px viewport to test. Not a claim of pass or fail at 620px.",
+      "overflow": "pass at 1440/1000 (see above); not evidenced at 620 for the reason above",
+      "twoHandMode": "enabled live, jumped to bar 13 (the hand-crossing finding bar): LH shows root+3rd correctly for the bar's chord, RH stays empty (gate closed) as designed, 0 console errors. Visually confirms the two-hand mode itself is not broken by the new melody data - the crossing finding only matters once a take is recorded or the gate opens, neither of which is live-testable without a recorded take.",
+      "keyCentre": "pass - key-center labels (KEY A-flat, KEY E-flat, KEY G, KEY E) and ii-V-I grouping render correctly across the chart as jumped-to"
+    },
+    "stillUnavailable": [
+      "playback (audio)",
+      "fourth",
+      "keyCentre transposition interaction",
+      "keyboardFocus",
+      "accessibleLabels (not systematically audited)",
+      "physical Reface hardware",
+      "real screen reader"
+    ]
   }
 }
