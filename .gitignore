@@ -13,3 +13,6 @@ library/
 # Per-symbol transcription evidence references pixel coordinates in the (unpublished) photographed
 # source; keep local, same discipline as the photos themselves.
 harness/mission/evidence/
+
+# The tune read from the owner's chart. The Melody page is public, the notes are not.
+app/melody/local/

@@ -1,0 +1,37 @@
+/* Melody page only: the score. Everything shared lives in system/. */
+.ctl .main { min-height: var(--control); } #why { margin-right: var(--s2); }
+.main.done { background: var(--fill); color: var(--ink); }
+.score { --gut: 104px; --k: 1; position: relative; min-width: 0; }   /* the script sets --gut: one left edge for photo and staff */
+.photorow { position: relative; padding-left: var(--gut); margin-bottom: 2px; }
+.photorow .label { position: absolute; left: 0; top: 0; }
+.photorow canvas { display: block; }
+#staff svg { display: block; width: 100%; touch-action: none; user-select: none; font-family: var(--text); }
+#staff line, #staff path, #staff rect, #staff ellipse, #staff circle { vector-effect: none; }
+.staffline, .ledger, .barline { stroke: var(--line-strong); stroke-width: 1; }
+.barline { stroke-width: 1.4; }
+.barhere { fill: var(--here); }
+.clef { fill: var(--ink-3); } .keysig { color: var(--ink-3); }
+.n { cursor: grab; outline: none; color: var(--ink); }
+.n .hit { fill: transparent; stroke: transparent; stroke-width: 1.5; }
+.n:hover .hit { stroke: var(--line-strong); }
+.n[aria-pressed=true] .hit, .n:focus-visible .hit { stroke: var(--ink); }
+.n .solid { fill: currentColor; } .n .hollow { fill: none; stroke: currentColor; stroke-width: 2.4; }
+.n .stroke, .tie, .triplet { fill: none; stroke: currentColor; stroke-width: 1.7; }
+.tie, .triplet { stroke: var(--ink-2); }
+.tie.broken { stroke: var(--wrong); }
+.n text { fill: var(--ink-3); font-size: calc(var(--fs-label) / var(--k)); }
+.n[aria-pressed=true] text { fill: var(--ink); font-weight: 700; }
+.n.asks text { fill: var(--ink); font-weight: 700; }
+.n.playing { color: var(--melody); } .n.playing text { fill: var(--melody); font-weight: 700; }
+.t3 { fill: var(--ink-2); font: italic 700 calc(var(--fs-label) / var(--k))/1 var(--text); }
+.playhead { position: absolute; top: 0; bottom: 18px; left: 0; width: 2px; background: var(--now); pointer-events: none; }
+#noPhoto { padding: 0 0 var(--s2) var(--gut); } #noPhoto button { margin-left: var(--s2); }
+
+.empty { padding: var(--s5) 0; max-width: 36em; } .empty p { margin: var(--s2) 0 var(--s4); color: var(--ink-2); }
+.q { border-left: 4px solid var(--ink); padding-left: var(--s3); margin-bottom: var(--s3); } .q p { margin: var(--s1) 0 var(--s2); color: var(--ink-2); } .q button small { display: block; font-size: var(--fs-label); color: var(--ink-3); }
+.qa { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: center; }
+#probs li { border-left: 4px solid var(--wrong); padding-left: var(--s3); margin-bottom: var(--s1); }
+.names { display: flex; flex-wrap: wrap; gap: 2px; font-size: var(--fs-lead); font-weight: 700; margin-bottom: var(--s1); }
+.names button { background: none; padding: 0 var(--s2) 0 0; font-weight: 700; } .names button:hover { background: none; color: var(--ink-2); } .names [aria-pressed=true] { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+#tools { display: grid; gap: 2px; margin-bottom: var(--s3); min-height: 40px; } #tools .grp { display: flex; flex-wrap: wrap; gap: 2px var(--s3); align-items: center; } #tools .sep { width: 100%; }
+.files { margin: var(--s2) 0 var(--s1); } details { margin: var(--s3) 0 var(--s1); } summary { cursor: pointer; color: var(--ink-2); } #hist { font-size: var(--fs-label); color: var(--ink-2); max-height: 220px; overflow: auto; }

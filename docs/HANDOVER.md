@@ -1,3 +1,11 @@
+# Start here: 22 December 2026
+
+The melody now comes from the owner's chart through the Melody page (`app/melody/README.md`). Decisions: `docs/decisions/2026-12-22-melody.md`.
+Look and behaviour: `docs/design/DESIGN-SYSTEM.md`. A♭ and melody checks: `docs/decisions/2026-12-22-a-flat-clearance.md`. The statements below about a bundled melody draft are out of date.
+Open: the owner checks the 36 bars; the mission gate still says hold; published by the owner's decision while the gate holds: `docs/decisions/2026-12-22-publish.md`.
+
+---
+
 # Jazz release handover — 20 December 2026
 
 ## Exact candidate

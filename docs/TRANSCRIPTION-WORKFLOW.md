@@ -1,5 +1,8 @@
 # Score-to-Reface transcription workflow (reusable for the next song)
 
+> **22 December 2026:** readers now follow `.claude/skills/read-sheet-music/SKILL.md`. Reading by eye or with straight guide lines gave 24 wrong bars out of 36 here.
+> The two-reader comparison below still applies.
+
 This is the lane a new song's melody transcription follows, start to finish. It extends the existing
 supervised harness (`CLAUDE.md`, `docs/HARNESS.md`, `harness/ROSTER.md`) rather than replacing it — the
 release gate (`harness/mission/release-gate.mjs`) still only ever looks at the single `musician` receipt;

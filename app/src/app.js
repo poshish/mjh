@@ -7,7 +7,7 @@ import { Transport } from './transport.js';
 import { Keyboard, noteLabel } from './keyboard.js';
 import { Chart, setChordText, groupLabel } from './chart.js';
 import { MidiIn } from './midi.js';
-import { selectMelodySource } from './melody-source.js';
+import { selectMelodySource, chartMelody, notesInBeat, isOwn } from './melody-source.js';
 import { twoHandAt, leftHandShell, leftHandReachability, sliderRange } from './two-hand.js';
 
 const $ = (id) => document.getElementById(id);
@@ -46,8 +46,10 @@ const S = {
   rn: store.get('rn', true, isBool),
   exactOctave: store.get('exactOctave', false, isBool),   // expert: a chord tone in another octave counts as wrong
   preview: store.get('preview', true, isBool),
-  melodyOn: store.get('melodyOn', true, isBool),
-  melodyExplicit: store.get('melodyExplicit', false, isBool),   // did the learner ever choose melody on/off themselves?
+  melodyOn: store.get('melodyExplicit', false, isBool) ? store.get('melodyOn', true, isBool) : true,   // on unless the learner turned it off
+  hearMelody: store.get('hearMelody', true, isBool),
+  melodyOctave: store.get('melodyOctave', 0, (v) => [0, 1].includes(v)),
+  melodyFrom: store.get('melodyFrom', 'chart', (v) => ['chart', 'take'].includes(v)),
   announce: store.get('announce', false, isBool),
   qwerty: store.get('qwerty', false, isBool),
   twoHand: store.get('twoHand', false, isBool),
@@ -61,10 +63,26 @@ if (!KEYS.some((k) => k.id === S.keyId)) S.keyId = S.uiKeyId = song.key;
 if (!LOOP_ORDER.includes(S.loopMode)) S.loopMode = 'chorus';
 
 const okMel = (v) => Array.isArray(v) && v.every((n) => n && Number.isFinite(n.at) && Number.isFinite(n.midi) && Number.isFinite(n.dur));
-const savedMel = store.get('melody.' + song.id, null, okMel);
-// V4's draft pitches/durations remain research data until reviewed in full.
-let melody = selectMelodySource(song, savedMel);
+let take = store.get('melody.' + song.id, [], okMel);
+/* The tune read from the learner's own chart. The Melody page leaves it in this browser; on the owner's computer a private file
+   (melody/local/, never published) provides it before that page has been opened. The public build contains no melody. */
+const onThisComputer = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const MELODY_PAGE = document.getElementById('navmelody').getAttribute('href');
+let chartFile = globalThis.MJH_MELODY ?? null;
+if (onThisComputer && !chartFile) { try { const r = await fetch('melody/local/melody.json'); if (r.ok) chartFile = await r.json(); } catch { /* none here */ } }
+let chartInfo = null;
+function chartNotes() {
+  for (const d of [store.get('scoreMelody', null), chartFile]) { const n = chartMelody(d, song.id, song.totalBeats); if (n.length) { chartInfo = d; return n; } }
+  chartInfo = null; return [];
+}
+/** Chart reading first, unless the learner chose their take. The app's own transcription only if it passed its full review. */
+function pickMelody() {
+  const chart = chartNotes(), own = S.melodyFrom === 'take' && take.length ? take : chart.length ? chart : take;
+  return selectMelodySource(song, own);
+}
+let melody = pickMelody();
 const hasMelody = () => melody.length > 0;
+const melodyKind = () => (isOwn(melody) ? melody[0].conf : hasMelody() ? 'reviewed' : 'none');
 
 // ---------------- levels (adapter: never hardcode ids, names or count) ----------------
 const TRAD = /(Bill Evans|Evans|Levine|Rosenwinkel|Barry Harris|Harris)/i;
@@ -107,11 +125,20 @@ const getPlan = (keyId, level) => {
 // ---------------- components ----------------
 const keyboard = new Keyboard($('kbd'), { edgeL: $('kedgeL'), edgeR: $('kedgeR') });
 const chart = new Chart($('chart'), $('zmap'), song, { onBar: (b) => jumpToBar(b) });
-chart.topOffset = () => $('sticky').offsetHeight + 8;
-new ResizeObserver(() => document.documentElement.style.setProperty('--sticky-h', $('sticky').offsetHeight + 'px')).observe($('sticky'));
+/* What stays in view while the chart scrolls: the whole header, or only the stage on a narrow screen (system/3-frame.css). */
+const pinned = () => [$('sticky'), document.querySelector('.stage')].find((e) => getComputedStyle(e).position === 'sticky' && getComputedStyle(e).display !== 'contents');
+chart.topOffset = () => (pinned()?.offsetHeight ?? 0) + 8;
+new ResizeObserver(() => document.documentElement.style.setProperty('--sticky-h', (pinned()?.offsetHeight ?? 0) + 'px')).observe($('sticky'));
 
 const beatEls = Array.from({ length: song.bpb }, (_, i) => { const e = document.createElement('i'); e.textContent = String(i + 1); $('beats').append(e); return e; });
 
+let lastMelBeat = -2, offBeat = 0, offTimers = [];   // offBeat: how far into the beat the shown melody note starts
+/** Redraw between beats too, so eighth notes and triplets show when they sound. */
+function followOffBeats(beat) {
+  offTimers.forEach(clearTimeout); offBeat = 0;
+  offTimers = !S.melodyOn ? [] : melody.filter((n) => n.at > beat + 1e-6 && n.at < beat + 1 - 1e-6).map((n) => setTimeout(() => { if (transport.playing && transport.pos === beat) { offBeat = n.at - beat; render(); } }, (n.at - beat) * transport.spb * 1000));
+}
+const chordVol = (n) => 0.2 / Math.sqrt(Math.max(1, n));   // the whole chord stays just under the melody, however many notes it has
 const transport = new Transport({
   bpm: S.bpm, countIn: S.countIn, beatsPerBar: song.bpb, clickVol: S.clickVol / 100, swing: S.swing / 100, subdiv: S.swing > 0, triplet: S.triplet,
   loop: { start: 0, end: song.totalBeats, enabled: true },
@@ -122,19 +149,26 @@ const transport = new Transport({
     if (beat >= 0 && S.hear) {
       const ev = song.eventAtBeat(beat), rel = beat - ev.beat0;
       if (S.twoHand) {
-        if (rel === 0) transport.playNotes(leftHandShell(ev, keyById(S.keyId), S.lhInterval).map((n) => n.midi), when, ev.beats * transport.spb);
+        if (rel === 0) transport.playNotes(leftHandShell(ev, keyById(S.keyId), S.lhInterval).map((n) => n.midi), when, ev.beats * transport.spb, chordVol(1 + (S.lhInterval !== 'R')));
       } else for (const sh of getPlan(S.keyId, S.level)[ev.idx].shapes)
-        if (Math.abs(sh.from - rel) < 1e-6) transport.playNotes(sh.notes.map((n) => n.midi), when, (sh.to - sh.from) * transport.spb);
+        if (Math.abs(sh.from - rel) < 1e-6) transport.playNotes(sh.notes.map((n) => n.midi), when, (sh.to - sh.from) * transport.spb, chordVol(sh.notes.length));
     }
+    if (beat >= 0 && S.melodyOn && S.hearMelody && hasMelody() && !S.rec) {
+      const sh = shiftFor(song, keyById(S.keyId)) + 12 * S.melodyOctave;
+      for (const n of notesInBeat(melody, beat, transport.loop.end, beat !== lastMelBeat + 1)) transport.playNotes([n.midi + sh], when + n.offset * transport.spb, n.dur * transport.spb, 0.24);
+    }
+    if (beat >= 0) lastMelBeat = beat;
     return tag;
   },
   onBeat(e) {
     if (e.beat < 0) { showCountIn(song.bpb + 1 - e.count); return; }
     if (document.body.classList.contains('countin')) showCountIn(0);
     if (e.tag && e.tag.keyId !== S.uiKeyId) { S.uiKeyId = e.tag.keyId; applyKeyUi(); }
+    followOffBeats(e.beat);
     render();
   },
   onWrap() {
+    lastMelBeat = -2;
     if (S.keyMode !== 'fixed' && S.loopMode === 'chorus' && !S.pendingKey) {
       const next = chorusNextKey(true);
       if (next !== S.keyId) { S.keyId = next; S.appliedBar = transport.loop.start / song.bpb + 1; }
@@ -179,7 +213,8 @@ function nextInfo(plan, beat) {
   return { ev: nx, shape: getPlan(keyId, S.level)[nx.idx].shapes[0], same: false, keyId };
 }
 function melodyNotes(beat) {
-  const sh = shiftFor(song, keyById(S.uiKeyId));
+  const sh = shiftFor(song, keyById(S.uiKeyId)) + 12 * S.melodyOctave;
+  if (transport.playing) beat += offBeat;
   return melody.filter((n) => beat >= n.at - 1e-6 && beat < n.at + n.dur - 1e-6).map((n) => ({ midi: n.midi + sh, role: 'M', conf: n.conf }));
 }
 /** The whole melody, bar/beat-shaped and shifted into the key currently shown (for the chart's melody lane). */
@@ -212,6 +247,7 @@ function computeLoop(bar) {
 function jumpToBar(bar) {
   computeLoop(bar);
   transport.seek((bar - 1) * song.bpb);
+  lastMelBeat = -2; offBeat = 0;
   render();
 }
 
@@ -230,7 +266,7 @@ function pills(el, shape) {
 
 function paintBeats(idx, state) { // state: 'play' | 'idle' | 'count'
   beatEls.forEach((e, i) => {
-    e.classList.toggle('on', i === idx && state !== 'count');
+    e.classList.toggle('on', i === idx && state === 'play');
     e.classList.toggle('cnt', state === 'count' && i <= idx);
     e.classList.toggle('idle', state === 'idle' && i === idx);
   });
@@ -266,7 +302,7 @@ function render() {
   const nowMidis = new Set(s.notes.map((n) => n.midi));
   const mel = S.melodyOn && hasMelody() ? melodyNotes(beat) : [];
   const lowestPc = lowestRule(s);
-  const hands = S.twoHand ? twoHandAt(song, key, beat, melody.length && melody.every((n) => n.conf === 'recorded') ? melody : null, S.lhInterval) : null;
+  const hands = S.twoHand ? twoHandAt(song, key, transport.playing ? beat + offBeat : beat, isOwn(melody) ? melody.map((n) => ({ ...n, midi: n.midi + 12 * S.melodyOctave })) : null, S.lhInterval) : null;
   if (hands && !S.melodyOn) hands.rh = [];
   const loop = transport.loop;
   let handNext = hands && song.events[hands.ev.idx + 1];
@@ -279,33 +315,28 @@ function render() {
     : nx ? nx.shape.notes.filter((n) => !nowMidis.has(n.midi)) : [];
   keyboard.setRange(sliderRange(S.refaceSlider).low); // same shared slider in both modes
   keyboard.update({ now: handShape, next: nextShape, pressed: S.pressed, melody: hands ? hands.rh : mel, exactOctave: S.twoHand || S.exactOctave, twoHand: S.twoHand });
-  // 2026-12-21: shortened from a 3-4 sentence paragraph to one compact, muted line (see .twohandstatus
-  // in style.css and docs/HANDOVER.md's 2026-12-21 addendum). Dropped: hands.description (nownotes
-  // already lists the same LH/RH note names just above the keyboard - restating them here was the
-  // literal duplication the independent design critique flagged); the "Reface slider N assumed"
-  // restatement (the slider now has its own labeled, always-visible control in Settings, so this no
-  // longer needs repeating on every render). Kept, compacted: the RH source state (the one thing only
-  // this line conveys) and any conflict/crossing/out-of-range flags, as short tags instead of sentences.
+  // One short line: where the melody comes from, and anything unusual about this chord's notes.
   const hs = $('twohandstatus'); hs.hidden = !hands;
   if (hands) {
     const reach = leftHandReachability(hands.lh, S.refaceSlider);
     const offRh = hands.rh.filter((n) => n.midi < reach.low || n.midi > reach.high);
     const flags = [];
-    if (hands.rootConflicts.length && S.melodyOn) flags.push('RH/LH conflict');
+    if (hands.rootConflicts.length && S.melodyOn) flags.push('melody and left hand clash');
     else if (hands.unisons.length && S.melodyOn) flags.push('shared key');
     if (hands.crossings.length && S.melodyOn) flags.push('hands cross');
-    if (offRh.length) flags.push(`${offRh.length} RH outside range`);
-    if (!S.melodyOn) flags.push('RH off');
+    if (offRh.length) flags.push(`${offRh.length} melody outside range`);
+    if (!S.melodyOn) flags.push('melody off');
     const sliderText = `${S.refaceSlider > 0 ? '+' : ''}${S.refaceSlider}`;
-    const handText = (reach.playable ? '' : `LH UNPLAYABLE at slider ${sliderText}: ${reach.outside.map((n) => midiName(n.midi)).join(', ')} outside C${Math.floor(reach.low / 12) - 1}–C${Math.floor(reach.high / 12) - 1}. Use slider 0 for the low LH exercise; pitches are not shifted. `)
-      + hands.source + (flags.length ? ' · ' + flags.join(' · ') : '');
+    const handText = (reach.playable ? '' : `Not on your keyboard at octave slider ${sliderText}: ${reach.outside.map((n) => midiName(n.midi)).join(', ')}. Set the slider to 0. `)
+      + [S.melodyOn ? hands.source : null, ...flags].filter(Boolean).join(' · ');
     if (hs.textContent !== handText) hs.textContent = handText;
     hs.classList.toggle('unreachable', !reach.playable);
   }
   // 2026-12-21: hide the whole Chord-tones mode group (not just disable its buttons) when LH
   // position mode is on, so the two modes read as a switch between named modes rather than one
   // control set that sometimes goes grey - see docs/HANDOVER.md's 2026-12-21 addendum.
-  $('chordtonesgroup').hidden = S.twoHand;
+  $('chordtonesgroup').hidden = S.twoHand; $('lhinterval').hidden = !S.twoHand; $('levelcap').hidden = S.twoHand || !noteText(curLevel());
+  $('modetones').setAttribute('aria-pressed', String(!S.twoHand)); $('modelow').setAttribute('aria-pressed', String(S.twoHand));
   for (const id of ['levelface', 'levelprev', 'levelnext']) $(id).disabled = S.twoHand;
   const nextEv = nextInfo(plan, beat)?.ev ?? null;
   chart.setBeat(beat, ev, nextEv, transport.playing);
@@ -313,8 +344,6 @@ function render() {
   // chord + Roman numeral (owner's reading first, alternative smaller)
   const name = chart.chordName(ev);
   setChordText($('chordname'), name);
-  $('chordrn').textContent = ev.rn ?? '';
-  $('chordrnalt').textContent = ev.rnAlt ? 'also ' + ev.rnAlt : '';
   // small tags: shell / voicing type / notes below the keyboard
   const tags = $('tags'); tags.textContent = '';
   const addTag = (t, cls = '') => { const e = document.createElement('span'); e.className = 'tag ' + cls; e.textContent = t; tags.append(e); };
@@ -325,7 +354,7 @@ function render() {
   }
   if (!hands && (s.voicing === 'A' || s.voicing === 'B')) addTag('Type ' + s.voicing);
   else if (!hands && s.voicing === 'dim7') addTag('°7: all four tones');
-  if (hands) addTag('LH root + 3rd · generic two-hand exercise');
+
   tags.hidden = !tags.children.length;
 
   // queued key change (shown in the key-center line, never over the keyboard)
@@ -353,8 +382,7 @@ function render() {
     zl.append(document.createTextNode(`Next: ${zoneName(cue, key)} major`));
   } else {
     zl.classList.remove('cue');
-    zl.append(document.createTextNode(`KEY ${zn}`));
-    if (ev.group) zl.append(document.createTextNode(' · ' + groupLabel(song, ev.group, key)));
+    hh('b', '', zl, ev.rn ?? ''); zl.append(` in ${zn}`); zl.title = ev.rnAlt ? 'Also ' + ev.rnAlt : '';
   }
 
   // NEXT box
@@ -382,14 +410,15 @@ function render() {
   // did the player match the shape?
   const mres = matchState(handShape.map((n) => n.midi), S.pressed, { exactOctave: S.twoHand || S.exactOctave, lowest: hands ? handShape[0].midi % 12 : lowestPc });
   $('nowcard').classList.toggle('match', mres.ok);
-  $('nowcard').title = hands ? (mres.ok ? 'LH shell matched; RH melody is a separate cue' : 'Match checks the LH shell only') : '';
-  if (hands && mres.ok) addTag('LH matched · RH not assessed');
+  $('nowcard').title = hands ? (mres.ok ? 'Left hand matched; the melody is not checked' : 'Match checks the LH shell only') : '';
+  if (hands && mres.ok) addTag('Left hand matched');
   if (!mres.lowestOk && S.pressed.size) addTag(hands ? 'lowest note should be LH root' : `lowest note should be ${LOWNAME(s)}`, 'off');
   tags.hidden = !tags.children.length;
   // the notes as text (R13)
   const octN = (n) => Math.floor(n.midi / 12) - 1;
-  $('nownotes').textContent = (hands ? 'LH: ' : 'Play: ') + [...handShape].sort((a, b) => a.midi - b.midi).map((n) => dn(n) + octN(n)).join(' · ');
+  $('nownotes').textContent = (hands ? 'Left hand ' : 'Play ') + [...handShape].sort((a, b) => a.midi - b.midi).map((n) => dn(n) + octN(n)).join(' · ');
   updateInfo(ev, key, beat);
+  paintBarMelody(ev.bar);
 
   // optional screen-reader announcement, only when the chord/shape changes
   if (S.announce) {
@@ -400,6 +429,17 @@ function render() {
   }
 }
 
+
+/** The current bar's melody as note names, and the links that open this same bar on the Melody page. */
+let barMelSig = '';
+function paintBarMelody(bar) {
+  const sig = [bar, S.uiKeyId, S.melodyOctave, melodyKind(), melody.length, S.melodyOn].join('|'); if (sig === barMelSig) return; barMelSig = sig;
+  const href = MELODY_PAGE + '#bar-' + bar; $('navmelody').href = href; $('learnbar').href = href; $('learnbar').textContent = hasMelody() ? `Learn bar ${bar} →` : 'Add the melody →';
+  const sh = shiftFor(song, keyById(S.uiKeyId)) + 12 * S.melodyOctave, a = (bar - 1) * song.bpb, here = melody.filter((n) => n.at < a + song.bpb - 1e-6 && n.at + n.dur > a + 1e-6);
+  const box = $('barmelody'); box.textContent = '';
+  for (const n of here) { const e = hh('span', '', box); const t = midiName(n.midi + sh); hh('b', '', e, t.replace(/-?\d+$/, '')); if (n.at < a) hh('small', '', e, 'held'); }
+  if (!here.length) box.textContent = hasMelody() ? 'Rest' : 'Not added yet';
+}
 
 // ---------------- info panel (key centers, ii-V-I list, now, what changed) ----------------
 const hh = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; parent?.append(e); return e; };
@@ -439,7 +479,7 @@ function buildInfo() {
   for (const g of song.groups) {
     const li = hh('li', '', gl);
     const b = hh('button', 'gitem', li); b.type = 'button';
-    hh('span', 'gchords', b, groupChords(song, g, key).map((c) => c.name).join('  –  '));
+    hh('span', 'gchords', b, groupChords(song, g, key).map((c) => c.name).join(' – '));
     const top = hh('span', 'gtop', b);
     hh('span', 'gbars', top, bars(g.start, g.end));
     hh('span', 'gmode', top, groupTitle(g, key));
@@ -482,16 +522,8 @@ function updateInfo(ev, key, beat) {
   const wraps = !!next && next.beat0 <= ev.beat0;
   const gt = guideTones(ev, wraps && S.keyMode !== 'fixed' ? null : next, key);
   const tones = hh('div', 'itones', now);
-  tones.append(document.createTextNode('Guide tones: 3rd '), hh('b', '', null, dnote(gt.third, key)), document.createTextNode(' · 7th '), hh('b', '', null, dnote(gt.seventh, key)));
+  tones.append(document.createTextNode('3rd '), hh('b', '', null, dnote(gt.third, key)), document.createTextNode(' · 7th '), hh('b', '', null, dnote(gt.seventh, key)));
   if (gt.fall) hh('div', 'ifall', now, `The 7th, ${dnote(gt.fall.from, key)}, falls a half step to ${dnote(gt.fall.to, key)}, the 3rd of ${gt.fall.chord}.`);
-  // one-line summary (always visible under 1000px, above the chart)
-  $('sumnow').textContent = `Now: ${name} · 3rd ${dnote(gt.third, key)} → 7th ${dnote(gt.seventh, key)}${gt.fall ? ` (falls to ${dnote(gt.fall.to, key)})` : ''}`;
-  // keep the current ii-V-I in view inside the sticky aside
-  const aside = document.querySelector('.info'), curG = groupEls.find((x) => x.g === ev.group);
-  if (curG && aside.scrollHeight > aside.clientHeight + 2 && infoMq.matches) {
-    const t = curG.b.offsetTop, bt = t + curG.b.offsetHeight;
-    if (t < aside.scrollTop || bt > aside.scrollTop + aside.clientHeight) aside.scrollTop = Math.max(0, t - 120);
-  }
   // What changed: the first bar of a new key center
   const ch = $('infochange');
   const prev = song.events[ev.idx - 1] ?? song.events[song.events.length - 1];
@@ -502,30 +534,6 @@ function updateInfo(ev, key, beat) {
   } else { ch.textContent = ''; ch.hidden = true; }
 }
 
-// info panel: wide = a sticky aside beside the chart with a collapse control (remembered); narrow = a <details> right under the header
-const infoMq = window.matchMedia('(min-width: 1000px)');
-function paintInfoLayout() { $('info').open = infoMq.matches ? store.get('infoOpen', true, isBool) : false; }
-infoMq.addEventListener('change', paintInfoLayout);
-$('info').addEventListener('toggle', () => { if (infoMq.matches) store.set('infoOpen', $('info').open); });
-paintInfoLayout();
-
-// header: <=800px wide the loop/level row scrolls away (above the sticky part); settings + help join the first row
-const narrowMq = window.matchMedia('(max-width: 800px)');
-function paintHeaderLayout() {
-  const ctl2 = $('ctl2'), ctl1 = $('ctl1');
-  if (narrowMq.matches) {
-    ctl2.classList.add('flow');
-    $('sticky').before(ctl2);
-    ctl1.append($('morebtn'), $('helpbtn'));
-  } else {
-    ctl2.classList.remove('flow');
-    $('ctls').append(ctl2);
-    ctl2.append($('morebtn'), $('helpbtn'));
-  }
-}
-narrowMq.addEventListener('change', () => { paintHeaderLayout(); keyboard.build() && keyboard.apply(); });
-paintHeaderLayout();
-
 function paintKeyDelta() {
   // V4 problem 4(b): show a distinct "pending" state while S.pendingKey is queued, on-screen
   // (not hover-only) — reuses the system's existing dashed "next, not yet" language.
@@ -533,7 +541,7 @@ function paintKeyDelta() {
   const shownId = S.pendingKey ?? S.keyId;
   const shift = shiftFor(song, keyById(shownId));
   const sign = shift > 0 ? '+' : shift < 0 ? '−' : '±';
-  const base = shift === 0 ? `home ${keyLabel(keyById(song.key))}` : `Δ${sign}${Math.abs(shift)} · home ${keyLabel(keyById(song.key))}`;
+  const base = shift === 0 ? '' : `${sign}${Math.abs(shift)} from ${keyLabel(keyById(song.key))}`;
   $('keydelta').textContent = pending ? `Queued ${keyLabel(keyById(shownId))} · bar ${S.pendingBar ?? song.barOfBeat(transport.pos) + 1}` : base;
   $('keydelta').classList.toggle('pending', pending);
   $('keyhome').disabled = shownId === song.key;
@@ -599,34 +607,23 @@ function setLevel(i) {
   if (S.twoHand) return;
   i = (i + LV.length) % LV.length;
   S.level = LV[i].id; store.set('levelId', S.level);
-  autoMelodyForLevel();
   paintLevel(); render();
 }
-/** Melody auto-suggests itself ON at the generic levels 0-3 (root..root+7th) and off above, per docs/v3/DECISIONS.md item 1 -
-    "auto-suggest it (not force it)". Never overrides a learner's own explicit choice (the pill or the Settings checkbox). */
-function autoMelodyForLevel() {
-  if (S.melodyExplicit || !hasMelody()) return;
-  S.melodyOn = S.level <= LEVEL.ROOT_7;
-  store.set('melodyOn', S.melodyOn);
-  $('melodyon').checked = S.melodyOn;
-  paintMelodyPill();
-  chart.setMelody(melodyForChart(), S.melodyOn && hasMelody());
-}
+const KIND_TEXT = { chart: 'from your chart', recorded: 'your recorded take', reviewed: 'reviewed transcription' };
 function paintMelodyPill() {
-  const p = $('melodypill');
-  p.hidden = !hasMelody();
-  p.classList.toggle('on', S.melodyOn);
-  p.setAttribute('aria-pressed', String(S.melodyOn));
-  const ownTake = melody.length > 0 && melody.every((n) => n.conf === 'recorded');
-  $('melodycap').textContent = ownTake ? '♪ your take · not score-verified' : '♪ reviewed transcription';
-  $('melodylanecap').textContent = ownTake ? 'Melody lane — your recorded take; not score-verified.' : 'Melody lane — reviewed source transcription.';
-  p.title = ownTake ? 'Show your own recorded melody; not checked against the score' : 'Show the reviewed score transcription';
-  // independent of level/caption state (docs/decisions/ui-changes-v3.md fix pass item 2): the disclosure must
-  // show whenever melody is actually on screen, not only when level 0's own caption happens to be visible.
-  $('melodycap').hidden = !(S.melodyOn && hasMelody());
+  const p = $('melodypill'), has = hasMelody(), kind = melodyKind();
+  p.classList.toggle('on', S.melodyOn && has);
+  p.setAttribute('aria-pressed', String(S.melodyOn && has));
+  p.textContent = has ? '♪ Melody' : '♪ Add melody';
+  p.title = has ? `Show and hear the melody (${KIND_TEXT[kind]})` : 'Open the Melody page to add the tune';
+  const part = kind === 'chart' && chartInfo.checked < song.barCount ? `, ${chartInfo.checked} of ${song.barCount} bars checked` : '';
+  $('melodylanecap').textContent = has && S.melodyOn ? `Melody ${KIND_TEXT[kind]}${part}.` : '';
+  // the source stays visible whenever the melody is on screen (docs/decisions/ui-changes-v3.md fix pass item 2)
+  $('melodycap').textContent = KIND_TEXT[kind] ?? ''; $('melodycap').hidden = !(S.melodyOn && has);
 }
 $('melodypill').addEventListener('click', () => {
-  S.melodyOn = !S.melodyOn; S.melodyExplicit = true;
+  if (!hasMelody()) { location.href = $('navmelody').href; return; }
+  S.melodyOn = !S.melodyOn;
   store.set('melodyOn', S.melodyOn); store.set('melodyExplicit', true);
   $('melodyon').checked = S.melodyOn;
   paintMelodyPill(); chart.setMelody(melodyForChart(), S.melodyOn && hasMelody()); render();
@@ -635,10 +632,8 @@ function paintLevel() {
   const l = curLevel(), i = levelIndex();
   $('levelnum').textContent = `${i + 1}/${LV.length}`;
   $('levelname').textContent = levelName(l);
-  chip($('levelchip'), l.status);
   const why = safeText(l.why, l), note = noteText(l);
   $('levelface').setAttribute('aria-label', `Level ${i + 1} of ${LV.length}: ${levelName(l)}, ${l.status}. Choose a level.`);
-  $('levelwhy').textContent = why;
   $('levelface').title = why;
   // caption: the level's note is on screen for ANY level that has one (always in full for experimental levels)
   const cap = $('levelcap'), exp = l.status === 'experimental';
@@ -674,10 +669,9 @@ $('levelnext').addEventListener('click', () => setLevel(levelIndex() + 1));
 function setBpm(v) {
   v = Math.max(30, Math.min(260, Math.round(v) || 80));
   S.bpm = transport.bpm = v;
-  for (const id of ['bpm', 'bpm2', 'bpmnum']) $(id).value = v;
+  for (const id of ['bpm2', 'bpmnum']) $(id).value = v;
   store.set('bpm', v);
 }
-$('bpm').addEventListener('input', (e) => setBpm(Number(e.target.value)));
 $('bpm2').addEventListener('input', (e) => setBpm(Number(e.target.value)));
 $('bpmnum').addEventListener('change', (e) => setBpm(Number(e.target.value)));
 $('bpmdown').addEventListener('click', () => setBpm(S.bpm - 5));
@@ -693,15 +687,12 @@ function setLoopMode(m) {
   paintLoop(); paintKeyCycle(); render();
 }
 function paintLoop() {
-  document.querySelectorAll('#loopchips .chip').forEach((c) => {
-    const on = c.dataset.loop === S.loopMode; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on));
+  document.querySelectorAll('#loopchips [data-loop]').forEach((c) => {
+    const on = c.dataset.loop === S.loopMode; c.setAttribute('aria-pressed', String(on));
   });
   $('loop').value = S.loopMode;
-  // below 1100px the LOOP chips only earn their header space when a non-default loop is actually on
-  // (the Settings popover's own "Loop" select is always the secondary route); fixes the header-height blocker.
-  $('loopchips').toggleAttribute('data-active', S.loopMode !== 'chorus');
 }
-document.querySelectorAll('#loopchips .chip').forEach((c) => { c.removeAttribute('role'); c.removeAttribute('aria-checked'); c.addEventListener('click', () => setLoopMode(c.dataset.loop)); });
+document.querySelectorAll('#loopchips [data-loop]').forEach((c) => { c.addEventListener('click', () => setLoopMode(c.dataset.loop)); });
 $('loop').addEventListener('change', (e) => setLoopMode(e.target.value));
 for (const id of ['keymode', 'keymode2']) $(id).addEventListener('change', (e) => { S.keyMode = e.target.value; S.randNext = null; store.set('keyMode', S.keyMode); $('keymode').value = $('keymode2').value = S.keyMode; paintKeyCycle(); render(); });
 
@@ -719,8 +710,17 @@ bind('hear', 'hear');
 bind('rn', 'rn', () => { chart.showRN(S.rn); buildInfo(); render(); });
 bind('exact', 'exactOctave', render);
 bind('preview', 'preview', render);
-bind('melodyon', 'melodyOn', () => { S.melodyExplicit = true; store.set('melodyExplicit', true); paintMelodyPill(); chart.setMelody(melodyForChart(), S.melodyOn && hasMelody()); render(); });
-bind('twohand', 'twoHand', () => { render(); });
+bind('melodyon', 'melodyOn', () => { store.set('melodyExplicit', true); paintMelodyPill(); chart.setMelody(melodyForChart(), S.melodyOn && hasMelody()); render(); });
+bind('hearmelody', 'hearMelody');
+$('melodyoct').value = String(S.melodyOctave);
+$('melodyoct').addEventListener('change', (e) => { S.melodyOctave = Number(e.target.value); store.set('melodyOctave', S.melodyOctave); render(); });
+$('melodyfrom').addEventListener('change', (e) => { S.melodyFrom = e.target.value; store.set('melodyFrom', S.melodyFrom); melody = pickMelody(); updateMelStatus(); render(); });
+// the Melody page was edited in another tab, or we came back to this one
+const refreshMelody = () => { if (S.rec) return; melody = pickMelody(); updateMelStatus(); render(); };
+window.addEventListener('storage', (e) => { if (e.key === 'mjh.scoreMelody') refreshMelody(); });
+window.addEventListener('pageshow', (e) => { if (e.persisted) refreshMelody(); });
+const setLow = (on) => { S.twoHand = on; store.set('twoHand', on); render(); };
+$('modetones').addEventListener('click', () => setLow(false)); $('modelow').addEventListener('click', () => setLow(true));
 $('refaceslider').value = String(S.refaceSlider);
 $('refaceslider').addEventListener('change', (e) => { S.refaceSlider = Number(e.target.value); store.set('refaceSlider', S.refaceSlider); plans.clear(); render(); });
 $('lhinterval').value = S.lhInterval;
@@ -781,7 +781,7 @@ function togglePop(id) {
 for (const [b, p] of POPS) $(b).addEventListener('click', () => togglePop(p));
 document.addEventListener('pointerdown', (e) => {
   if (!anyPop()) return;
-  if (e.target.closest('.pop') || e.target.closest('#capmore') || POPS.some(([b]) => e.target.closest('#' + b))) return;
+  if (e.target.closest('.layer') || e.target.closest('#capmore') || POPS.some(([b]) => e.target.closest('#' + b))) return;
   closePops();
 });
 
@@ -806,15 +806,15 @@ function paintMatchRule() {
 }
 function paintLegend() {
   paintMatchRule();
-  for (const host of [$('legend'), $('helplegend')]) {
+  for (const host of [$('helplegend')]) {
     host.textContent = '';
-    const items = LEGEND.concat(hasMelody() ? [['M', 'melody']] : []).concat(host === $('helplegend') ? [['oct', 'right note, other octave ⇅']] : []);
+    const items = LEGEND.concat(hasMelody() ? [['M', '♪ melody']] : []).concat(host === $('helplegend') ? [['oct', 'right note, other octave ⇅']] : []);
     for (const [role, text] of items) {
       const it = document.createElement('span'); it.className = 'lg lg-' + role;
       const sw = document.createElement('i'); sw.className = 'sw'; it.append(sw, document.createTextNode(text)); host.append(it);
     }
   }
-  $('helpnote').textContent = 'Every coloured key also carries its interval and note name. Root = small square on top.' + (hasMelody() ? ' Melody ring = your recorded take, or a complete reviewed score transcription.' : ' Bundled draft melody is withheld; record your own take for right-hand cues.')
+  $('helpnote').textContent = 'Every coloured key also carries its interval and note name. Root = small square on top.' + (hasMelody() ? ' Pink = the melody note; when it is also a chord note, the pink part is at the front of the key.' : '')
     + ' Dashed double outline = next chord. Dot = you are pressing it. ✕ = a note that is not in the shape. ⇅ amber = a note of the shape, but in another octave (counts as right unless Exact octave is on). Hatched teal key = the right note in another octave. A chip beside the keyboard = a note outside the selected 37-key range. Bold C4 is middle C.';
 }
 
@@ -823,12 +823,12 @@ document.addEventListener('pointerdown', () => { lastInput = 'ptr'; }, true);
 window.addEventListener('keydown', () => { lastInput = 'kbd'; }, true);
 // mouse users: don't leave focus on a control, so Space means play/pause. Keyboard activation keeps focus.
 document.addEventListener('click', (e) => {
-  const b = e.target.closest?.('button'); if (b && e.detail > 0 && !b.closest('.pop') && b.id !== 'capmore') b.blur();
+  const b = e.target.closest?.('button'); if (b && e.detail > 0 && !b.closest('.layer') && b.id !== 'capmore') b.blur();
 });
 document.addEventListener('change', (e) => {
-  const t = e.target; if (lastInput === 'ptr' && (t.tagName === 'SELECT' || t.type === 'range') && !t.closest('.pop')) t.blur();
+  const t = e.target; if (lastInput === 'ptr' && (t.tagName === 'SELECT' || t.type === 'range') && !t.closest('.layer')) t.blur();
 });
-document.addEventListener('pointerup', (e) => { if (e.target.type === 'range' && !e.target.closest('.pop')) e.target.blur(); });
+document.addEventListener('pointerup', (e) => { if (e.target.type === 'range' && !e.target.closest('.layer')) e.target.blur(); });
 $('bpmnum').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 
 const INTERACTIVE = 'button, input, select, textarea, summary, a[href], [role=button], [role=menuitem], [role=checkbox], [contenteditable=""], [contenteditable=true]';
@@ -868,10 +868,8 @@ window.addEventListener('keydown', (e) => {
 chart.onZoneChange = () => {
   if (!transport.playing) return;
   // the one reserved accent (lime) marks "now"/time only - a key-centre change is a flash of it, never a colour of its own
-  const f = $('zflash'); f.style.background = 'var(--accent)';
+  const f = $('zflash');
   f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
-  const st = $('sticky'); st.classList.add('zchange');
-  clearTimeout(chart._zt); chart._zt = setTimeout(() => st.classList.remove('zchange'), 1300);
 };
 
 // ---------------- MIDI + melody recording ----------------
@@ -888,11 +886,11 @@ function onNote(m, down, vel, src) {
     else if (recStarts.has(m)) {
       const at = recStarts.get(m); recStarts.delete(m);
       let dur = q05(x - at); if (!(dur >= 0.5)) dur = 0.5;
-      if (melody.some((n) => n.conf !== 'recorded')) melody = []; // a new take replaces the bundled score, never mixes with it
+      if (melodyKind() !== 'recorded') { S.melodyFrom = 'take'; store.set('melodyFrom', 'take'); melody = [...take]; } // a take never mixes with the chart melody
       melody = melody.filter((n) => Math.abs(n.at - at) > 1e-6);
       melody.push({ at, midi: m - sh, dur, conf: 'recorded' });
       melody.sort((a, b) => a.at - b.at);
-      store.set('melody.' + song.id, melody);
+      take = melody; store.set('melody.' + song.id, take);
       updateMelStatus();
     }
   }
@@ -914,17 +912,17 @@ $('midisel').addEventListener('change', (e) => midi.select(e.target.value));
 midi.init();
 
 function updateMelStatus() {
-  const ownTake = melody.length > 0 && melody.every((n) => n.conf === 'recorded');
-  $('melstatus').textContent = melody.length ? `${melody.length} ${ownTake ? 'notes in your take (not score-verified)' : 'reviewed score note events'}` : 'No verified full-song melody transcription yet.';
-  $('melrow').hidden = !hasMelody();
-  $('melnote').hidden = !hasMelody();
-  $('melnote').textContent = ownTake ? 'This is your recorded take, not a verified transcription of the score.' : 'This score transcription has review metadata and complete note/rest coverage; use the source chart to check phrasing.';
+  const kind = melodyKind();
+  $('melstatus').textContent = { chart: `Using the melody from your chart. ${chartInfo?.checked} of ${song.barCount} bars checked.`, recorded: `Using your take: ${melody.length} notes.`, reviewed: 'Using the reviewed transcription.', none: 'No melody yet. Open the Melody page, or record one.' }[kind];
+  $('melrow').hidden = $('hearmelrow').hidden = $('meloctrow').hidden = !hasMelody();
+  $('melfromrow').hidden = !(take.length && chartNotes().length); $('melodyfrom').value = kind === 'recorded' ? 'take' : 'chart';
+  $('melclear').hidden = !take.length;
   paintMelodyPill();
   chart.setMelody(melodyForChart(), S.melodyOn && hasMelody());
   paintLegend(); paintLevel();
 }
 $('rec').addEventListener('click', () => {
-  S.rec = !S.rec; $('rec').textContent = S.rec ? 'Stop recording' : 'Record melody'; $('rec').classList.toggle('recording', S.rec);
+  S.rec = !S.rec; $('rec').textContent = S.rec ? 'Stop recording' : 'Record a take'; $('rec').classList.toggle('recording', S.rec);
   if (S.rec) { S.melodyOn = true; $('melodyon').checked = true; }
 });
 $('melcopy').addEventListener('click', async () => {
@@ -933,10 +931,9 @@ $('melcopy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(txt); $('melstatus').textContent = 'Melody JSON copied (in the song key, A♭).'; }
   catch { window.prompt('Copy melody JSON:', txt); }
 });
-$('melclear').addEventListener('click', () => { if (confirm('Clear the stored melody?')) { melody = []; store.set('melody.' + song.id, melody); updateMelStatus(); render(); } });
+$('melclear').addEventListener('click', () => { if (confirm('Delete your recorded take?')) { take = []; store.set('melody.' + song.id, take); melody = pickMelody(); updateMelStatus(); render(); } });
 
 // ---------------- init ----------------
-$('songtitle').textContent = `${song.title} · ${song.composer}`;
 $('keymode').value = $('keymode2').value = S.keyMode;
 chart.showRN(S.rn);
 setBpm(S.bpm);
@@ -944,8 +941,10 @@ applyKeyUi();
 paintLoop();
 paintKeyCycle();
 computeLoop(1);
-autoMelodyForLevel();
+const atBar = /^#bar-(\d+)$/.exec(location.hash);
+if (atBar && +atBar[1] >= 1 && +atBar[1] <= song.barCount) jumpToBar(+atBar[1]);
 updateMelStatus();
 paintPhotoBtn();
 render();
+document.body.dataset.ready = '1';
 window.mjh = { S, song, transport, getPlan, render, keyboard, chart, LV };

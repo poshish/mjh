@@ -2,7 +2,7 @@
 import { chordInfo, midiName } from './theory.js';
 import { midiFor, displayNote, intervalLabel } from './voicing.js';
 import { shiftFor } from './song.js';
-import { selectMelodySource, reviewedMelodyComplete } from './melody-source.js';
+import { selectMelodySource, reviewedMelodyComplete, isOwn } from './melody-source.js';
 
 export const sliderRange = (position) => ({ low: 36 + 12 * position, high: 72 + 12 * position });
 
@@ -32,7 +32,7 @@ export function twoHandAt(song, key, beat, personalTake = null, interval = '3') 
   const lh = leftHandShell(ev, key, interval);
   const shift = shiftFor(song, key);
   const source = selectMelodySource(song, personalTake);
-  const ownTake = source.length > 0 && source.every((n) => n.conf === 'recorded');
+  const ownTake = isOwn(source), fromChart = ownTake && source[0].conf === 'chart';
   const blockedDraft = !source.length && !reviewedMelodyComplete(song);
   const rh = source.filter((n) => beat >= n.at - 1e-6 && beat < n.at + n.dur - 1e-6)
     .map((n) => ({ midi: n.midi + shift, role: 'M', conf: n.conf }));
@@ -41,6 +41,6 @@ export function twoHandAt(song, key, beat, personalTake = null, interval = '3') 
   const rootConflicts = unisons.filter((r) => r.midi === lh[0].midi && lh.length > 1 && lh[1].midi > r.midi);
   const crossings = rh.filter((r) => r.midi < top && !unisons.includes(r));
   return { ev, lh, rh, unisons, rootConflicts, crossings, blockedDraft,
-    source: ownTake ? 'your recorded take; not score-verified' : blockedDraft ? 'bundled score melody withheld pending independent review; optional personal take available' : 'complete reviewed score transcription',
-    description: `${lh.map((n) => `${n.label} ${midiName(n.midi)}`).join(' and ')} left hand; ${rh.length ? rh.map((n) => midiName(n.midi)).join(', ') + ' right hand' : ownTake ? 'no recorded right-hand note at this beat' : blockedDraft ? 'no playable right-hand score cue' : 'no right-hand note at this beat'}` };
+    source: fromChart ? 'melody from your chart' : ownTake ? 'your recorded take; not score-verified' : blockedDraft ? 'bundled score melody withheld pending independent review; optional personal take available' : 'complete reviewed score transcription',
+    description: `${lh.map((n) => `${n.label} ${midiName(n.midi)}`).join(' and ')} left hand; ${rh.length ? rh.map((n) => midiName(n.midi)).join(', ') + ' right hand' : ownTake ? 'no melody note at this beat' : blockedDraft ? 'no playable right-hand score cue' : 'no right-hand note at this beat'}` };
 }

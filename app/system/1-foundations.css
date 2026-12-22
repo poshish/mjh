@@ -1,0 +1,39 @@
+/* LEVEL 1 - FOUNDATIONS. The only file with raw colours, sizes, times. Names say what a value means, not what it looks like.
+   Rules and reasons: docs/design/DESIGN-SYSTEM.md. tests/design-system.test.mjs fails if another file breaks out of this set. */
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("../fonts/AtkinsonHyperlegibleNext-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("../fonts/AtkinsonHyperlegibleNext-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("../fonts/AtkinsonHyperlegibleNext-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Mono"; src: url("../fonts/AtkinsonHyperlegibleMono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Mono"; src: url("../fonts/AtkinsonHyperlegibleMono-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+:root {
+  color-scheme: dark;
+  /* ground and ink: no hue, so every colour on screen is information */
+  --ground: #0A0A0A;      /* page */
+  --here: #1A1A1A;        /* the bar you are in */
+  --fill: #1F1F1F;        /* a control */
+  --fill-over: #303030;   /* a control under the pointer */
+  --line: #2E2E2E;        /* divides; never the only edge of a control */
+  --line-strong: #6B6B6B; /* barlines, key edges, staff lines */
+  --ink: #F2F2F2;         /* what you read now */
+  --ink-2: #B8B8B8;       /* what is around it */
+  --ink-3: #8F8F8F;       /* labels */
+  --on-light: #000000;    /* lettering on any filled colour */
+  /* meaning: one colour, one meaning, on every page */
+  --now: #C8F03C;         /* time: Play, the playhead, the beat */
+  --melody: #FF5CC8;      /* the melody */
+  --wrong: #FF5544;       /* wrong note, broken bar */
+  --tone-1: #FFFFFF; --tone-3: #FFC233; --tone-5: #3DD68C; --tone-7: #5B90FF; --tone-9: #D4B3FF;   /* chord tones: on keys only */
+  --key-white: #161616; --key-black: #000000;
+  /* type: five sizes. The jump from 21 to 64 is deliberate */
+  --text: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --fs-label: 12px; --fs-body: 16px; --fs-lead: 21px; --fs-next: 28px; --fs-now: 64px;
+  /* space: steps of 4 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 20px; --s5: 32px;
+  --control: 40px; --view-h: 176px;        /* height of anything you press */
+  --corner: 2px;
+  /* time: nothing else moves */
+  --quick: .1s; --wipe: .16s;
+}
+@media (max-width: 1099px) { :root { --fs-now: 50px; } }
+@media (max-width: 699px) { :root { --fs-now: 38px; --fs-next: 21px; --s4: 14px; } }

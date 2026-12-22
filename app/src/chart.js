@@ -74,7 +74,7 @@ export class Chart {
       const laneA = h('div', 'lane-a', bar);
       if (sec) h('span', 'secchip', laneA, sec.id);
       const keylab = z.start === b ? h('span', 'keylab', laneA) : null;
-      h('span', 'barnum', laneA, String(b));
+      const num = h('span', 'barnum', laneA, String(b)), mark = h('span', 'sign', laneA); mark.hidden = true;
 
       // lane B: the ii-V-I / turnaround bracket (continuous across contiguous cells)
       const laneB = h('div', 'lane-b', bar);
@@ -93,8 +93,6 @@ export class Chart {
         const member = source.findIndex((x) => x === ev);
         const unique = grouped.findIndex((x, i) => x.ev.idx <= ev.idx && (i + 1 === grouped.length || grouped[i + 1].ev.idx > ev.idx));
         const step = member >= 0 ? (stepName[roles[unique]] ?? '') : '';
-        const badge = h('span', 'stepmark', c, step);
-        if (!step) badge.hidden = true;
         return { ev, c, step, name: h('span', 'cname', c), rn: h('span', 'rn', c), alt: h('span', 'rnalt', c), plain: '' };
       });
 
@@ -117,7 +115,7 @@ export class Chart {
         this.onBar(b);
         if (e.detail > 0) bar.blur(); // mouse: never leave Space bound to this button
       });
-      this.bars.push({ bar, chordEls, ticks, glabel, keylab, laneD, b, g, z });
+      this.bars.push({ bar, mark, num, chordEls, ticks, glabel, keylab, laneD, b, g, z });
     }
     this.root.addEventListener('keydown', (e) => this.onKey(e));
     this.markGroupRows();
@@ -175,6 +173,9 @@ export class Chart {
   }
 
   chordName(ev) { return this.bars[ev.bar - 1].chordEls.find((c) => c.ev === ev)?.plain ?? ''; }
+
+  /** A sign beside a bar number: [{ text, cls, label }] or null, one per bar. */
+  setMarks(marks) { this.bars.forEach((x, i) => { const m = marks[i]; x.mark.hidden = !m; if (m) { x.mark.textContent = m.text; x.mark.className = 'sign ' + m.cls; } x.bar.dataset.mark = m?.label ?? ''; }); }
 
   showRN(on) { this.root.classList.toggle('hide-rn', !on); }
 

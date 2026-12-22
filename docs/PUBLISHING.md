@@ -1,9 +1,10 @@
 # Publishing My Jazz Hands (GitHub Pages + jazz.shih.pw)
 
-**What gets published:** `index.html` at the repo root (a single self-contained file, built by `app/build.mjs`) + `CNAME` + `.nojekyll`.
+**What gets published:** `index.html` (Practice) and `melody/index.html` (Melody), two self-contained files built by `app/build.mjs`, + `CNAME` + `.nojekyll`.
+The Melody page is published without any notes: `app/melody/local/` is git-ignored.
 The chart photos are copyrighted book pages: `*.jpeg`, `*.jpg` and `app/dist/` are git-ignored on purpose, and the public build ships
-**without** the photo. Your own copy with the photo is `app/dist/jazzhands.html` (local only). After changing code: `cd app && node build.mjs`
-(needs `npm i -D esbuild` once), then commit `index.html`.
+**without** the photo. Your own copies with photo and tune are `app/dist/jazzhands.html` and `app/dist/melody.html` (local only). After changing code: `cd app && node build.mjs`
+(needs `npm i -D esbuild` once), then commit `index.html` and `melody/index.html`.
 
 ## 1. Push to GitHub (Terminal on your Mac)
 

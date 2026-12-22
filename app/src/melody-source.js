@@ -31,12 +31,36 @@ export function reviewedMelodyComplete(song) {
   });
 }
 
+/** Sources that belong to the learner, not to the app: a recorded take, or the tune read from their own chart on the Melody page.
+ *  They are shown as the learner's own and never count as the app's reviewed transcription. */
+const OWN = new Set(['recorded', 'chart']);
+export const isOwn = (notes) => notes.length > 0 && notes.every((n) => OWN.has(n.conf));
+
+/** Read what the Melody page left for us (see forApp in melody/logic.js). Anything malformed is ignored. */
+export function chartMelody(data, songId, totalBeats) {
+  if (!data || data.v !== 1 || data.song !== songId || !Array.isArray(data.notes) || !data.notes.length) return [];
+  const ok = data.notes.every((n) => n && Number.isFinite(n.at) && n.at >= 0 && Number.isFinite(n.dur) && n.dur > 0 && n.at + n.dur <= totalBeats + 1e-6 && Number.isInteger(n.midi) && n.midi >= 21 && n.midi <= 108);
+  return ok ? data.notes.map((n) => ({ at: n.at, dur: n.dur, midi: n.midi, conf: 'chart' })) : [];
+}
+
+/** Melody notes that start in the beat [beat, beat+1), with their true off-beat position. `fresh` (playback starts or jumps here)
+ *  also gives the rest of a note already sounding. Lengths stop at the end of the loop. */
+export function notesInBeat(notes, beat, loopEnd, fresh = false) {
+  const out = [];
+  for (const n of notes) {
+    const end = Math.min(n.at + n.dur, loopEnd);
+    if (n.at >= beat - 1e-6 && n.at < beat + 1 - 1e-6) out.push({ midi: n.midi, offset: Math.max(0, n.at - beat), dur: end - n.at });
+    else if (fresh && n.at < beat && end > beat + 1e-6) out.push({ midi: n.midi, offset: 0, dur: end - beat });
+  }
+  return out;
+}
+
 /** Choose playable melody events without silently promoting a research sketch.
- * A learner's own recorded take takes precedence when present.
+ * The learner's own melody (chart reading or recorded take) takes precedence when present.
  */
 export function selectMelodySource(song, saved = null) {
   const recorded = Array.isArray(saved)
-    ? saved.filter((n) => n && n.conf === 'recorded' && Number.isFinite(n.at) && Number.isFinite(n.midi) && Number.isFinite(n.dur) && n.dur > 0)
+    ? saved.filter((n) => n && OWN.has(n.conf) && Number.isFinite(n.at) && Number.isFinite(n.midi) && Number.isFinite(n.dur) && n.dur > 0)
     : [];
   if (recorded.length) return recorded.map((n) => ({ ...n }));
 

@@ -2,6 +2,8 @@
 // The scheduler runs slightly ahead of time; a requestAnimationFrame loop pops each beat when it is
 // actually audible, so what you SEE lines up with what you HEAR.
 
+import { Piano } from './piano.js';
+
 export class Transport {
   /**
    * @param {object} o
@@ -48,7 +50,12 @@ export class Transport {
     clearInterval(this.timer);
     cancelAnimationFrame(this._raf);
     this.queue = [];
+    this.hush();
   }
+
+  /** Silence notes that are sounding or queued, so a held note does not ring on after Pause. */
+  hush() { this.piano?.hush(); }
+  get voices() { return this.piano?.voices ?? []; }
 
   stop() {
     this.pause();
@@ -131,21 +138,6 @@ export class Transport {
     o.start(time); o.stop(time + 0.06);
   }
 
-  /** Soft electric-piano-ish tone for hearing the chords/shape. */
-  playNotes(midis, time, dur, vol = 0.12) {
-    const ctx = this.ensureCtx();
-    for (const m of midis) {
-      const f = 440 * Math.pow(2, (m - 69) / 12);
-      const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
-      o.type = 'triangle'; o.frequency.value = f;
-      lp.type = 'lowpass'; lp.frequency.value = 2200;
-      const end = time + Math.max(0.15, dur * 0.96);
-      g.gain.setValueAtTime(0.0001, time);
-      g.gain.exponentialRampToValueAtTime(vol, time + 0.01);
-      g.gain.exponentialRampToValueAtTime(vol * 0.35, time + Math.min(0.5, dur * 0.5));
-      g.gain.exponentialRampToValueAtTime(0.0001, end);
-      o.connect(lp).connect(g).connect(ctx.destination);
-      o.start(time); o.stop(end + 0.02);
-    }
-  }
+  /** Play notes on the shared piano. */
+  playNotes(midis, time, dur, vol = 0.2) { const ctx = this.ensureCtx(); (this.piano ??= new Piano(ctx)).play(midis, time, dur, vol); }
 }

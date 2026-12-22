@@ -1,3 +1,5 @@
+> **Older proposal.** The current reference is [docs/design/DESIGN-SYSTEM.md](../design/DESIGN-SYSTEM.md).
+
 # V3 design system — "Console"
 
 Role: visual-designer, T3, design-research mode. Status: **proposal**. No app code has been changed. A developer builds it, and a

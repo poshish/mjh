@@ -5,7 +5,7 @@
 // Three octave bands (C3 | C4 | C5) are separated and labelled; the band that holds the current chord's lowest note is the
 // "target octave" (tinted, bracketed, with text). Notes outside 48-84 are never dropped: they become edge chips at the
 // left/right edge (arrow, count, note name). Colour is never the only cue: every active key carries its interval label
-// and note name; root has a square, melody a ring, next a dashed double outline, pressed a dot, a wrong note a cross badge,
+// and note name; root has a square, melody a ♪ on pink, next a dashed double outline, pressed a dot, a wrong note a cross badge,
 // a chord tone in another octave an amber key with an up/down arrow badge.
 import { noteName, midiName } from './theory.js';
 import { matchState } from './match.js';
@@ -81,7 +81,7 @@ export class Keyboard {
     const whites = [];
     for (let m = low; m <= high; m++) if (!BLACK.has(m % 12)) whites.push(m);
     const ww = cw / whites.length, bw = Math.min(ww * 0.58, 24), H = kh, BH = Math.round(H * 0.6);
-    const RAILS = 22;   // voice-rail strip under the keybed (bass / voicing / melody, 6px each + 2px gaps)
+    const RAILS = 0;
     this.metrics = { ww, bw, H, BH, whites: whites.length };
     this.svg = el('svg', { viewBox: `0 0 ${cw} ${STRIP + H + RAILS}`, width: cw, height: STRIP + H + RAILS, class: 'kbd-svg', role: 'img', 'aria-label': `Piano keyboard, C${octOf(this.low)} to C${octOf(this.high)}` }, this.container);
     // hatched fills for "right note, other octave": a pattern per role colour (never a solid fill, so it can
@@ -93,13 +93,6 @@ export class Keyboard {
       el('rect', { class: 'hatchA role-' + role, width: 6, height: 6 }, pt);
       el('rect', { class: 'hatchB role-' + role, width: 3, height: 6 }, pt);
     }
-    // V4 problem 2: a vertical "press here" gradient for melody keys, replacing the flat --mel fill.
-    // Solid at the key's base, fading to nothing toward the top, so it reads as a cue without
-    // competing with a role-color fill once the key is actually pressed.
-    const melGrad = el('linearGradient', { id: 'mel-press', x1: 0, y1: 1, x2: 0, y2: 0, gradientUnits: 'objectBoundingBox' }, defs);
-    el('stop', { offset: '0%', 'stop-color': 'var(--mel)', 'stop-opacity': 0.95 }, melGrad);
-    el('stop', { offset: '55%', 'stop-color': 'var(--mel)', 'stop-opacity': 0.45 }, melGrad);
-    el('stop', { offset: '100%', 'stop-color': 'var(--mel)', 'stop-opacity': 0 }, melGrad);
     // Three octave bands plus the final C, following the selected slider range.
     this.bands = [];
     const strip = el('g', { class: 'bandstrip' }, this.svg);
@@ -118,7 +111,6 @@ export class Keyboard {
     el('rect', { class: 'bandbg', x: 3 * bandW, y: 0, width: ww, height: STRIP }, strip);
     const keysG = el('g', { transform: `translate(0 ${STRIP})` }, this.svg);
     const wgi = el('g', {}, keysG), bgi = el('g', {}, keysG);
-    const railsG = el('g', { class: 'rails', transform: `translate(0 ${STRIP + H + 2})` }, this.svg);
     this.keys = new Map();
     const fsDeg = Math.min(17, Math.max(12, ww * 0.55));
     const mk = (m, black, x) => {
@@ -126,13 +118,14 @@ export class Keyboard {
       const g = el('g', { class: 'key ' + (black ? 'black' : 'white'), 'data-midi': m }, black ? bgi : wgi);
       // flat, square-cornered cell (diagrammatic, not a "real" rounded key); white-key separators are plain 1px rules from CSS
       el('rect', { class: 'body', x, y: 0, width: w, height: h, rx: 0 }, g);
-      el('rect', { class: 'nxB', x: x + 4, y: 4, width: w - 8, height: h - 8, rx: 0 }, g);
-      el('rect', { class: 'in13', x: x + 5, y: 5, width: w - 10, height: h - 10, rx: 0 }, g);
-      const degY = black ? 27 : Math.max(h - 50, 32), nameY = black ? 40 : degY + 14, dotY = black ? h - 7 : Math.max(degY + 24, h - 15);
+      el('rect', { class: 'nxB', x: x + 4, y: 4, width: Math.max(1, w - 8), height: h - 8, rx: 0 }, g);
+      el('rect', { class: 'in13', x: x + 5, y: 5, width: Math.max(1, w - 10), height: h - 10, rx: 0 }, g);
+      const degY = black ? 27 : BH + 16, nameY = black ? 40 : BH + 31, dotY = black ? h - 7 : BH - 10;   // white keys: lettering below the black keys, where nothing covers it
       el('rect', { class: 'rootmk', x: cx - 4, y: black ? 4 : 8, width: 8, height: 8 }, g);
-      el('circle', { class: 'melring', cx, cy: degY - 6, r: Math.min(13, w / 2 - 1.5) }, g);
       const t1 = el('text', { class: 'deg', x: cx, y: degY, 'text-anchor': 'middle', 'font-size': black ? Math.min(fsDeg, w * 0.9) : fsDeg }, g);
       const t2 = el('text', { class: 'nm', x: cx, y: nameY, 'text-anchor': 'middle', 'font-size': black ? Math.min(12, w * 0.8) : 12 }, g);
+      const mf = 17; el('rect', { class: 'melfoot', x: x + 1, y: h - mf, width: Math.max(1, w - 2), height: mf - 1 }, g);   // melody on a chord key
+      const mn = el('text', { class: 'melnote', x: cx, y: h - 5, 'text-anchor': 'middle', 'font-size': 12 }, g); mn.textContent = '♪';
       el('circle', { class: 'dot', cx, cy: dotY, r: black ? 4 : 5 }, g);
       const br = Math.min(10, w / 2 - 1), by = black ? 15 : 17;
       for (const [cn, glyph] of [['xbadge', '✕'], ['obadge', '⇅']]) {
@@ -145,10 +138,7 @@ export class Keyboard {
         o.textContent = 'C' + octOf(m);
         if (m === 60) el('rect', { class: 'octbar', x: cx - 10, y: h - 3, width: 20, height: 2 }, g);
       }
-      // voice rails: one 8px segment per rail (bass/voicing/melody), shown/coloured by apply()
-      const railW = (black ? w : w - 4), railX = x + (black ? 0 : 2);
-      const rails = [0, 1, 2].map((i) => el('rect', { class: 'rail', x: railX, y: i * 8, width: railW, height: 6 }, railsG));
-      this.keys.set(m, { g, t1, t2, black, rails });
+      this.keys.set(m, { g, t1, t2, mn, black, roomy: w >= 28 });
     };
     whites.forEach((m, i) => mk(m, false, i * ww));
     for (let m = low; m <= high; m++) if (BLACK.has(m % 12)) {
@@ -184,7 +174,6 @@ export class Keyboard {
     for (const [, k] of this.keys) {
       k.g.setAttribute('class', 'key ' + (k.black ? 'black' : 'white'));
       k.t1.textContent = ''; k.t2.textContent = '';
-      k.rails.forEach((r) => r.setAttribute('class', 'rail'));
     }
     const cls = (m, c) => { const k = this.keys.get(m); if (k) k.g.classList.add(c); return k; };
     for (const n of next) {
@@ -202,23 +191,11 @@ export class Keyboard {
       const k = cls(n.midi, 'mel'); if (!k) continue;
       const guess = n.conf === 'guess';
       if (guess) k.g.classList.add('mel-guess');
-      if (!k.g.classList.contains('on')) {
+      if (k.g.classList.contains('on')) k.mn.textContent = k.roomy ? '♪ ' + k.t2.textContent : '♪';
+      else {
         k.t1.textContent = guess ? '♪?' : '♪';
         k.t2.textContent = (n.name ? noteName(n.name) : midiName(n.midi).replace(/\d+$/, '')) + (guess ? '?' : '');
       }
-    }
-    // voice rails: BASS = the lowest (or explicitly bass-tagged) note of the shape, VOICING = the rest, MELODY = the melody notes
-    if (now.length) {
-      const bassMidis = new Set(now.filter((n) => n.bass).map((n) => n.midi));
-      if (!bassMidis.size) bassMidis.add(Math.min(...now.map((n) => n.midi)));
-      for (const n of now) {
-        const k = this.keys.get(n.midi); if (!k) continue;
-        k.rails[bassMidis.has(n.midi) ? 0 : 1].setAttribute('class', `rail on role-${n.role}`);
-      }
-    }
-    for (const n of melody) {
-      const k = this.keys.get(n.midi); if (!k) continue;
-      k.rails[2].setAttribute('class', 'rail on role-M' + (n.conf === 'guess' ? ' guess' : ''));
     }
     // pressed keys: the SAME function as the card tick (match.js)
     const targets = [...now, ...melody].map((n) => n.midi);

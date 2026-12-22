@@ -1,5 +1,7 @@
 # A visual design language, read from are.na and Design Systems International
 
+> First study. The current rules are in `DESIGN-LANGUAGE.md`.
+
 This is a dedicated reading of the two sites' real, signed-in/dynamic interfaces — built by stepping through two screen recordings the user made of their own are.na account and of Design Systems International's project pages, frame by frame, rather than the public marketing pages alone. It is organized as a design-language reference (tokens and rules), not as a narrative — use it to check any future MJH screen against a real, observed precedent rather than a remembered impression. Where MJH's own "Ledger" pass (`2026-12-19-visual-design-pass.md`) already applies one of these rules, that's noted inline.
 
 ## 1. Ground and ink

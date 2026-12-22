@@ -35,7 +35,7 @@ export const LEVELS = [
     id: 0, name: 'Root', status: 'generic',
     hint: 'Play the root of each chord.',
     why: 'Trains you to know where every chord sits in the key and to follow the changes.',
-    note: 'Melody is shown at every level as an experimental chord-tone guess (solid ring = independently sourced, dashed = guess) — see Settings for which notes are which.',
+    note: '',
   },
   {
     id: 1, name: 'Root + 3rd', status: 'generic',

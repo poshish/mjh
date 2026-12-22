@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Melody · My Jazz Hands</title>
+<link rel="stylesheet" href="../system/1-foundations.css">
+<link rel="stylesheet" href="../system/2-parts.css">
+<link rel="stylesheet" href="../system/3-frame.css">
+<link rel="stylesheet" href="melody.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
+</svg>
+<header class="head" id="sticky">
+  <div class="place">
+    <p class="crumb">My Jazz Hands <i>/</i> <b>All the Things You Are</b></p>
+    <nav aria-label="Pages"><a class="wipe" id="navpractice" href="../index.html">Practice</a><a class="wipe" href="#" id="navmelody" aria-current="page">Melody</a></nav>
+  </div>
+  <div id="page" hidden>
+  <div class="ctl" id="ctl1">
+    <div class="set" role="group" aria-label="Play">
+      <button id="play" class="play" aria-label="Play" title="Play / pause (Space)"><svg class="ic"><use href="#i-play"/></svg><span class="lbl">Play</span></button>
+      <button id="stop" class="sq" aria-label="Stop and go back" title="Stop and go back (Esc)"><svg class="ic"><use href="#i-stop"/></svg></button>
+    </div>
+    <div class="set" role="group" aria-label="Tempo">
+      <button id="bpmdown" class="sq" aria-label="Slower by 5" title="Slower ( [ )">−</button>
+      <input id="bpmnum" type="number" min="30" max="260" value="80" aria-label="Tempo in beats per minute" inputmode="numeric">
+      <button id="bpmup" class="sq" aria-label="Faster by 5" title="Faster ( ] )">+</button>
+    </div>
+    <div class="set" role="group" aria-label="Loop"><span class="label">Loop</span>
+      <div class="choice"><button data-loop="bar">Bar</button><button data-loop="line">Line</button><button data-loop="section">Section</button><button data-loop="all">Tune</button></div>
+    </div>
+    <div class="set push"><span id="saved" class="muted" role="status"></span> <button id="undo">Undo</button> <button id="save">Save</button> <button data-open>Open</button></div>
+  </div>
+  <div class="ctl" id="ctl2">
+    <div class="set" role="group" aria-label="Photo"><span class="label">Photo</span>
+      <button id="closer" class="switch" aria-pressed="false">Closer</button> <button id="contrast" class="switch" aria-pressed="false">High contrast</button> <button id="grid" class="switch" aria-pressed="false">Name the lines</button> <button id="page1">Whole page</button></div>
+    <div class="set" role="group" aria-label="Sound"><span class="label">Sound</span>
+      <button id="click" class="switch" aria-pressed="true">Click</button> <button id="countin" class="switch" aria-pressed="true">Count-in</button></div>
+    <div class="set push"><span id="why" class="muted" role="status"></span> <button id="check" class="main"></button></div>
+  </div>
+  <div class="stage">
+    <div id="bigcount" class="bigcount" aria-hidden="true"></div>
+    <div class="nowcol">
+      <div id="chordname" class="chordname"></div>
+      <div id="zoneline" class="where"></div>
+      <div class="beatrow"><div class="beats" id="beats" aria-hidden="true"></div><span id="barinfo"></span></div>
+    </div>
+    <div class="score view" id="score">
+      <div class="photorow" id="photorow"><span class="label">Photo</span><canvas id="photo" role="img"></canvas></div>
+      <div class="photorow" id="hcrow" hidden><span class="label">Contrast</span><canvas id="hc" role="img"></canvas></div>
+      <div id="noPhoto" class="muted" hidden>Your chart photo stays on your computer. <button id="pick">Choose the photo</button><input id="pickF" type="file" accept="image/*" hidden></div>
+      <div id="staff"></div>
+      <div id="head" class="playhead" hidden></div>
+    </div>
+    <div class="next" id="nextbox" aria-hidden="true">
+      <div class="nl1"><span class="label">Next</span><span id="nextrn" class="nrn"></span></div>
+      <div id="nextname" class="chordname nname"></div>
+    </div>
+  </div>
+  <div class="map"><div id="zmap" class="zmap"></div><div id="zflash" class="zflash"></div></div>
+  </div>
+</header>
+<main>
+  <div id="msg" class="msg" role="alert" hidden></div>
+  <section id="empty" class="empty" hidden>
+    <h1 class="lead">Learn the melody</h1>
+    <p>Open your melody file to see, hear and check the tune, one line at a time. It stays in this browser and is not uploaded.</p>
+    <button class="main" data-open>Open melody file</button>
+  </section>
+  <div class="work" id="work" hidden>
+    <div class="chartcol"><div id="chart" class="chart"></div>
+      <p class="muted chartfoot"><span class="sign ok">✓</span> checked by you &nbsp; <span class="sign ask">?</span> needs your decision &nbsp; <span class="sign bad">!</span> does not add up</p></div>
+    <aside class="info" aria-label="About this bar">
+      <section class="section" aria-labelledby="i1"><h2 id="i1" class="label">What to do</h2>
+        <div id="ask"></div><ul id="probs" role="status"></ul><p id="todo" class="lead"></p></section>
+      <section class="section" aria-labelledby="i2"><h2 id="i2" class="label">Melody in this bar</h2>
+        <p id="names" class="names"></p><div id="tools"></div>
+        <a id="onKeys" class="wipe row" href="../index.html"></a></section>
+      <section class="section" aria-labelledby="i3"><h2 id="i3" class="label">Your melody file</h2>
+        <p id="count"></p>
+        <div class="files"><button id="expM">Export MIDI</button> <button id="expJ">Export JSON</button></div>
+        <p id="expN" class="muted"></p>
+        <details><summary>Changes so far</summary><ol id="hist"></ol></details>
+        <button id="reset" class="bare">Start again from the original reading</button></section>
+    </aside>
+  </div>
+</main>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<dialog id="dlg"><form method="dialog"><button>Close</button></form><canvas id="full" role="img" aria-label="The whole photographed page, with the current line outlined"></canvas></dialog>
+<dialog id="ask2"><p id="ask2T"></p><form method="dialog"><button value="no">Cancel</button> <button value="yes" class="main" id="ask2Y">Yes</button></form></dialog>
+<script type="module" src="page.js"></script>
+</body>
+</html>
