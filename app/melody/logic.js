@@ -159,14 +159,14 @@
    * right-hand teaching for "verified", which needs the separate independent review. */
   function toMelody(r) {
     return flat(r).map(({ bar, n }) => Object.assign({ bar, beat: 1 + n.start / TPB, dur: n.dur / TPB, conf: barOf(r, bar).checked ? 'owner-checked' : 'guess' },
-      n.rest ? { rest: true } : { midi: midiOf(n) }, n.tie ? { tie: 'start' } : {}));
+      n.rest ? { rest: true } : { midi: midiOf(n), letter: n.letter, alter: n.alter || 0 }, n.tie ? { tie: 'start' } : {}));
   }
   /* Notes as they sound: tied notes joined, rests dropped. Works from the exported JSON alone. */
   function sounding(melody) {
     const out = []; let join = false;
     for (const e of melody) {
       const on = Math.round(((e.bar - 1) * 4 + e.beat - 1) * TPB), dur = Math.round(e.dur * TPB), p = out[out.length - 1];
-      if (!e.rest) { if (join && p && p.midi === e.midi && p.on + p.dur === on) p.dur += dur; else out.push({ on, dur, midi: e.midi }); }
+      if (!e.rest) { if (join && p && p.midi === e.midi && p.on + p.dur === on) p.dur += dur; else out.push(Object.assign({ on, dur, midi: e.midi }, e.letter ? { letter: e.letter, alter: e.alter } : {})); }
       join = e.tie === 'start';
     }
     return out;
@@ -205,7 +205,7 @@
   /* What the practice page needs: sounding notes in beats from the start of the tune, or null while a bar is broken. */
   function forApp(r) {
     if (r.bars.some((b) => problems(r, b.bar).length)) return null;
-    return { v: 1, song: r.song, checked: r.bars.filter((b) => b.checked).length, open: r.bars.reduce((n, b) => n + openQuestions(b).length, 0), notes: sounding(toMelody(r)).map((n) => ({ at: n.on / TPB, dur: n.dur / TPB, midi: n.midi })) };
+    return { v: 1, song: r.song, checked: r.bars.filter((b) => b.checked).length, open: r.bars.reduce((n, b) => n + openQuestions(b).length, 0), notes: sounding(toMelody(r)).map((n) => ({ at: n.on / TPB, dur: n.dur / TPB, midi: n.midi, letter: n.letter, alter: n.alter })) };
   }
   root.MJHLogic = { forApp, TPB, BAR, BARS, KEYSIG_POS, SIGN, PLAIN, TRIP, clone, midiOf, stepOf, fromStep, nameOf, parseName, inRange, spell, keyAlter, barOf, sorted, flat, tieIsValid, accidentals, beats, problems, openQuestions, canCheck, edit, answer, add, remove, check, describe, toMelody, sounding, toMidi, load };
 })(globalThis);

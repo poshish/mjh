@@ -170,3 +170,15 @@ export function midiName(m) {
   const names = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
   return names[mod(m)] + (Math.floor(m / 12) - 1);
 }
+
+/** Name a melody note in the key center `key`. `n` carries the spelling printed in the same key center at home (`home`), so D♭ in A♭ stays the
+ *  fourth degree in every key, and a G♯ printed over E major moves with E major.
+ *  Without a printed spelling (a recorded take), flat keys get flats and sharp keys get sharps. */
+export function melodyName(n, home, key, midi = n.midi) {
+  if (n.letter) {
+    const from = { letter: LETTERS.indexOf(n.letter), acc: n.alter }, to = spellAbove(key, mod(from.letter - home.letter, 7), mod(pcOf(from) - pcOf(home)));
+    if (Math.abs(to.acc) <= 1) return to;
+  }
+  const sharp = isSharpKey(key), pc = mod(midi), i = LETTER_PC.indexOf(pc);
+  return i >= 0 ? { letter: i, acc: 0 } : sharp ? { letter: LETTER_PC.indexOf(pc - 1), acc: 1 } : { letter: LETTER_PC.indexOf(pc + 1), acc: -1 };
+}

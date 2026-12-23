@@ -1,4 +1,4 @@
-> **Older proposal.** The current reference is [docs/design/DESIGN-SYSTEM.md](../design/DESIGN-SYSTEM.md).
+> **Older proposal.** The current reference is [core design/systems/my-jazz-hands](../../core%20design/systems/my-jazz-hands/README.md).
 
 # V3 design system — "Console"
 

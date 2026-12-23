@@ -40,7 +40,8 @@ export const isOwn = (notes) => notes.length > 0 && notes.every((n) => OWN.has(n
 export function chartMelody(data, songId, totalBeats) {
   if (!data || data.v !== 1 || data.song !== songId || !Array.isArray(data.notes) || !data.notes.length) return [];
   const ok = data.notes.every((n) => n && Number.isFinite(n.at) && n.at >= 0 && Number.isFinite(n.dur) && n.dur > 0 && n.at + n.dur <= totalBeats + 1e-6 && Number.isInteger(n.midi) && n.midi >= 21 && n.midi <= 108);
-  return ok ? data.notes.map((n) => ({ at: n.at, dur: n.dur, midi: n.midi, conf: 'chart' })) : [];
+  const pc = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, spelled = (n) => n.letter in pc && Number.isInteger(n.alter) && Math.abs(n.alter) <= 2 && (pc[n.letter] + n.alter - n.midi) % 12 === 0;
+  return ok ? data.notes.map((n) => ({ at: n.at, dur: n.dur, midi: n.midi, conf: 'chart', ...(spelled(n) ? { letter: n.letter, alter: n.alter } : {}) })) : [];
 }
 
 /** Melody notes that start in the beat [beat, beat+1), with their true off-beat position. `fresh` (playback starts or jumps here)

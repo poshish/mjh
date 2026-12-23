@@ -35,7 +35,7 @@ export function twoHandAt(song, key, beat, personalTake = null, interval = '3') 
   const ownTake = isOwn(source), fromChart = ownTake && source[0].conf === 'chart';
   const blockedDraft = !source.length && !reviewedMelodyComplete(song);
   const rh = source.filter((n) => beat >= n.at - 1e-6 && beat < n.at + n.dur - 1e-6)
-    .map((n) => ({ midi: n.midi + shift, role: 'M', conf: n.conf }));
+    .map((n) => ({ midi: n.midi + shift, role: 'M', conf: n.conf, ...(n.name ? { name: n.name } : {}) }));
   const top = Math.max(...lh.map((n) => n.midi));
   const unisons = rh.filter((r) => lh.some((n) => n.midi === r.midi));
   const rootConflicts = unisons.filter((r) => r.midi === lh[0].midi && lh.length > 1 && lh[1].midi > r.midi);

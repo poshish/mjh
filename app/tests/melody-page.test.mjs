@@ -19,7 +19,7 @@ function readMidi(b) {
   while (i < end) { t += vl(); const k = b[i++]; if (k === 255) { const type = b[i++], n = vl(); i += n; if (type === 47) return { tpb, notes: out, length: t, open: Object.keys(on).length }; continue; } const m = b[i++], v = b[i++]; if (k === 144 && v) { assert.ok(!(m in on), 'note restarted before it ended'); on[m] = t; } else { out.push({ on: on[m], dur: t - on[m], midi: m }); delete on[m]; } }
   assert.fail('no end of track');
 }
-const same = (r) => { const json = JSON.parse(JSON.stringify(L.toMelody(r))), m = readMidi(L.toMidi(json, 120)); assert.equal(m.tpb, 480); assert.equal(m.open, 0); assert.equal(m.length, 36 * 1920); assert.deepEqual(m.notes.sort((a, b) => a.on - b.on), L.sounding(json)); return { json, m }; };
+const same = (r) => { const json = JSON.parse(JSON.stringify(L.toMelody(r))), m = readMidi(L.toMidi(json, 120)); assert.equal(m.tpb, 480); assert.equal(m.open, 0); assert.equal(m.length, 36 * 1920); assert.deepEqual(m.notes.sort((a, b) => a.on - b.on), L.sounding(json).map(({ on, dur, midi }) => ({ on, dur, midi }))); return { json, m }; };
 
 T('the generated local files match review-seed.json', async () => { assert.deepEqual(JSON.parse(readFileSync(at('melody.json'), 'utf8')), L.forApp(fresh())); });
 T('the photo on disk is the one that was read', { skip: !existsSync(at('../../songs/all-the-things-you-are.jpg')) }, () => assert.equal(createHash('sha256').update(readFileSync(at('../../songs/all-the-things-you-are.jpg'))).digest('hex'), SEED.source.sha256));
@@ -69,4 +69,10 @@ T('even a fully owner-checked export does not open right-hand teaching in the ap
   const r = fresh(); for (let b = 1; b <= 36; b++) assert.ok(L.check(r, b, true));
   const song = { beatsPerBar: 4, barCount: 36, melodyStatus: 'transcribed', melodyReview: { source: 'x', reviewer: 'y' }, melody: L.toMelody(r) };
   assert.equal(reviewedMelodyComplete(song), false); assert.equal(reviewedMelodyComplete({ ...song, melody: song.melody.map((e) => ({ ...e, conf: 'verified' })) }), true, 'only the missing independent verification keeps it shut');
+});
+T('melody notes keep their printed spelling on the Practice page, in every key', async () => {
+  const { KEYS, keyById, melodyName, noteName, zoneKeyOf, pcOf } = await import('../src/theory.js'), { loadSong, shiftFor } = await import('../src/song.js');
+  const song = loadSong(JSON.parse(readFileSync(new URL('../songs/all-the-things-you-are.json', import.meta.url)))), notes = L.forApp(fresh()).notes;
+  for (const n of notes) assert.equal(noteName(melodyName(n, song.songKey, song.songKey)), n.letter + ({ '-1': '♭', 0: '', 1: '♯' })[n.alter]);
+  for (const key of KEYS) for (const n of notes) { const z = song.eventAtBeat(n.at).zone.center, m = n.midi + shiftFor(song, key), s = melodyName(n, zoneKeyOf(song.songKey, z), zoneKeyOf(key, z), m); assert.equal(pcOf(s), m % 12, `${key.id} ${n.at}`); assert.ok(Math.abs(s.acc) <= 1); }
 });

@@ -162,7 +162,7 @@ export class Chart {
       }
       glabel.textContent = g ? groupLabel(this.song, g, key, true) : '';
       const zn = zoneName(this.song.zoneOf(b), key);
-      if (keylab) keylab.textContent = 'KEY ' + zn;
+      if (keylab) keylab.textContent = 'Key ' + zn;
       bar.dataset.baseLabel = `Bar ${b}: ${chordEls.map((c) => `${c.step ? `chord ${c.step}, ` : ''}${c.plain}`).join(', then ')}. Key center ${zn} major.${g ? ' ' + groupLabel(this.song, g, key) + '.' : ''} Jump to this bar.`;
       bar.setAttribute('aria-label', bar.dataset.baseLabel);
     }

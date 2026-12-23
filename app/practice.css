@@ -1,16 +1,16 @@
 /* Practice page only: the keyboard and its settings. Everything shared lives in system/. */
 .keygrp .bare { margin-left: var(--s2); }
-.keydelta { font: 400 var(--fs-label)/16px var(--mono); color: var(--ink-3); margin-left: var(--s2); }
+.keydelta { font: var(--w-text) var(--fs-label)/16px var(--mono); color: var(--ink-3); margin-left: var(--s2); }
 .keydelta.pending { color: var(--ink); border-bottom: 1px dashed var(--ink); }
 .keydelta:empty { display: none; }
 /* the slot: one place whose contents follow the mode beside it */
 .slot { width: 330px; display: flex; gap: 2px; }
-.slot > select { flex: 1; font-weight: 700; }
+.slot > select { flex: 1; font-weight: var(--w-strong); }
 .lvl { display: flex; gap: 2px; flex: 1; min-width: 0; }
-.face { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s2); font-weight: 700; padding: 0 var(--s3); }
-.face #levelnum { font: 400 var(--fs-label)/1 var(--mono); color: var(--ink-3); }
+.face { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s2); font-weight: var(--w-strong); padding: 0 var(--s3); }
+.face #levelnum { font: var(--w-text) var(--fs-label)/1 var(--mono); color: var(--ink-3); }
 .face #levelname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.stchip { font: 400 var(--fs-label)/16px var(--mono); color: var(--ink-3); white-space: nowrap; }
+.stchip { font: var(--w-text) var(--fs-label)/16px var(--mono); color: var(--ink-3); white-space: nowrap; }
 .st-experimental { color: var(--ink); }
 .st-experimental::before { content: '! '; }
 .st-verified::before { content: '✓ '; }
@@ -20,9 +20,9 @@
 .tags { display: contents; }
 .tag { font-size: var(--fs-label); color: var(--ink-3); }
 .tag.off { color: var(--wrong); }
-.where.cue { color: var(--ink); font-weight: 700; }
+.where.cue { color: var(--ink); font-weight: var(--w-strong); }
 .where.cue::before { content: ''; display: inline-block; width: 14px; border-bottom: 2px dashed var(--ink); vertical-align: .25em; margin-right: 6px; }
-.nshape { display: flex; flex-wrap: wrap; gap: 2px var(--s2); font-size: var(--fs-label); font-weight: 700; color: var(--ink-2); margin-top: var(--s1); }
+.nshape { display: flex; flex-wrap: wrap; gap: 2px var(--s2); font-size: var(--fs-label); font-weight: var(--w-strong); color: var(--ink-2); margin-top: var(--s1); }
 .pill { display: inline-flex; align-items: center; gap: 4px; }
 .pill i { width: 8px; height: 8px; background: var(--tone-1); }
 .pill.role-3 i { background: var(--tone-3); } .pill.role-5 i, .pill.role-13 i { background: var(--tone-5); } .pill.role-7 i { background: var(--tone-7); } .pill.role-9 i { background: var(--tone-9); }
@@ -35,40 +35,39 @@
 .levelcap[data-full="1"] .note { white-space: normal; color: var(--ink-2); }
 .levelcap .more { min-height: 18px; font-size: var(--fs-label); }
 .kedge-l { grid-column: 1; } .kedge-r { grid-column: 3; }
-.echip { display: block; font: 700 var(--fs-label)/18px var(--mono); color: var(--ink); white-space: nowrap; }
+.echip { display: block; font: var(--w-text) var(--fs-label)/18px var(--mono); color: var(--ink); white-space: nowrap; }
 .echip.pressed.bad { color: var(--wrong); }
 .echip.pressed.neutral, .echip.pressed.oct { color: var(--ink-2); }
 
 /* the keyboard: a diagram, not a picture of one */
 .kbd { --kh: 130px; width: 100%; min-width: 0; contain: inline-size; overflow: hidden; line-height: 0; }
 .kbd-svg { display: block; shape-rendering: crispEdges; }
-.key text, .bandlab, .bandhint { pointer-events: none; font-family: var(--mono); font-weight: 700; }
-.key .nm { font-family: var(--text); }
+.key text, .bandlab, .bandhint { pointer-events: none; font-family: var(--text); font-weight: var(--w-strong); }
+.bandlab, .bandhint { font: var(--w-text) var(--fs-label)/1 var(--mono); }
 .key .body { stroke: var(--line-strong); stroke-width: 1; }
 .key.white .body { fill: var(--key-white); } .key.black .body { fill: var(--key-black); }
 .key .deg, .key .nm { fill: var(--on-light); }
 .key .oct { fill: var(--ink-3); }
 .key.on .oct, .key.next .oct, .key.next .octbar, .key.mel .oct, .key.on .octbar, .key.mel .octbar { display: none; }
 .key .octbar { fill: var(--ink-3); }
-.key .nxB, .key .in13, .key .rootmk, .key .melfoot, .key .melnote, .key .dot, .key .xbadge, .key .obadge { display: none; pointer-events: none; }
-.key.on .body { stroke: var(--on-light); stroke-width: 2; }
-.key.role-R .body { fill: var(--tone-1); } .key.role-3 .body { fill: var(--tone-3); } .key.role-5 .body, .key.role-13 .body { fill: var(--tone-5); } .key.role-7 .body { fill: var(--tone-7); } .key.role-9 .body { fill: var(--tone-9); }
-.key.role-R .rootmk { display: block; fill: var(--on-light); }
-.key.role-13 .in13 { display: block; fill: none; stroke: var(--on-light); stroke-width: 2; stroke-dasharray: 3 3; }
-.key.next:not(.on):not(.mel) .nxB { display: block; fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-dasharray: 4 3; }
-.key.next:not(.on):not(.mel) .deg { fill: var(--ink-2); }
-/* two facts on one key: chord tone above, melody at the front edge. Alone, the melody takes the whole key */
-.key.mel:not(.on) .body { fill: var(--melody); stroke: var(--on-light); stroke-width: 2; }
-.key.mel.on .melfoot { display: block; fill: var(--melody); stroke: var(--on-light); stroke-width: 2; }
-.key.mel.on .melnote { display: block; fill: var(--on-light); }
-.key.mel.on .nm { display: none; }
+.key .under, .key .chordfill, .key .melfill, .key .melnote, .key .dot, .key .xbadge, .key .obadge { display: none; pointer-events: none; }
+/* the chord's colour rises from the front of the key; the melody's falls from the back. A key they share shows both */
+.fade.role-R stop { stop-color: var(--tone-1); } .fade.role-3 stop { stop-color: var(--tone-3); } .fade.role-5 stop, .fade.role-13 stop { stop-color: var(--tone-5); } .fade.role-7 stop { stop-color: var(--tone-7); } .fade.role-9 stop { stop-color: var(--tone-9); } .fade.role-M stop { stop-color: var(--melody); }
+.key.on .chordfill, .key.mel .melfill, .key.mel .melnote { display: block; }
+.key.role-R .chordfill { fill: url(#f-R); } .key.role-3 .chordfill { fill: url(#f-3); } .key.role-5 .chordfill { fill: url(#f-5); } .key.role-13 .chordfill { fill: url(#f-13); } .key.role-7 .chordfill { fill: url(#f-7); } .key.role-9 .chordfill { fill: url(#f-9); }
+.key .melfill { fill: url(#f-M); } .key .melnote { fill: var(--on-light); }
+.key.mel:not(.on) .deg { fill: var(--ink); }
+/* next: the key's own line, dashed. Nothing is drawn inside the key */
+.key.next .under { display: block; fill: none; stroke: var(--key-white); stroke-width: 3; }
+.key.next .body { stroke: var(--ink-2); stroke-width: 2; stroke-dasharray: 5 4; }
+.key.next:not(.mel) .deg { fill: var(--ink-2); }
+.key.wrong .deg, .key.wrong .nm, .key.octave .deg { display: none; } .key.wrong .body, .key.octave .body { stroke-dasharray: none; }   /* what you just pressed speaks louder than what comes next */
 .key.pressed .dot { display: block; fill: var(--ink); stroke: var(--on-light); stroke-width: 1.5; }
 .key.on.pressed .dot { fill: var(--on-light); stroke: var(--ink); }
 .key.wrong .body { fill: var(--wrong); }
 .key.wrong .xbadge, .key.octave .obadge { display: block; }
 .key .xbadge rect, .key .obadge rect { fill: var(--on-light); } .key .xbadge text, .key .obadge text { fill: var(--ink); }
 .key.octave.role-R .body { fill: url(#h-R); } .key.octave.role-3 .body { fill: url(#h-3); } .key.octave.role-5 .body, .key.octave.role-13 .body { fill: url(#h-5); } .key.octave.role-7 .body { fill: url(#h-7); } .key.octave.role-9 .body { fill: url(#h-9); } .key.octave.role-M .body { fill: url(#h-M); }
-.key.octave .rootmk { display: none; }
 .hatchB { fill: var(--key-white); }
 .hatchA.role-R { fill: var(--tone-1); } .hatchA.role-3 { fill: var(--tone-3); } .hatchA.role-5, .hatchA.role-13 { fill: var(--tone-5); } .hatchA.role-7 { fill: var(--tone-7); } .hatchA.role-9 { fill: var(--tone-9); } .hatchA.role-M { fill: var(--melody); }
 .bandbg, .octtint { fill: none; pointer-events: none; }
@@ -80,18 +79,18 @@
 .itones b { font-size: var(--fs-lead); }
 .infonow { display: grid; gap: 6px; }
 .inowtop { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s2); }
-.inowrole { font-size: var(--fs-lead); font-weight: 700; line-height: 1.25; }
-.inowrn { font: 400 var(--fs-label)/16px var(--mono); color: var(--ink-3); }
+.inowrole { font-size: var(--fs-lead); font-weight: var(--w-strong); line-height: 1.25; }
+.inowrn { font: var(--w-text) var(--fs-label)/16px var(--mono); color: var(--ink-3); }
 .ifall, .infochange { color: var(--ink-2); }
 .infochange { margin-top: var(--s2); }
-.barmelody { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); font-size: var(--fs-lead); font-weight: 700; margin-bottom: var(--s2); }
-.barmelody small { font-size: var(--fs-label); font-weight: 400; color: var(--ink-3); margin-left: 4px; }
+.barmelody { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); font-size: var(--fs-lead); font-weight: var(--w-strong); margin-bottom: var(--s2); }
+.barmelody small { font-size: var(--fs-label); font-weight: var(--w-text); color: var(--ink-3); margin-left: 4px; }
 .ribbon { display: grid; grid-template-columns: repeat(5, 1fr); }
 .rarrow { display: none; }
 .rcenter { width: 100%; background: none; padding: 6px 0; text-align: left; border-radius: 0; line-height: 1.2; }
-.rcenter[aria-current] { box-shadow: inset 0 2px 0 var(--ink); }
-.rname { display: block; font-weight: 700; } .rbars { font-size: var(--fs-label); color: var(--ink-3); }
-.gchords { display: block; font-weight: 700; } .gtop { font-size: var(--fs-label); color: var(--ink-3); } .gbars { margin-right: var(--s2); }
+.rcenter[aria-current] { box-shadow: inset 0 calc(-1 * var(--mark)) 0 var(--ink); }
+.rname { display: block; font-weight: var(--w-strong); } .rbars { font-size: var(--fs-label); color: var(--ink-3); }
+.gchords { display: block; font-weight: var(--w-strong); } .gtop { font-size: var(--fs-label); color: var(--ink-3); } .gbars { margin-right: var(--s2); }
 
 /* layers */
 #settings, #help { right: var(--s4); width: min(480px, calc(100vw - 28px)); } #levelmenu { left: var(--s4); width: min(560px, calc(100vw - 28px)); }
@@ -99,10 +98,10 @@
 .recording { background: var(--wrong) !important; color: var(--on-light); }
 .lm { display: block; width: 100%; text-align: left; padding: var(--s2) var(--s3); margin-bottom: 2px; background: none !important; }
 .lm:hover, .lm.sel { background: var(--fill-over) !important; }
-.lmtop { display: flex; justify-content: space-between; gap: var(--s2); } .lmname { font-weight: 700; } .lmwhy, .lmnote { display: block; font-size: var(--fs-label); color: var(--ink-2); }
-.keys { display: grid; grid-template-columns: auto 1fr; gap: 6px var(--s3); align-items: center; } .keys dt { font: 700 var(--fs-label)/18px var(--mono); background: var(--ground); padding: 0 5px; justify-self: start; } .keys dd { font-size: var(--fs-label); }
-.legend { display: flex; flex-wrap: wrap; gap: 6px var(--s3); margin: var(--s1) 0 var(--s2); font-size: var(--fs-label); } .lg { display: inline-flex; gap: 5px; align-items: center; font-weight: 700; }
-.sw { width: 14px; height: 14px; background: var(--tone-1); } .lg-3 .sw { background: var(--tone-3); } .lg-5 .sw, .lg-13 .sw { background: var(--tone-5); } .lg-13 .sw { outline: 1px dashed var(--on-light); outline-offset: -4px; } .lg-7 .sw { background: var(--tone-7); } .lg-9 .sw { background: var(--tone-9); } .lg-M .sw { background: var(--melody); }
+.lmtop { display: flex; justify-content: space-between; gap: var(--s2); } .lmname { font-weight: var(--w-strong); } .lmwhy, .lmnote { display: block; font-size: var(--fs-label); color: var(--ink-2); }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 6px var(--s3); align-items: center; } .keys dt { font: var(--w-text) var(--fs-label)/18px var(--mono); background: var(--ground); padding: 0 5px; justify-self: start; } .keys dd { font-size: var(--fs-label); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px var(--s3); margin: var(--s1) 0 var(--s2); font-size: var(--fs-label); } .lg { display: inline-flex; gap: 5px; align-items: center; font-weight: var(--w-strong); }
+.sw { width: 14px; height: 14px; background: var(--tone-1); } .lg-3 .sw { background: var(--tone-3); } .lg-5 .sw, .lg-13 .sw { background: var(--tone-5); } .lg-7 .sw { background: var(--tone-7); } .lg-9 .sw { background: var(--tone-9); } .lg-M .sw { background: var(--melody); }
 .lg-oct .sw { background: repeating-linear-gradient(45deg, var(--ink-2) 0 3px, var(--ground) 3px 6px); }
 .capfull { left: var(--s4); max-width: 560px; }
 .photo { display: none; }

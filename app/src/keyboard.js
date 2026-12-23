@@ -80,7 +80,7 @@ export class Keyboard {
     const { low, high } = this;
     const whites = [];
     for (let m = low; m <= high; m++) if (!BLACK.has(m % 12)) whites.push(m);
-    const ww = cw / whites.length, bw = Math.min(ww * 0.58, 24), H = kh, BH = Math.round(H * 0.6);
+    const ww = cw / whites.length, bw = Math.min(ww * 0.66, 28), H = kh, BH = Math.round(H * 0.6);
     const RAILS = 0;
     this.metrics = { ww, bw, H, BH, whites: whites.length };
     this.svg = el('svg', { viewBox: `0 0 ${cw} ${STRIP + H + RAILS}`, width: cw, height: STRIP + H + RAILS, class: 'kbd-svg', role: 'img', 'aria-label': `Piano keyboard, C${octOf(this.low)} to C${octOf(this.high)}` }, this.container);
@@ -93,6 +93,11 @@ export class Keyboard {
       el('rect', { class: 'hatchA role-' + role, width: 6, height: 6 }, pt);
       el('rect', { class: 'hatchB role-' + role, width: 3, height: 6 }, pt);
     }
+    // colour rises from the front of the key for the chord and falls from the back for the melody (classes set the colour)
+    for (const role of ['R', '3', '5', '7', '9', '13', 'M']) {
+      const up = role !== 'M', gr = el('linearGradient', { id: 'f-' + role, class: 'fade role-' + role, x1: 0, x2: 0, y1: up ? 1 : 0, y2: up ? 0 : 1 }, defs);
+      for (const [o, a] of up ? [[0, 1], [0.45, 0.85], [1, 0]] : [[0, 1], [0.3, 0.75], [1, 0]]) el('stop', { offset: o, 'stop-opacity': a }, gr);
+    }
     // Three octave bands plus the final C, following the selected slider range.
     this.bands = [];
     const strip = el('g', { class: 'bandstrip' }, this.svg);
@@ -100,11 +105,11 @@ export class Keyboard {
     [low, low + 12, low + 24].forEach((m, i) => {
       const x = i * bandW;
       const bg = el('rect', { class: 'bandbg', x, y: 0, width: bandW, height: STRIP }, strip);
-      const t = el('text', { class: 'bandlab', x: x + 7, y: 14, 'font-size': 12 }, strip); t.textContent = 'C' + octOf(m) + (m === 60 ? ' (middle C)' : '');
+      const t = el('text', { class: 'bandlab', x: x + 7, y: 14, 'font-size': 13 }, strip); t.textContent = 'C' + octOf(m) + (m === 60 ? ' (middle C)' : '');
       // the hint ("play in octave...") sits after the label text, whatever its measured width is (not a guessed
       // pixel offset) - avoids the two colliding when the font or its letterforms change (QA defect V-4).
       const labelEnd = t.getBBox().x + t.getBBox().width;
-      const hint = el('text', { class: 'bandhint', x: labelEnd + 10, y: 14, 'font-size': 12 }, strip);
+      const hint = el('text', { class: 'bandhint', x: labelEnd + 10, y: 14, 'font-size': 13 }, strip);
       const bar = el('rect', { class: 'bandbar', x, y: STRIP - 3, width: bandW, height: 3 }, strip);
       this.bands.push({ oct: octOf(m), bg, hint, bar, bandW });
     });
@@ -112,20 +117,21 @@ export class Keyboard {
     const keysG = el('g', { transform: `translate(0 ${STRIP})` }, this.svg);
     const wgi = el('g', {}, keysG), bgi = el('g', {}, keysG);
     this.keys = new Map();
-    const fsDeg = Math.min(17, Math.max(12, ww * 0.55));
+    const size = (v, d) => parseInt(getComputedStyle(this.container).getPropertyValue(v), 10) || d;
+    const fsDeg = Math.max(12, Math.min(size('--fs-key', 26), ww * 0.64)), fsName = Math.max(12, Math.min(size('--fs-body', 16), ww * 0.4));
     const mk = (m, black, x) => {
       const w = black ? bw : ww - 1, h = black ? BH : H, cx = x + w / 2;
       const g = el('g', { class: 'key ' + (black ? 'black' : 'white'), 'data-midi': m }, black ? bgi : wgi);
-      // flat, square-cornered cell (diagrammatic, not a "real" rounded key); white-key separators are plain 1px rules from CSS
-      el('rect', { class: 'body', x, y: 0, width: w, height: h, rx: 0 }, g);
-      el('rect', { class: 'nxB', x: x + 4, y: 4, width: Math.max(1, w - 8), height: h - 8, rx: 0 }, g);
-      el('rect', { class: 'in13', x: x + 5, y: 5, width: Math.max(1, w - 10), height: h - 10, rx: 0 }, g);
-      const degY = black ? 27 : BH + 16, nameY = black ? 40 : BH + 31, dotY = black ? h - 7 : BH - 10;   // white keys: lettering below the black keys, where nothing covers it
-      el('rect', { class: 'rootmk', x: cx - 4, y: black ? 4 : 8, width: 8, height: 8 }, g);
-      const t1 = el('text', { class: 'deg', x: cx, y: degY, 'text-anchor': 'middle', 'font-size': black ? Math.min(fsDeg, w * 0.9) : fsDeg }, g);
-      const t2 = el('text', { class: 'nm', x: cx, y: nameY, 'text-anchor': 'middle', 'font-size': black ? Math.min(12, w * 0.8) : 12 }, g);
-      const mf = 17; el('rect', { class: 'melfoot', x: x + 1, y: h - mf, width: Math.max(1, w - 2), height: mf - 1 }, g);   // melody on a chord key
-      const mn = el('text', { class: 'melnote', x: cx, y: h - 5, 'text-anchor': 'middle', 'font-size': 12 }, g); mn.textContent = '♪';
+      el('rect', { class: 'under', x, y: 1, width: w, height: h - 2 }, g);   // hides the neighbours' solid line where this key's own line is dashed
+      el('rect', { class: 'body', x, y: 1, width: w, height: h - 2 }, g);
+      el('rect', { class: 'chordfill', x: x + 1, y: 2, width: w - 2, height: h - 4 }, g);
+      el('rect', { class: 'melfill', x: x + 1, y: 2, width: w - 2, height: h - 4 }, g);
+      // the chord writes at the front of the key, the melody at the back; on a white key only the part between the black keys shows there
+      const nameY = h - 7, degY = nameY - (black ? 17 : fsName + 3), fit = black ? w * 0.74 : fsDeg, dotY = black ? h * 0.34 : BH - 10;
+      const l = !black && BLACK.has((m + 11) % 12) && m > low ? bw / 2 : 0, rr = !black && BLACK.has((m + 1) % 12) && m < high ? bw / 2 : 0, backX = x + (l + w - rr) / 2;
+      const t1 = el('text', { class: 'deg', x: cx, y: degY, 'text-anchor': 'middle', 'font-size': fit }, g);
+      const t2 = el('text', { class: 'nm', x: cx, y: nameY, 'text-anchor': 'middle', 'font-size': black ? Math.min(14, w * 0.5) : fsName }, g);
+      const mn = el('text', { class: 'melnote', x: backX, y: 19, 'text-anchor': 'middle', 'font-size': Math.min(fsName + 2, (w - l - rr) * 0.95) }, g); mn.textContent = '♪';
       el('circle', { class: 'dot', cx, cy: dotY, r: black ? 4 : 5 }, g);
       const br = Math.min(10, w / 2 - 1), by = black ? 15 : 17;
       for (const [cn, glyph] of [['xbadge', '✕'], ['obadge', '⇅']]) {
@@ -134,11 +140,11 @@ export class Keyboard {
         const bt = el('text', { x: cx, y: by + 5, 'text-anchor': 'middle', 'font-size': Math.min(16, br * 1.6) }, b); bt.textContent = glyph;
       }
       if (m % 12 === 0) {
-        const o = el('text', { class: 'oct' + (m === 60 ? ' mid' : ''), x: cx, y: h - 4, 'text-anchor': 'middle', 'font-size': 12 }, g);
+        const o = el('text', { class: 'oct' + (m === 60 ? ' mid' : ''), x: cx, y: h - 4, 'text-anchor': 'middle', 'font-size': 13 }, g);
         o.textContent = 'C' + octOf(m);
         if (m === 60) el('rect', { class: 'octbar', x: cx - 10, y: h - 3, width: 20, height: 2 }, g);
       }
-      this.keys.set(m, { g, t1, t2, mn, black, roomy: w >= 28 });
+      this.keys.set(m, { g, t1, t2, mn, black, w, fit });
     };
     whites.forEach((m, i) => mk(m, false, i * ww));
     for (let m = low; m <= high; m++) if (BLACK.has(m % 12)) {
@@ -191,12 +197,11 @@ export class Keyboard {
       const k = cls(n.midi, 'mel'); if (!k) continue;
       const guess = n.conf === 'guess';
       if (guess) k.g.classList.add('mel-guess');
-      if (k.g.classList.contains('on')) k.mn.textContent = k.roomy ? '♪ ' + k.t2.textContent : '♪';
-      else {
-        k.t1.textContent = guess ? '♪?' : '♪';
-        k.t2.textContent = (n.name ? noteName(n.name) : midiName(n.midi).replace(/\d+$/, '')) + (guess ? '?' : '');
-      }
+      k.mn.textContent = guess ? '♪?' : '♪';
+      if (!k.g.classList.contains('on')) k.t1.textContent = n.name ? noteName(n.name) : midiName(n.midi).replace(/\d+$/, '');   // alone, the melody's name takes the large place
     }
+    for (const n of next) { const k = this.keys.get(n.midi); if (k && k.g.classList.contains('next')) k.g.parentNode.append(k.g); }   // above its neighbours, so its dashed line shows
+    for (const [, k] of this.keys) k.t1.setAttribute('font-size', Math.min(k.fit, (k.w - (k.g.classList.contains('next') ? Math.min(10, k.w * 0.36) : 2)) / (0.62 * Math.max(1, k.t1.textContent.length))));   // ♭♭7 is three signs wide: shrink it, never let it spill
     // pressed keys: the SAME function as the card tick (match.js)
     const targets = [...now, ...melody].map((n) => n.midi);
     const pcRole = new Map();
@@ -229,8 +234,8 @@ export class Keyboard {
     this.edge = edgeOf([...targets, ...pressed], this.low, this.high);
     this.paintEdge(now, melody, tgtOut, prsOut, perKey);
     const parts = now.map((n) => `${noteLabel(n)} ${noteName(n.display ?? n.name)}`);
-    const right = melody.map((n) => midiName(n.midi));
-    const shared = melody.filter((n) => now.some((x) => x.midi === n.midi)).map((n) => midiName(n.midi));
+    const said = (n) => (n.name ? noteName(n.name) + octOf(n.midi) : midiName(n.midi)), right = melody.map(said);
+    const shared = melody.filter((n) => now.some((x) => x.midi === n.midi)).map(said);
     const out = [];
     const { below, above } = this.edge;
     if (below.length) out.push(`${below.length} note${below.length > 1 ? 's' : ''} below the keyboard, lowest ${midiName(below[0])}`);

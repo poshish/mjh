@@ -10,7 +10,7 @@ The current reference for how My Jazz Hands looks and behaves. Updated 22 Decemb
 It replaces the visual parts of `docs/v3/DESIGN-SYSTEM.md` where they differ; that file's keyboard colours and chord-tone rules still stand.
 Longer notes from the first study: `2026-12-20-arena-dsi-design-language.md`.
 
-Sources, local only: `references/arena-2026-12-20.mov` (are.na) and `references/dsi-2026-12-20.mov` (Design Systems International).
+Sources, local only: `../references/arena-2026-12-20.mov` (are.na) and `../references/dsi-2026-12-20.mov` (Design Systems International).
 Times below are minutes:seconds in the recording. We borrow principles, not their logos, typefaces, layouts or images.
 
 ## What the recordings show

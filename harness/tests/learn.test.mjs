@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { audit, parse, problems, stale } from '../learn.mjs';
+const one = (over = {}) => ({ title: 'T', area: 'design', date: '2026-12-23', 'caught by': 'owner', happened: 'x', rule: 'y', guard: 'a.mjs | works', again: '0', ...over });
+const read = (p) => (p === 'a.mjs' ? "test('works', () => {})" : null);
+test('the real lessons and the harness instructions are sound', () => assert.deepEqual(audit(), []));
+test('a lesson is read from the page', () => assert.deepEqual(parse('# L\n\n## T\n- Area: design\n- Caught by: owner\n'), [{ title: 'T', area: 'design', 'caught by': 'owner' }]));
+test('a guard that does not exist is refused', () => { assert.deepEqual(problems([one()], read), []); assert.match(problems([one({ guard: 'a.mjs | gone' })], read)[0], /no test called/); assert.match(problems([one({ guard: 'b.mjs | works' })], read)[0], /missing/); });
+test('a mistake that comes back must get a test', () => { assert.deepEqual(problems([one({ guard: 'ask: sure?' })], read), []); assert.match(problems([one({ guard: 'ask: sure?', again: '1' })], read)[0], /needs a test/); });
+test('questions cannot pile up, and a lesson is not written twice', () => { assert.match(problems(Array.from({ length: 9 }, (_, i) => one({ title: 'T' + i, guard: 'ask: sure?' })), read).join(), /limit 8/); assert.match(problems([one(), one()], read).join(), /twice/); });
+test('an instruction naming a missing file is reported', () => assert.deepEqual(stale([['d.md', 'see `x/y.md` and `x/z.md`']], (p) => p === 'x/y.md'), ['d.md names x/z.md, which does not exist']));

@@ -91,7 +91,7 @@ Only "Closer" and "High contrast" on the Melody page make it taller, because you
 
 ## Where the principles come from
 
-Two screen recordings, kept locally in `references/`: Design Systems International (`dsi-2026-12-20.mov`) and are.na (`arena-2026-12-20.mov`).
+Two screen recordings, kept locally in `../references/`: Design Systems International (`dsi-2026-12-20.mov`) and are.na (`arena-2026-12-20.mov`).
 Times are minutes:seconds. We borrow principles, not logos, typefaces, images or layouts.
 
 | Seen | Where | Became |

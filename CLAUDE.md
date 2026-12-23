@@ -24,6 +24,11 @@ research → decide (write to `docs/practice-spec.md` / `docs/decisions/`) → b
 independent verify → critique → fix → re-verify. Stop when the verifier's checklist is all green and no
 open `unverified` claim is presented to the user as fact.
 
+## Learning (every round)
+Start: `node harness/learn.mjs brief` and follow what it prints. End: the `learn` skill (`.claude/skills/learn/SKILL.md`). A correction from the owner becomes a guard, not a note.
+Anything visible follows `core design/systems/my-jazz-hands/README.md`, the one source of the look.
+
 ## Commands
-- Tests: `cd app && node --test tests/engine.test.mjs`
+- Tests: `node --test app/tests/*.test.mjs harness/tests/*.test.mjs`
+- Browser tests: `cd app && node tests/browser/run.mjs` (needs Playwright; see the top of the file)
 - Serve: `cd app && bash run.sh` (Chrome/Edge; Web MIDI needs localhost)

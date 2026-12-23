@@ -1,4 +1,4 @@
-import { KEYS, keyById, keyLabel, pcOf, noteName, midiName } from './theory.js';
+import { KEYS, keyById, keyLabel, pcOf, noteName, midiName, melodyName, zoneKeyOf } from './theory.js';
 const dn = (n) => noteName(n.display ?? n.name);   // key labels use the single-accidental `display` spelling when the engine gives one
 import { loadSong, zoneName, zoneTonicPc, shiftFor, chordNameIn, groupChords, groupMode, groupRoles, groupTarget, groupEvents, guideTones, centerMove } from './song.js';
 import { buildPlan, LEVELS, LEVEL, displayNote, RANGE } from './voicing.js';
@@ -81,6 +81,7 @@ function pickMelody() {
   return selectMelodySource(song, own);
 }
 let melody = pickMelody();
+const melName = (n) => { const key = keyById(S.uiKeyId), z = song.eventAtBeat(n.at).zone.center; return melodyName(n, zoneKeyOf(song.songKey, z), zoneKeyOf(key, z), n.midi + shiftFor(song, key)); };   // spelled as printed, and moved with the key center it sits in
 const hasMelody = () => melody.length > 0;
 const melodyKind = () => (isOwn(melody) ? melody[0].conf : hasMelody() ? 'reviewed' : 'none');
 
@@ -215,7 +216,7 @@ function nextInfo(plan, beat) {
 function melodyNotes(beat) {
   const sh = shiftFor(song, keyById(S.uiKeyId)) + 12 * S.melodyOctave;
   if (transport.playing) beat += offBeat;
-  return melody.filter((n) => beat >= n.at - 1e-6 && beat < n.at + n.dur - 1e-6).map((n) => ({ midi: n.midi + sh, role: 'M', conf: n.conf }));
+  return melody.filter((n) => beat >= n.at - 1e-6 && beat < n.at + n.dur - 1e-6).map((n) => ({ midi: n.midi + sh, role: 'M', conf: n.conf, name: melName(n) }));
 }
 /** The whole melody, bar/beat-shaped and shifted into the key currently shown (for the chart's melody lane). */
 function melodyForChart() {
@@ -302,7 +303,7 @@ function render() {
   const nowMidis = new Set(s.notes.map((n) => n.midi));
   const mel = S.melodyOn && hasMelody() ? melodyNotes(beat) : [];
   const lowestPc = lowestRule(s);
-  const hands = S.twoHand ? twoHandAt(song, key, transport.playing ? beat + offBeat : beat, isOwn(melody) ? melody.map((n) => ({ ...n, midi: n.midi + 12 * S.melodyOctave })) : null, S.lhInterval) : null;
+  const hands = S.twoHand ? twoHandAt(song, key, transport.playing ? beat + offBeat : beat, isOwn(melody) ? melody.map((n) => ({ ...n, midi: n.midi + 12 * S.melodyOctave, name: melName(n) })) : null, S.lhInterval) : null;
   if (hands && !S.melodyOn) hands.rh = [];
   const loop = transport.loop;
   let handNext = hands && song.events[hands.ev.idx + 1];
@@ -437,7 +438,7 @@ function paintBarMelody(bar) {
   const href = MELODY_PAGE + '#bar-' + bar; $('navmelody').href = href; $('learnbar').href = href; $('learnbar').textContent = hasMelody() ? `Learn bar ${bar} →` : 'Add the melody →';
   const sh = shiftFor(song, keyById(S.uiKeyId)) + 12 * S.melodyOctave, a = (bar - 1) * song.bpb, here = melody.filter((n) => n.at < a + song.bpb - 1e-6 && n.at + n.dur > a + 1e-6);
   const box = $('barmelody'); box.textContent = '';
-  for (const n of here) { const e = hh('span', '', box); const t = midiName(n.midi + sh); hh('b', '', e, t.replace(/-?\d+$/, '')); if (n.at < a) hh('small', '', e, 'held'); }
+  for (const n of here) { const e = hh('span', '', box); hh('b', '', e, noteName(melName(n))); if (n.at < a) hh('small', '', e, 'held'); }
   if (!here.length) box.textContent = hasMelody() ? 'Rest' : 'Not added yet';
 }
 
@@ -788,7 +789,7 @@ document.addEventListener('pointerdown', (e) => {
 // ---------------- keyboard shortcuts ----------------
 const SHORTCUTS = [
   ['Space', 'Play / pause (when no control is focused)'], ['Esc', 'Close a panel, else stop and return to bar 1'], ['[  ]', 'Tempo −5 / +5'],
-  ['↑  ↓', 'Key up / down a semitone'], ['→  ←', 'Key up / down a fourth'], ['N  ⇧N', 'Next / previous key by a fourth'],
+  ['↑  ↓', 'Key up / down a semitone'], ['→  ←', 'Key up / down a fourth'], ['N  Shift N', 'Next / previous key by a fourth'],
   ['L', 'Cycle loop: tune, section, key center, ii–V–I, once'], ['1–9', 'Pick a level by its position in the list'],
   ['C', 'Count-in on / off'], ['M', 'Metronome click on / off'], ['H', 'Hear the chord shapes on / off'], ['R', 'Roman numerals on / off'], ['?', 'This help'],
 ];

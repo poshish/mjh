@@ -49,5 +49,5 @@ Evidence files for a given mission live under `harness/mission/evidence/<song-id
 the photo itself, since image coordinates are meaningless without the source and the source is never
 published): `reader-a.json`, `reader-b.json`, `disagreements.json`, `adjudication.json`. The schema for
 each is in `harness/mission/evidence-schema.md`. The adjudicator's final output feeds the single
-`receipts/musician.json` the gate actually checks — the gate does not know or care how many sub-seats
+`mission/receipts/musician.json` the gate actually checks — the gate does not know or care how many sub-seats
 contributed to it, only that the final `bars[]` array is honestly complete.

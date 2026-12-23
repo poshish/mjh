@@ -16,3 +16,9 @@ harness/mission/evidence/
 
 # The tune read from the owner's chart. The Melody page is public, the notes are not.
 app/melody/local/
+
+# core design/ holds other projects too, with personal material. This repository is public: only our own system is tracked.
+/core design/*
+!/core design/systems/
+/core design/systems/*
+!/core design/systems/my-jazz-hands/

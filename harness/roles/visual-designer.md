@@ -22,4 +22,4 @@ looking at, and it may be drawn in any style (realistic keys, outline/line, abst
 T1 sweeps contrast, size and clipping against a spec already written. T2 designs/reviews a feature inside the existing system. T3 authors or
 replaces the whole visual system (this is a T3 task: a full design-system rebuild touches every screen).
 
-Read first: CLAUDE.md, docs/HARNESS.md, harness/ROSTER.md, harness/skills/learner-levels.md.
+Read first: `core design/systems/my-jazz-hands/README.md` (the current system: extend it, do not start another), CLAUDE.md, docs/HARNESS.md, harness/ROSTER.md, harness/skills/learner-levels.md.

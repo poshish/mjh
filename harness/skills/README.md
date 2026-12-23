@@ -5,6 +5,7 @@
 - `learner-levels.md` : what beginner / intermediate / expert need from the screen; use it in every UX or musician review.
 - `brief-template.md` : the self-contained brief the lead gives each agent.
 
-Two skills any Claude session in this repository finds by itself live in `.claude/skills/`:
+Three skills any Claude session in this repository finds by itself live in `.claude/skills/`:
 - `read-sheet-music` : photo of a melody to notes and MIDI, with checks.
 - `design-language` : how to change anything visible.
+- `learn` : closing a round, so a mistake gets a guard.

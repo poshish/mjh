@@ -7,10 +7,11 @@
 3. **Decide** (lead): merge into `docs/practice-spec.md`. Each practice level gets: definition in notes, source(s), status, how the app
    labels it. Conflicts between sources are recorded, not hidden.
 4. **Build** (engine-builder, ux-designer, visual-designer): disjoint file ownership —
-   engine: `src/voicing.js`, `src/theory.js`, `tests/`; UI: `index.html`, `style.css`, `src/app.js`, `src/chart.js`, `src/keyboard.js`.
+   engine: `src/voicing.js`, `src/theory.js`, `tests/`; look: `core design/systems/my-jazz-hands/` (copied to `system/`); pages: `index.html`, `practice.css`, `melody/`, `src/app.js`, `src/chart.js`, `src/keyboard.js`.
 5. **Verify** (qa-verifier, a *different* agent): tests, browser run, spec-vs-implementation table, accessibility spot checks.
 6. **Critique** (pedagogy-reviewer + ux-designer + visual-designer as reviewers): written findings ranked by severity.
 7. **Fix → re-verify.** One loop is the norm; stop when the checklist is green.
+8. **Learn** (lead): run the `learn` skill. Each mistake gets a guard in `harness/LESSONS.md`; `node harness/learn.mjs check` must pass before the next scope.
 
 ## Roles x tiers (v2 harness)
 See `harness/ROSTER.md` (matrix, size->staffing, escalation), `harness/modes.md` (research / plan / prototype / build / test / critique / retro) and `harness/skills/`.

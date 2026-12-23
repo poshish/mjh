@@ -1,0 +1,116 @@
+/* LEVEL 3 - FRAME. Where things are, on every page, from top to bottom:
+     1 place (which page)  2 time (play, tempo, loop)  3 what you practise  4 stage: chord on the left, the thing you look at beside it
+     5 map (where in the tune)  6 chart on the left, detail on the right.
+   A new feature goes into one of these six. It never adds a seventh. */
+.head { position: sticky; top: 0; z-index: 10; background: var(--ground); padding: 0 var(--s4); border-bottom: 1px solid var(--line-strong); }
+.place { display: flex; flex-wrap: wrap; gap: 0 var(--s4); justify-content: space-between; align-items: center; min-height: 38px; }
+.crumb { font-size: var(--fs-lead); color: var(--ink-3); }
+.crumb i { font-style: normal; margin: 0 2px; }
+.crumb b { color: var(--ink); }
+.place nav { display: flex; margin-right: calc(-1 * var(--s2)); }
+.ctl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s4); margin-bottom: var(--s1); }
+.ctl .set { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.ctl .set > .label { margin-right: var(--s2); }
+.ctl .push { margin-left: auto; }
+.stage { display: grid; grid-template-columns: 250px minmax(0, 1fr) 210px; column-gap: var(--s4); align-items: start; padding: var(--s2) 0 var(--s1); position: relative; }
+/* the thing you look at has one height on every page, so the banner is as tall on Melody as on Practice and the chart always starts at the same line */
+.view { height: var(--view-h); min-width: 0; overflow: hidden; }
+.view.zoomed { height: auto; }
+.nowcol { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.nowcol .chordname { font-size: var(--fs-now); min-height: 1em; }
+.nowcol .where { font-size: var(--fs-lead); line-height: 26px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nowcol .where b { color: var(--ink); }
+.beatrow { display: flex; align-items: center; gap: var(--s2); font: var(--w-text) var(--fs-label)/1 var(--mono); color: var(--ink-3); }
+/* next: dashed always means "not yet" */
+.stage .next { border-top: 2px dashed var(--ink-3); padding-top: 6px; min-width: 0; }
+.stage .next.none { opacity: .5; }
+.nl1 { display: flex; align-items: baseline; gap: var(--s2); }
+.nname { font-size: var(--fs-next); font-weight: var(--w-text); }   /* its small part is 24px: too small for light */
+.nrn { font: var(--w-text) var(--fs-label)/16px var(--mono); color: var(--ink-3); }
+/* count-in stands where the next chord will be, so the first chord and its keys stay in view while you get ready */
+.bigcount { position: absolute; inset: 0 0 0 auto; width: 210px; z-index: 5; display: none; align-items: center; justify-content: flex-start; font-size: calc(var(--fs-now) * 1.6); font-weight: var(--w-light); line-height: 1; color: var(--now); background: var(--ground); }
+.countin .bigcount { display: flex; }
+.map { position: relative; }
+.zmap { position: relative; display: flex; height: 24px; border-top: 1px solid var(--line); }
+.zseg { flex-basis: 0; min-width: 0; min-height: 0; background: none; border-radius: 0; border-right: 1px solid var(--line-strong); padding: 0; font: var(--w-text) var(--fs-label)/1 var(--mono); color: var(--ink-3); }
+.zseg:last-of-type { border-right: 0; }
+.zseg.active { color: var(--ink); }
+.zhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--now); pointer-events: none; }
+.zflash { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: var(--now); }
+.zflash.go { animation: flash 1s ease-out; }
+@keyframes flash { 0% { opacity: .8; } 100% { opacity: 0; } }
+
+main { padding: 0 var(--s4) 60px; }
+.work { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s5); align-items: start; }
+.chartcol { min-width: 0; grid-column: 1; grid-row: 1; }
+.info { grid-column: 2; grid-row: 1; padding-top: var(--s3); position: sticky; top: var(--sticky-h, 300px); max-height: calc(100vh - var(--sticky-h, 300px)); overflow: auto; }
+.info .section:first-child { border-top: 0; padding-top: 0; }
+
+/* chart: 36 bars, four to a line, like the printed page. Fixed lanes, one job each */
+.chart { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(112px, auto); }
+.bar { container-type: inline-size; position: relative; display: flex; flex-direction: column; text-align: left; padding: 10px var(--s3) var(--s2); min-height: 112px; background: none; border-radius: 0; border-bottom: 1px solid var(--line); }
+.bar:hover:not(:disabled) { background: var(--here); }
+.bar:focus-visible { outline-offset: -3px; }
+.bar.zone-start { box-shadow: inset 1px 0 0 var(--line-strong); }
+.bar.sec-start { box-shadow: inset 2px 0 0 var(--ink-2); }
+.bar.current { background: var(--here); box-shadow: inset 3px 0 0 var(--now); }
+.lane-a { display: flex; align-items: center; gap: 6px; height: 16px; font: var(--w-text) var(--fs-label)/16px var(--mono); }
+.secchip { color: var(--ink); }
+.keylab { color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barnum { font-weight: var(--w-text); color: var(--ink-3); margin-left: auto; }
+.bar.current .barnum { color: var(--ink); font-weight: var(--w-strong); }
+.lane-b { position: relative; height: 18px; }
+.bar.in-group .lane-b::before { content: ''; position: absolute; left: calc(-1 * var(--s3)); right: calc(-1 * var(--s3)); top: 9px; border-top: 1px solid var(--line-strong); }
+.bar.in-group.g-start .lane-b::before { left: 0; }
+.bar.in-group.g-end:not(.g-cont) .lane-b::before { right: 0; border-right: 1px solid var(--line-strong); height: 6px; }
+.bar.active-group .lane-b::before { border-color: var(--ink-2); }
+.glabel { position: absolute; left: 0; top: 1px; font: var(--w-text) var(--fs-label)/16px var(--mono); color: var(--ink-3); background: var(--ground); padding-right: 6px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.bar.current .glabel, .bar:hover .glabel { background: var(--here); }
+.bar:not(.g-first) .glabel { display: none; }
+.bar.active-group .glabel { color: var(--ink); }
+.chords { display: flex; gap: 6px; margin-top: 2px; }
+.chord { flex: 1 1 0; min-width: 0; color: var(--ink-2); }
+.bar.active-group .chord { color: var(--ink); }
+.bar.current .chord { color: var(--ink-3); }
+.chord.now, .bar.current .chord.now { color: var(--ink); }
+.cname { display: inline-block; font-size: var(--fs-lead); font-weight: var(--w-strong); white-space: nowrap; line-height: 1.2; border-bottom: 2px solid transparent; }
+.chord.now .cname { font-weight: var(--w-strong); }
+.chord.next .cname { border-bottom: 1px dashed var(--ink-2); }
+.rn, .rnalt { display: block; font: var(--w-text) var(--fs-label)/16px var(--mono); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rnalt:empty { display: none; }
+.hide-rn .rn, .hide-rn .rnalt { visibility: hidden; }
+.lane-d { position: relative; height: 0; }
+.chart.mel-on .lane-d { height: 24px; margin-top: 6px; }
+.meln { position: absolute; height: 4px; background: var(--melody); transform: translateY(-50%); }
+.meldot { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--melody); transform: translate(-50%, -50%); }
+.bar:not(.current) .meln { opacity: .7; }
+.lane-e { display: flex; height: 8px; margin-top: auto; }
+.bt { flex: 1; position: relative; }
+.bt::before { content: ''; position: absolute; left: 0; bottom: 0; width: 1px; height: 4px; background: var(--line-strong); }
+.bt.on::after { content: ''; position: absolute; left: 0; right: 2px; bottom: 0; height: 4px; background: var(--now); }
+.chartfoot { margin-top: var(--s3); }
+@container (max-width: 130px) { .cname { font-size: var(--fs-body); } }
+
+/* one set of breakpoints for every page: 1100 and 700 */
+@media (max-width: 1099px) {
+  .stage { grid-template-columns: 200px minmax(0, 1fr); }
+  .stage .next { grid-column: 1 / -1; display: flex; gap: var(--s4); align-items: center; height: 52px; padding-top: 0; overflow: hidden; }
+  .bigcount { inset: auto 0 0 0; width: auto; height: 52px; font-size: var(--fs-next); }
+  .stage .next > * { margin: 0; }
+  .work { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .chartcol, .info { grid-column: 1; grid-row: auto; }
+  .info { position: static; max-height: none; overflow: visible; order: 2; padding-top: var(--s4); }
+}
+@media (max-width: 699px) {
+  /* only the stage stays in view; the controls scroll away */
+  .head, .head > #page { display: contents; }
+  .place, .ctl, .map { margin-left: var(--s4); margin-right: var(--s4); }
+  .ctl { align-items: flex-end; }
+  .ctl .set { flex-wrap: wrap; }
+  .stage { grid-template-columns: minmax(0, 1fr); row-gap: var(--s2); position: sticky; top: 0; z-index: 10; background: var(--ground); padding: var(--s2) var(--s4); border-bottom: 1px solid var(--line-strong); }
+  .nowcol { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2px var(--s2); }
+  .chart { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .crumb { font-size: var(--fs-body); }
+}
+/* zoomed in on the photo, a short window has no room to keep the banner in view */
+@media (max-height: 859px), (max-width: 699px) { .head:has(.zoomed), .stage:has(.zoomed) { position: static; } }

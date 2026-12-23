@@ -147,7 +147,7 @@ function crop(cv, contrast) {
   g.imageSmoothingQuality = 'high'; if (contrast) { if (g.filter === undefined) cv.style.filter = 'grayscale(1) contrast(1.9)'; else g.filter = 'grayscale(1) contrast(190%) brightness(111%)'; }
   g.drawImage(img, v0, y0, v1 - v0, h, 0, 0, cv.width, cv.height); g.filter = 'none';
   if (contrast || $('grid').getAttribute('aria-pressed') !== 'true') return;
-  const row = Math.floor((first - 1) / 4), s = z * d; g.lineWidth = d; g.font = `700 ${12 * d}px "Atkinson Hyperlegible Next", sans-serif`; g.textBaseline = 'middle'; g.strokeStyle = g.fillStyle = css('--melody');
+  const row = Math.floor((first - 1) / 4), s = z * d; g.lineWidth = d; g.font = `500 ${13 * d}px "IBM Plex Sans", "Jazz Hands Signs", sans-serif`; g.textBaseline = 'middle'; g.strokeStyle = g.fillStyle = css('--melody');
   ['A♭', 'F', 'D♭', 'B♭', 'G'].forEach((nm, i) => { g.beginPath(); for (let x = v0; x <= v1; x += 4) { const t = trace(row, x); g.lineTo((x - v0) * s, (t.top + i * t.sp - y0) * s); } g.stroke(); });
 }
 function drawPhoto() {

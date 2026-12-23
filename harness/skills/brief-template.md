@@ -1,6 +1,7 @@
 # Brief template (give each agent this, filled in)
 - **Role / tier / mode**:  (e.g. expert-musician / T2 sonnet / critique)
 - **Goal in one sentence**:
+- **Known lessons**: paste the output of `node harness/learn.mjs brief <area>`
 - **Read first**: CLAUDE.md, docs/HARNESS.md, <task-specific files>
 - **You own (may edit)**: <files>   **Read-only**: everything else
 - **Question(s) to answer / acceptance criteria**:
