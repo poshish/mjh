@@ -40,11 +40,15 @@ def signs(w): return {
     'flat': (0x266D, flat(w), 400), 'natural': (0x266E, natural(w), 410), 'sharp': (0x266F, sharp(w), 530), 'dflat': (0x1D12B, unary_union([flat(w), flat(w, 265)]), 660),
     'dsharp': (0x1D12A, cross(w * 1.15, r=165), 500), 'note': (0x266A, note(w), 560), 'check': (0x2713, line([(60, 330), (240, 130), (560, 600)], w * 1.1), 620), 'cross': (0x2715, cross(w), 500),
     'arrow': (0x2192, arrow(w), 830), 'larrow': (0x2190, affinity.scale(arrow(w), -1, 1, origin=(415, 349)), 830), 'updown': (0x21C5, updown(w), 640), 'left': (0x25C0, tri(True), 640), 'right': (0x25B6, tri(False), 640)}
+bearings = {}
 for weight, w in ((300, 52), (400, 78), (500, 100)):          # stem widths beside Plex Sans Light, Text and Medium
     S = signs(w); fb = FontBuilder(1000, isTTF=True); order = ['.notdef'] + list(S); fb.setupGlyphOrder(order); fb.setupCharacterMap({v[0]: k for k, v in S.items()})
     glyphs, met = {'.notdef': TTGlyphPen(None).glyph()}, {'.notdef': (500, 0)}
     for k, (_, shape, adv) in S.items():
-        pen = TTGlyphPen(None); shape = shape.simplify(0.8)
+        # the same air on both sides in every weight: a sign must never be wider than the room it asks for
+        air = 60 if k in ('arrow', 'larrow', 'updown', 'left', 'right') else 42
+        shape = affinity.translate(shape, air - shape.bounds[0]).simplify(0.8); adv = round(shape.bounds[2] + air); bearings[f'{k} {weight}'] = [round(shape.bounds[0]), round(adv - shape.bounds[2])]
+        pen = TTGlyphPen(None)
         for p in getattr(shape, 'geoms', [shape]):
             for ring, cw in [(p.exterior, True)] + [(i, False) for i in p.interiors]:
                 pts = [(round(x), round(y)) for x, y in ring.coords[:-1]]
@@ -60,3 +64,4 @@ import glob, json
 from fontTools.ttLib import TTFont
 cover = lambda pat: set().union(*[TTFont(f).getBestCmap() for f in glob.glob(os.path.join(HERE, pat))])
 json.dump(sorted(cover('ibm-plex-mono-latin-400*') & cover('ibm-plex-sans-latin-*') | cover('jazz-hands-signs-*')), open(os.path.join(HERE, 'coverage.json'), 'w'))
+json.dump(bearings, open(os.path.join(HERE, 'bearings.json'), 'w'))

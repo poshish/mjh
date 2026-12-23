@@ -20,7 +20,7 @@ export function setChordText(span, name) {
   span.textContent = '';
   const m = /^([A-G])([♭♯]*)(.*)$/.exec(name);
   if (!m) { span.textContent = name; return; }
-  h('span', 'cr', span, m[1]);
+  h('span', 'cr', span, m[1]).dataset.l = m[1];
   if (m[2]) h('span', 'ca', span, m[2]);
   if (m[3]) h('span', 'cq', span, m[3]);
 }

@@ -175,3 +175,30 @@ What went wrong, and what now stops it. Read by `node harness/learn.mjs`; how to
 - Rule: a message never covers what the hands need next.
 - Guard: app/tests/browser/run.mjs | during the count-in the first chord and its keys stay in view
 - Again: 0
+
+## Space is a decision
+- Area: design
+- Date: 2026-12-23
+- Caught by: owner
+- Happened: words sat 2 px from their line and from the button beside them, and ♭ in medium weight was wider than the space it reserved, so ♭7 and B♭ touched.
+- Rule: things are 2 apart (one control) or at least 8; a line keeps 5 to 7 from its word.
+- Guard: app/tests/browser/run.mjs | nothing crowds: in the banner two things are 2 apart (one control) or at least 8
+- Again: 0
+
+## Say it once
+- Area: design
+- Date: 2026-12-23
+- Caught by: owner
+- Happened: octaves were named above the keys, on the keys and in a sentence, and a caption line under the keys was empty most of the time.
+- Rule: one fact, one place; no reserved space that is usually empty.
+- Guard: app/tests/browser/run.mjs | the ruler names each octave once, with air above the line and above the keys
+- Again: 0
+
+## Every state is designed
+- Area: design
+- Date: 2026-12-23
+- Caught by: owner
+- Happened: a pressed key in another octave had grey letters on yellow stripes. Earlier reviews looked only at keys nobody was pressing.
+- Rule: review pressed, wrong, other octave, count-in and empty states, not only the calm one.
+- Guard: app/tests/browser/run.mjs | a right note in another octave is readable and points to its place; a wrong one is marked
+- Again: 0

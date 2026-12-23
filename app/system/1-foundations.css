@@ -32,12 +32,13 @@
   --w-light: 300; --w-text: 400; --w-strong: 500;      /* light: 38px and up. strong: names of things, and lettering on a colour */
   --fs-now: 64px; --fs-next: 38px; --fs-key: 26px;     /* read from the piano, hands busy, about 70 cm away */
   --fs-lead: 21px; --fs-body: 16px; --fs-label: 13px;  /* read from the chair, music stopped */
-  /* space: steps of 4 */
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 20px; --s5: 32px;
+  /* space says what belongs together: 2 pieces of one control, 8 related, 12 a label and its things, 20 separate groups, 32 columns */
+  --s0: 2px; --s1: 4px; --s2: 8px; --s3: 12px; --s4: 20px; --s5: 32px;
   --control: 40px;         /* height of anything you press */
-  --view-h: 176px;         /* height of the thing you look at, on every page */
+  --view-h: 164px;         /* height of the thing you look at, on every page */
   --corner: 2px;
   --mark: 3px;             /* the line: our one sign */
+  --dash: repeating-linear-gradient(90deg, var(--ink-2) 0 3px, transparent 3px 5px);   /* the same line, not yet: 3 on, 2 off, one pixel fine */
 }
 @media (max-width: 1099px) { :root { --fs-now: 50px; } }
 @media (max-width: 699px) { :root { --fs-now: 38px; --fs-next: 26px; --s4: 14px; } }

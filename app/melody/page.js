@@ -133,7 +133,7 @@ function layout() {
     if (!pts.length || pts[0][0] > 0) pts.unshift([0, left(b) + ((b - 1) % 4 ? 12 : 78)]); pts.push([1920, right(b)]);
     bars.push({ b, a: left(b), z: right(b), pts });
   }
-  const v0 = bars[0].a - 6, v1 = bars[span - 1].z + 6, fit = room / (v1 - v0), z = photoOK ? Math.min(fit, big ? 3 : 76 / c0.h) : Math.min(fit, 1.7);   // the photo is at most 76 px tall, so photo and staff fit the banner
+  const v0 = bars[0].a - 6, v1 = bars[span - 1].z + 6, fit = room / (v1 - v0), z = photoOK ? Math.min(fit, big ? 3 : 71 / c0.h) : Math.min(fit, 1.7);   // the photo is at most 71 px tall, so photo and staff fit the banner
   geo = { W, k, gut, first, span, bars, v0, v1, z, y0: c0.y, h: c0.h, X: (v) => gut + (v - v0) * z };
 }
 function inBar(B, t) { const p = B.pts; let i = 0; while (i < p.length - 2 && t >= p[i + 1][0]) i++; const [a, x] = p[i], [b, y] = p[i + 1]; return b === a ? x : x + (y - x) * (t - a) / (b - a); }
@@ -170,7 +170,8 @@ function sign(p, s, x, y) {
   if (s === '♯') { sv('path', { d: 'M-2.6 -14V15M2.6 -15V14' }, g); sv('path', { d: 'M-6.4 -3.2L6.4 -6.4M-6.4 6.4L6.4 3.2', 'stroke-width': 3.4 }, g); }
 }
 function drawStaff() {
-  const { k, bars } = geo, W = geo.W / k, gut = geo.gut / k, X = (v) => geo.X(v) / k, xl = X(geo.v0), xr = X(geo.v1), s = sv('svg', { viewBox: `0 0 ${W} ${HT}`, height: HT * k, role: 'group', 'aria-label': `Bars ${geo.first} to ${geo.first + geo.span - 1} as notes` });
+  const { k, bars } = geo, W = geo.W / k, gut = geo.gut / k, X = (v) => geo.X(v) / k, xl = X(geo.v0), xr = X(geo.v1), s = sv('svg', { viewBox: `0 ${k < 1 ? 12 : 0} ${W} ${HT - (k < 1 ? 12 : 0)}`, height: (HT - (k < 1 ? 12 : 0)) * k,   // the small staff drops the empty band above it
+    role: 'group', 'aria-label': `Bars ${geo.first} to ${geo.first + geo.span - 1} as notes` });
   const B0 = bars.find((q) => q.b === cur); sv('rect', { class: 'barhere', x: X(B0.a), y: 0, width: X(B0.z) - X(B0.a), height: HT }, s);
   for (let i = 0; i < 5; i++) sv('line', { x1: 0, x2: xr, y1: TOP + i * G, y2: TOP + i * G, class: 'staffline' }, s);
   bars.forEach((q, i) => { if (i || !photoOK) sv('line', { class: 'barline', x1: X(q.a), x2: X(q.a), y1: TOP, y2: TOP + 4 * G }, s); }); sv('line', { class: 'barline', x1: X(bars[bars.length - 1].z), x2: X(bars[bars.length - 1].z), y1: TOP, y2: TOP + 4 * G }, s);
@@ -207,7 +208,7 @@ function drawStaff() {
       const j = all.findIndex((e) => e.n === n), up = st >= MID, ty = y + (up ? -10 : 10), curve = (a, b, bad) => sv('path', { class: 'tie' + (bad ? ' broken' : ''), d: `M${a} ${ty}Q${(a + b) / 2} ${ty + (up ? -14 : 14)} ${b} ${ty}` }, s);
       if (n.tie) { const nx = all[j + 1]; curve(x + 5, nx && pos[nx.n.id] ? pos[nx.n.id].x - 5 : xr, !L.tieIsValid(all, j)); }
       if (j > 0 && all[j - 1].n.tie && !pos[all[j - 1].n.id]) curve(Math.max(xl, x - 40), x - 5, !L.tieIsValid(all, j - 1));
-      const t = sv('text', { x, y: HT - 6, 'text-anchor': 'middle' }, g); t.textContent = L.nameOf(n) + (asks ? '?' : ''); wire(g, n, q);
+      const t = sv('text', { x, y: HT - 6, 'text-anchor': 'middle' }, g); t.textContent = (k < 1 ? L.nameOf(n).replace(/\d$/, '') : L.nameOf(n)) + (asks ? '?' : ''); wire(g, n, q);
     });
     for (let i = 0; i < ns.length;) {                          // a bracket over each whole triplet
       if (!ns[i].tuplet) { i++; continue; } let j = i, sum = 0; while (j < ns.length && ns[j].tuplet) { sum += ns[j].dur; if (sum % 480 === 0 && j - i >= 2) break; j++; } j = Math.min(j, ns.length - 1); if (!ns[j].tuplet) j--;

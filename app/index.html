@@ -57,7 +57,7 @@
       <div class="slot">
         <div id="chordtonesgroup" class="lvl" role="group" aria-label="Chord tones level">
           <button id="levelprev" class="sq" aria-label="Previous level" title="Previous level"><svg class="ic"><use href="#i-left"/></svg></button>
-          <button id="levelface" class="face" aria-haspopup="true" aria-expanded="false" title="Choose a level (keys 1–9)"><span id="levelnum"></span><span id="levelname"></span></button>
+          <button id="levelface" class="face" aria-haspopup="true" aria-expanded="false" title="Choose a level (keys 1–9)"><span id="levelname"></span><span id="levelnum"></span></button>
           <button id="levelnext" class="sq" aria-label="Next level" title="Next level"><svg class="ic"><use href="#i-right"/></svg></button>
         </div>
         <select id="lhinterval" aria-label="Left-hand notes" hidden><option value="R">Root</option><option value="3">Root + 3rd</option><option value="5">Root + 5th</option><option value="7">Root + 7th</option></select>
@@ -148,7 +148,6 @@
     <p id="helprule" class="muted"></p>
   </div>
 
-  <div id="capfull" class="layer capfull" role="dialog" aria-label="About this level" hidden><p id="capfulltext"></p></div>
 
   <div class="stage">
     <div id="bigcount" class="bigcount" aria-hidden="true"></div>
@@ -160,18 +159,13 @@
     </div>
     <div class="keys-area view">
       <div id="kbd" class="kbd"></div>
-      <div class="stagefoot">
-        <div id="kedgeL" class="kedge-l"></div>
-        <p id="twohandstatus" role="status" aria-live="polite" hidden></p>
-        <div id="levelcap" class="levelcap" hidden><span id="capchip" class="stchip"></span><span id="capnote" class="note"></span><button id="capmore" class="bare more" aria-expanded="false" aria-controls="capfull">More</button></div>
-        <div id="kedgeR" class="kedge-r"></div>
-      </div>
     </div>
     <div class="next" id="nextbox" aria-hidden="true">
       <div class="nl1"><span class="label">Next</span><span id="nextrn" class="nrn"></span></div>
       <div id="nextname" class="chordname nname"></div>
       <div id="nextshape" class="nshape"></div>
     </div>
+    <div class="stagemsg"><div id="kedgeL"></div><div id="kedgeR"></div><p id="twohandstatus" role="status" aria-live="polite" hidden></p></div>
   </div>
 
   <div class="map"><div id="zmap" class="zmap"></div><div id="zflash" class="zflash"></div></div>
@@ -186,6 +180,7 @@
     <aside class="info" aria-label="About this chord">
       <section class="section" aria-labelledby="ih-now"><h2 id="ih-now" class="label">Now</h2>
         <div id="infonow" class="infonow"></div><p id="infochange" class="infochange" hidden></p></section>
+      <section class="section" id="levelsec" aria-labelledby="ih-lvl"><h2 id="ih-lvl" class="label">This level</h2><p id="levelwhy"></p><p id="levelnote" class="ifall"><span id="capchip" class="stchip"></span> <span id="capnote"></span></p></section>
       <section class="section" aria-labelledby="ih-mel"><h2 id="ih-mel" class="label">Melody in this bar</h2>
         <p id="barmelody" class="barmelody"></p><a id="learnbar" class="link row" href="melody/index.html"></a></section>
       <section class="section" aria-labelledby="ih-centers"><h2 id="ih-centers" class="label">Key centers</h2><ol id="ribbon" class="ribbon"></ol></section>

@@ -3,26 +3,33 @@
      5 map (where in the tune)  6 chart on the left, detail on the right.
    A new feature goes into one of these six. It never adds a seventh. */
 .head { position: sticky; top: 0; z-index: 10; background: var(--ground); padding: 0 var(--s4); border-bottom: 1px solid var(--line-strong); }
-.place { display: flex; flex-wrap: wrap; gap: 0 var(--s4); justify-content: space-between; align-items: center; min-height: 38px; }
+.place { display: flex; flex-wrap: wrap; gap: 0 var(--s4); justify-content: space-between; align-items: center; min-height: 36px; margin-bottom: var(--s1); }
 .crumb { font-size: var(--fs-lead); color: var(--ink-3); }
 .crumb i { font-style: normal; margin: 0 2px; }
 .crumb b { color: var(--ink); }
 .place nav { display: flex; margin-right: calc(-1 * var(--s2)); }
-.ctl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s4); margin-bottom: var(--s1); }
-.ctl .set { display: flex; align-items: center; gap: 2px; min-width: 0; }
-.ctl .set > .label { margin-right: var(--s2); }
+.ctl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-bottom: var(--s2); }
+.ctl .set { display: flex; align-items: center; gap: var(--s0); min-width: 0; }
+.ctl .set > .label { margin-right: 10px; }   /* with the 2 between pieces: 12 */
+.ctl .set > .choice { margin-left: calc(-1 * var(--s2)); }   /* the first word, not its padding, lines up */
+.ctl .set > .muted { margin: 0 6px; } .ctl .set > .muted:empty { display: none; }
 .ctl .push { margin-left: auto; }
-.stage { display: grid; grid-template-columns: 250px minmax(0, 1fr) 210px; column-gap: var(--s4); align-items: start; padding: var(--s2) 0 var(--s1); position: relative; }
+.stage { display: grid; grid-template-columns: 250px minmax(0, 1fr) 210px; column-gap: var(--s4); align-items: start; padding: var(--s2) 0 var(--s3); position: relative; }
 /* the thing you look at has one height on every page, so the banner is as tall on Melody as on Practice and the chart always starts at the same line */
 .view { height: var(--view-h); min-width: 0; overflow: hidden; }
 .view.zoomed { height: auto; }
-.nowcol { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.nowcol { min-width: 0; display: flex; flex-direction: column; gap: var(--s2); }
 .nowcol .chordname { font-size: var(--fs-now); min-height: 1em; }
 .nowcol .where { font-size: var(--fs-lead); line-height: 26px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nowcol .where b { color: var(--ink); }
 .beatrow { display: flex; align-items: center; gap: var(--s2); font: var(--w-text) var(--fs-label)/1 var(--mono); color: var(--ink-3); }
+/* fixed places inside the stage: chord, what you look at, next */
+.nowcol { grid-column: 1; grid-row: 1; } .view { grid-column: 2; grid-row: 1; } .stage .next { grid-column: 3; grid-row: 1; }
 /* next: dashed always means "not yet" */
-.stage .next { border-top: 2px dashed var(--ink-3); padding-top: 6px; min-width: 0; }
+.stage .next { background: var(--dash) 0 0 / 100% 1px no-repeat; padding-top: var(--s2); min-width: 0; }
+.next .nname { margin: var(--s1) 0 var(--s2); }
+/* something needs saying about the keys: under the next chord, where there is always room, so nothing below moves */
+.stagemsg { grid-column: 3; grid-row: 1; align-self: end; font: var(--w-text) var(--fs-label)/16px var(--text); color: var(--ink); display: grid; gap: var(--s1); }
 .stage .next.none { opacity: .5; }
 .nl1 { display: flex; align-items: baseline; gap: var(--s2); }
 .nname { font-size: var(--fs-next); font-weight: var(--w-text); }   /* its small part is 24px: too small for light */
@@ -43,7 +50,7 @@
 main { padding: 0 var(--s4) 60px; }
 .work { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s5); align-items: start; }
 .chartcol { min-width: 0; grid-column: 1; grid-row: 1; }
-.info { grid-column: 2; grid-row: 1; padding-top: var(--s3); position: sticky; top: var(--sticky-h, 300px); max-height: calc(100vh - var(--sticky-h, 300px)); overflow: auto; }
+.info { grid-column: 2; grid-row: 1; padding-top: 10px; position: sticky; top: var(--sticky-h, 300px); max-height: calc(100vh - var(--sticky-h, 300px)); overflow: auto; }
 .info .section:first-child { border-top: 0; padding-top: 0; }
 
 /* chart: 36 bars, four to a line, like the printed page. Fixed lanes, one job each */
@@ -73,9 +80,9 @@ main { padding: 0 var(--s4) 60px; }
 .bar.active-group .chord { color: var(--ink); }
 .bar.current .chord { color: var(--ink-3); }
 .chord.now, .bar.current .chord.now { color: var(--ink); }
-.cname { display: inline-block; font-size: var(--fs-lead); font-weight: var(--w-strong); white-space: nowrap; line-height: 1.2; border-bottom: 2px solid transparent; }
+.cname { display: inline-block; font-size: var(--fs-lead); font-weight: var(--w-strong); white-space: nowrap; line-height: 1.2; padding-bottom: 2px; }
 .chord.now .cname { font-weight: var(--w-strong); }
-.chord.next .cname { border-bottom: 1px dashed var(--ink-2); }
+.chord.next .cname { background: var(--dash) 0 100% / 100% 1px no-repeat; }
 .rn, .rnalt { display: block; font: var(--w-text) var(--fs-label)/16px var(--mono); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rnalt:empty { display: none; }
 .hide-rn .rn, .hide-rn .rnalt { visibility: hidden; }
@@ -93,10 +100,11 @@ main { padding: 0 var(--s4) 60px; }
 
 /* one set of breakpoints for every page: 1100 and 700 */
 @media (max-width: 1099px) {
-  .stage { grid-template-columns: 200px minmax(0, 1fr); }
-  .stage .next { grid-column: 1 / -1; display: flex; gap: var(--s4); align-items: center; height: 52px; padding-top: 0; overflow: hidden; }
+  .stage { grid-template-columns: 200px minmax(0, 1fr); row-gap: var(--s3); padding-bottom: 0; }
+  .stage .next { grid-column: 1 / -1; grid-row: 2; display: flex; gap: var(--s4); align-items: center; height: 52px; padding-top: 0; overflow: hidden; }
   .bigcount { inset: auto 0 0 0; width: auto; height: 52px; font-size: var(--fs-next); }
-  .stage .next > * { margin: 0; }
+  .stage .next > *, .next .nname { margin: 0; }
+  .stagemsg { grid-column: 1 / -1; grid-row: 2; align-self: center; justify-self: end; max-width: 55%; text-align: right; } .stage:has(.stagemsg .say) .nshape { display: none; }
   .work { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .chartcol, .info { grid-column: 1; grid-row: auto; }
   .info { position: static; max-height: none; overflow: visible; order: 2; padding-top: var(--s4); }
@@ -111,6 +119,7 @@ main { padding: 0 var(--s4) 60px; }
   .nowcol { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2px var(--s2); }
   .chart { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .crumb { font-size: var(--fs-body); }
+  .view { grid-column: 1; grid-row: 2; } .stage .next, .stagemsg { grid-row: 3; }
 }
 /* zoomed in on the photo, a short window has no room to keep the banner in view */
 @media (max-height: 859px), (max-width: 699px) { .head:has(.zoomed), .stage:has(.zoomed) { position: static; } }

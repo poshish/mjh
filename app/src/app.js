@@ -317,7 +317,7 @@ function render() {
   keyboard.setRange(sliderRange(S.refaceSlider).low); // same shared slider in both modes
   keyboard.update({ now: handShape, next: nextShape, pressed: S.pressed, melody: hands ? hands.rh : mel, exactOctave: S.twoHand || S.exactOctave, twoHand: S.twoHand });
   // One short line: where the melody comes from, and anything unusual about this chord's notes.
-  const hs = $('twohandstatus'); hs.hidden = !hands;
+  const hs = $('twohandstatus'); hs.hidden = true;
   if (hands) {
     const reach = leftHandReachability(hands.lh, S.refaceSlider);
     const offRh = hands.rh.filter((n) => n.midi < reach.low || n.midi > reach.high);
@@ -329,14 +329,14 @@ function render() {
     if (!S.melodyOn) flags.push('melody off');
     const sliderText = `${S.refaceSlider > 0 ? '+' : ''}${S.refaceSlider}`;
     const handText = (reach.playable ? '' : `Not on your keyboard at octave slider ${sliderText}: ${reach.outside.map((n) => midiName(n.midi)).join(', ')}. Set the slider to 0. `)
-      + [S.melodyOn ? hands.source : null, ...flags].filter(Boolean).join(' · ');
+      + flags.join(' · ');
     if (hs.textContent !== handText) hs.textContent = handText;
-    hs.classList.toggle('unreachable', !reach.playable);
+    hs.hidden = !handText; hs.className = 'say' + (reach.playable ? '' : ' unreachable');
   }
   // 2026-12-21: hide the whole Chord-tones mode group (not just disable its buttons) when LH
   // position mode is on, so the two modes read as a switch between named modes rather than one
   // control set that sometimes goes grey - see docs/HANDOVER.md's 2026-12-21 addendum.
-  $('chordtonesgroup').hidden = S.twoHand; $('lhinterval').hidden = !S.twoHand; $('levelcap').hidden = S.twoHand || !noteText(curLevel());
+  $('chordtonesgroup').hidden = S.twoHand; $('lhinterval').hidden = !S.twoHand; $('levelsec').hidden = S.twoHand;
   $('modetones').setAttribute('aria-pressed', String(!S.twoHand)); $('modelow').setAttribute('aria-pressed', String(S.twoHand));
   for (const id of ['levelface', 'levelprev', 'levelnext']) $(id).disabled = S.twoHand;
   const nextEv = nextInfo(plan, beat)?.ev ?? null;
@@ -631,21 +631,12 @@ $('melodypill').addEventListener('click', () => {
 });
 function paintLevel() {
   const l = curLevel(), i = levelIndex();
-  $('levelnum').textContent = `${i + 1}/${LV.length}`;
+  $('levelnum').textContent = `${i + 1} of ${LV.length} · ${l.status}`; $('levelnum').className = 'st-' + l.status;
   $('levelname').textContent = levelName(l);
   const why = safeText(l.why, l), note = noteText(l);
   $('levelface').setAttribute('aria-label', `Level ${i + 1} of ${LV.length}: ${levelName(l)}, ${l.status}. Choose a level.`);
   $('levelface').title = why;
-  // caption: the level's note is on screen for ANY level that has one (always in full for experimental levels)
-  const cap = $('levelcap'), exp = l.status === 'experimental';
-  cap.hidden = !note; cap.dataset.full = exp ? '1' : '';
-  chip($('capchip'), l.status);
-  $('capnote').textContent = note;
-  $('capmore').hidden = exp; $('capmore').setAttribute('aria-expanded', 'false');
-  $('capfull').hidden = true;
-  $('capfulltext').textContent = [why, note].filter(Boolean).join(' ');
-  document.body.classList.toggle('cap', !cap.hidden);
-  document.body.classList.toggle('exp', exp && !cap.hidden);
+  $('levelwhy').textContent = why; chip($('capchip'), l.status); $('capnote').textContent = note;   // what it trains, and how sure we are, in the detail column
   // menu
   const m = $('levelmenu'); m.textContent = '';
   LV.forEach((lv, k) => {
@@ -662,7 +653,6 @@ function paintLevel() {
     m.append(b);
   });
 }
-$('capmore').addEventListener('click', () => { const o = $('capfull').hidden; $('capfull').hidden = !o; $('capmore').setAttribute('aria-expanded', String(o)); closePops('capfull'); });
 $('levelprev').addEventListener('click', () => setLevel(levelIndex() - 1));
 $('levelnext').addEventListener('click', () => setLevel(levelIndex() + 1));
 
@@ -763,10 +753,9 @@ const POPS = [['morebtn', 'settings'], ['helpbtn', 'help'], ['levelface', 'level
 let opener = null;
 function closePops(except, returnFocus) {
   for (const [b, p] of POPS) { if (p === except) continue; $(p).hidden = true; $(b).setAttribute('aria-expanded', 'false'); }
-  if (except !== 'capfull') { $('capfull').hidden = true; $('capmore').setAttribute('aria-expanded', 'false'); }
   if (returnFocus && opener && !except) { opener.focus(); opener = null; }
 }
-const anyPop = () => POPS.some(([, p]) => !$(p).hidden) || !$('capfull').hidden;
+const anyPop = () => POPS.some(([, p]) => !$(p).hidden);
 function togglePop(id) {
   const [b] = POPS.find(([, p]) => p === id);
   const open = $(id).hidden;
@@ -782,7 +771,7 @@ function togglePop(id) {
 for (const [b, p] of POPS) $(b).addEventListener('click', () => togglePop(p));
 document.addEventListener('pointerdown', (e) => {
   if (!anyPop()) return;
-  if (e.target.closest('.layer') || e.target.closest('#capmore') || POPS.some(([b]) => e.target.closest('#' + b))) return;
+  if (e.target.closest('.layer') || POPS.some(([b]) => e.target.closest('#' + b))) return;
   closePops();
 });
 
@@ -809,14 +798,14 @@ function paintLegend() {
   paintMatchRule();
   for (const host of [$('helplegend')]) {
     host.textContent = '';
-    const items = LEGEND.concat(hasMelody() ? [['M', '♪ melody']] : []).concat(host === $('helplegend') ? [['oct', 'right note, other octave ⇅']] : []);
+    const items = LEGEND.concat(hasMelody() ? [['M', '♪ melody']] : []).concat(host === $('helplegend') ? [['oct', 'right note, other octave'], ['next', 'next chord']] : []);
     for (const [role, text] of items) {
       const it = document.createElement('span'); it.className = 'lg lg-' + role;
       const sw = document.createElement('i'); sw.className = 'sw'; it.append(sw, document.createTextNode(text)); host.append(it);
     }
   }
-  $('helpnote').textContent = 'Every coloured key also carries its interval and note name. Root = small square on top.' + (hasMelody() ? ' Pink = the melody note; when it is also a chord note, the pink part is at the front of the key.' : '')
-    + ' Dashed double outline = next chord. Dot = you are pressing it. ✕ = a note that is not in the shape. ⇅ amber = a note of the shape, but in another octave (counts as right unless Exact octave is on). Hatched teal key = the right note in another octave. A chip beside the keyboard = a note outside the selected 37-key range. Bold C4 is middle C.';
+  $('helpnote').textContent = 'Chord colour rises from the front of the key, with its number and name.' + (hasMelody() ? ' Melody falls from the back in pink, with a ♪. A key they share shows both.' : '')
+    + ' A dashed key belongs to the next chord. A dot: you are pressing it. A red key with ✕: not in this chord. An empty key in its colour, with an arrow: the right note in another octave; the arrow points to where it is shown. It counts, unless Exact octave is on. Notes outside your 37 keys are named beside the keyboard.';
 }
 
 let lastInput = 'kbd';
@@ -824,7 +813,7 @@ document.addEventListener('pointerdown', () => { lastInput = 'ptr'; }, true);
 window.addEventListener('keydown', () => { lastInput = 'kbd'; }, true);
 // mouse users: don't leave focus on a control, so Space means play/pause. Keyboard activation keeps focus.
 document.addEventListener('click', (e) => {
-  const b = e.target.closest?.('button'); if (b && e.detail > 0 && !b.closest('.layer') && b.id !== 'capmore') b.blur();
+  const b = e.target.closest?.('button'); if (b && e.detail > 0 && !b.closest('.layer')) b.blur();
 });
 document.addEventListener('change', (e) => {
   const t = e.target; if (lastInput === 'ptr' && (t.tagName === 'SELECT' || t.type === 'range') && !t.closest('.layer')) t.blur();

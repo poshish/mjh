@@ -2,18 +2,16 @@
 // (C2-C5, the Reface's factory octave-slider position) and moves as a whole 37-key block via
 // setRange() whenever the app's shared Reface-slider state changes - in both ordinary and
 // two-hand mode (see app.js). It is never re-windowed to a size other than 37 keys.
-// Three octave bands (C3 | C4 | C5) are separated and labelled; the band that holds the current chord's lowest note is the
-// "target octave" (tinted, bracketed, with text). Notes outside 48-84 are never dropped: they become edge chips at the
-// left/right edge (arrow, count, note name). Colour is never the only cue: every active key carries its interval label
-// and note name; root has a square, melody a ♪ on pink, next a dashed double outline, pressed a dot, a wrong note a cross badge,
-// a chord tone in another octave an amber key with an up/down arrow badge.
+// A ruler above the keys names the octaves once; those the chord uses are bright, with the line under them. Notes outside the keys are never dropped: they are
+// said in words beside it. Colour is never the only cue: a chord key carries its number and name, melody a ♪, a pressed key a dot, a wrong one a ✕;
+// a chord tone in another octave is an empty key in its colour's line with an arrow towards the key that is shown.
 import { noteName, midiName } from './theory.js';
 import { matchState } from './match.js';
 
 export const KB_LOW = 36, KB_HIGH = 72;
 const BLACK = new Set([1, 3, 6, 8, 10]);
 const NS = 'http://www.w3.org/2000/svg';
-const STRIP = 20;               // octave-band label strip above the keys
+const STRIP = 26;               // the octave ruler above the keys: words, 7 of air, the line, 4 of air
 const el = (tag, attrs = {}, parent) => {
   const e = document.createElementNS(NS, tag);
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
@@ -84,15 +82,7 @@ export class Keyboard {
     const RAILS = 0;
     this.metrics = { ww, bw, H, BH, whites: whites.length };
     this.svg = el('svg', { viewBox: `0 0 ${cw} ${STRIP + H + RAILS}`, width: cw, height: STRIP + H + RAILS, class: 'kbd-svg', role: 'img', 'aria-label': `Piano keyboard, C${octOf(this.low)} to C${octOf(this.high)}` }, this.container);
-    // hatched fills for "right note, other octave": a pattern per role colour (never a solid fill, so it can
-    // never be mistaken for the role itself). Colours come from CSS custom properties, not hardcoded hex
-    // (docs/v3/PLAN.md finding (d)) - the two rects are styled by class, the pattern only sets geometry.
     const defs = el('defs', {}, this.svg);
-    for (const role of ['R', '3', '5', '7', '9', '13', 'M']) {
-      const pt = el('pattern', { id: 'h-' + role, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
-      el('rect', { class: 'hatchA role-' + role, width: 6, height: 6 }, pt);
-      el('rect', { class: 'hatchB role-' + role, width: 3, height: 6 }, pt);
-    }
     // colour rises from the front of the key for the chord and falls from the back for the melody (classes set the colour)
     for (const role of ['R', '3', '5', '7', '9', '13', 'M']) {
       const up = role !== 'M', gr = el('linearGradient', { id: 'f-' + role, class: 'fade role-' + role, x1: 0, x2: 0, y1: up ? 1 : 0, y2: up ? 0 : 1 }, defs);
@@ -103,17 +93,11 @@ export class Keyboard {
     const strip = el('g', { class: 'bandstrip' }, this.svg);
     const bandW = 7 * ww;
     [low, low + 12, low + 24].forEach((m, i) => {
-      const x = i * bandW;
-      const bg = el('rect', { class: 'bandbg', x, y: 0, width: bandW, height: STRIP }, strip);
-      const t = el('text', { class: 'bandlab', x: x + 7, y: 14, 'font-size': 13 }, strip); t.textContent = 'C' + octOf(m) + (m === 60 ? ' (middle C)' : '');
-      // the hint ("play in octave...") sits after the label text, whatever its measured width is (not a guessed
-      // pixel offset) - avoids the two colliding when the font or its letterforms change (QA defect V-4).
-      const labelEnd = t.getBBox().x + t.getBBox().width;
-      const hint = el('text', { class: 'bandhint', x: labelEnd + 10, y: 14, 'font-size': 13 }, strip);
-      const bar = el('rect', { class: 'bandbar', x, y: STRIP - 3, width: bandW, height: 3 }, strip);
-      this.bands.push({ oct: octOf(m), bg, hint, bar, bandW });
+      const x = i * bandW, lab = el('text', { class: 'bandlab', x, y: 12, 'font-size': 13 }, strip); lab.textContent = 'C' + octOf(m) + (m === 60 ? ' middle C' : '');
+      const bar = el('rect', { class: 'bandbar', x, y: 19, width: bandW - 8, height: 3 }, strip);
+      this.bands.push({ oct: octOf(m), lab, bar });
     });
-    el('rect', { class: 'bandbg', x: 3 * bandW, y: 0, width: ww, height: STRIP }, strip);
+    el('text', { class: 'bandlab', x: cw, y: 12, 'text-anchor': 'end', 'font-size': 13 }, strip).textContent = 'C' + octOf(high);
     const keysG = el('g', { transform: `translate(0 ${STRIP})` }, this.svg);
     const wgi = el('g', {}, keysG), bgi = el('g', {}, keysG);
     this.keys = new Map();
@@ -133,27 +117,14 @@ export class Keyboard {
       const t2 = el('text', { class: 'nm', x: cx, y: nameY, 'text-anchor': 'middle', 'font-size': black ? Math.min(14, w * 0.5) : fsName }, g);
       const mn = el('text', { class: 'melnote', x: backX, y: 19, 'text-anchor': 'middle', 'font-size': Math.min(fsName + 2, (w - l - rr) * 0.95) }, g); mn.textContent = '♪';
       el('circle', { class: 'dot', cx, cy: dotY, r: black ? 4 : 5 }, g);
-      const br = Math.min(10, w / 2 - 1), by = black ? 15 : 17;
-      for (const [cn, glyph] of [['xbadge', '✕'], ['obadge', '⇅']]) {
-        const b = el('g', { class: cn }, g);
-        el('rect', { x: cx - br, y: by - br, width: br * 2, height: br * 2 }, b);
-        const bt = el('text', { x: cx, y: by + 5, 'text-anchor': 'middle', 'font-size': Math.min(16, br * 1.6) }, b); bt.textContent = glyph;
-      }
-      if (m % 12 === 0) {
-        const o = el('text', { class: 'oct' + (m === 60 ? ' mid' : ''), x: cx, y: h - 4, 'text-anchor': 'middle', 'font-size': 13 }, g);
-        o.textContent = 'C' + octOf(m);
-        if (m === 60) el('rect', { class: 'octbar', x: cx - 10, y: h - 3, width: 20, height: 2 }, g);
-      }
-      this.keys.set(m, { g, t1, t2, mn, black, w, fit });
+      const mk2 = el('text', { class: 'mark', x: backX, y: 19, 'text-anchor': 'middle', 'font-size': Math.min(fsName + 2, (w - l - rr) * 0.95) }, g);   // the arrow
+      this.keys.set(m, { g, t1, t2, mn, mark: mk2, black, w, fit });
     };
     whites.forEach((m, i) => mk(m, false, i * ww));
     for (let m = low; m <= high; m++) if (BLACK.has(m % 12)) {
       const li = whites.indexOf(m - 1);
       if (li >= 0) mk(m, true, (li + 1) * ww - bw / 2 - 0.5);
     }
-    // target-octave tint (moved by apply) and the visible octave dividers
-    this.tintEls = [0, 1, 2].map((i) => el('rect', { class: 'octtint', x: i * bandW, y: STRIP, width: bandW, height: H, display: 'none' }, this.svg));
-    for (let i = 1; i <= 3; i++) el('line', { class: 'octdiv', x1: i * bandW, x2: i * bandW, y1: 0, y2: STRIP + H }, this.svg);
     if (!this.edgeL) { this.edgeL = document.createElement('div'); this.edgeL.className = 'kedge-l'; this.container.after(this.edgeL); }
     if (!this.edgeR) { this.edgeR = document.createElement('div'); this.edgeR.className = 'kedge-r'; this.container.after(this.edgeR); }
     return true;
@@ -207,26 +178,23 @@ export class Keyboard {
     const pcRole = new Map();
     for (const n of [...now, ...melody]) { const pc = ((n.midi % 12) + 12) % 12; if (!pcRole.has(pc)) pcRole.set(pc, n.role === 'M' ? 'M' : n.role); }
     const { perKey } = matchState(targets, pressed, { exactOctave });
+    const mod12 = (m) => ((m % 12) + 12) % 12, shown = new Map([...now, ...melody].map((n) => [n.midi, noteName(n.display ?? n.name ?? null) || midiName(n.midi).replace(/\d+$/, '')])), far = [];
     for (const [m, st] of perKey) {
+      const to = st === 'octave' ? targets.filter((t) => mod12(t) === mod12(m)).sort((p, q) => Math.abs(p - m) - Math.abs(q - m))[0] : null;
+      if (to !== null && to !== undefined && m >= this.low && m <= this.high) far.push([shown.get(to), (to - m) / 12]);
       const k = this.keys.get(m); if (!k) continue;
       if (st === 'right') k.g.classList.add('pressed');
-      else if (st === 'octave') { k.g.classList.add('octave'); const role = pcRole.get(((m % 12) + 12) % 12); if (role) k.g.classList.add('role-' + role); }
-      else k.g.classList.add('wrong');
+      else if (st === 'octave') {
+        k.g.classList.remove('next'); k.g.classList.add('octave'); const role = pcRole.get(mod12(m)); if (role) k.g.classList.add('role-' + role);
+        k.t1.textContent = shown.get(to); k.t1.setAttribute('font-size', Math.min(k.fit, (k.w - 4) / (0.62 * k.t1.textContent.length))); k.mark.textContent = to > m ? '→' : '←'; k.g.parentNode.append(k.g);
+      } else { k.g.classList.remove('next'); k.g.classList.add('wrong'); k.t1.textContent = '✕'; k.t1.setAttribute('font-size', k.fit); k.t2.textContent = ''; }   // at the front, where no other key covers it
     }
+    this.far = far;
 
     // target octave: band of the lowest in-range note of the chord
     this.target = targetOctave(now.map((n) => n.midi), this.low, this.high);
-    // every band that holds a target note is tinted; the lowest one carries the text ("play in octaves C3-C5" for a wide voicing)
     this.bandsUsed = targetBands(now.map((n) => n.midi), this.low, this.high);
-    const lo = this.bandsUsed[0], hi = this.bandsUsed[this.bandsUsed.length - 1], roomy = this.metrics.ww * 7 >= 205;
-    for (const b of this.bands) {
-      b.bg.classList.toggle('tgt', this.bandsUsed.includes(b.oct)); b.bar.classList.toggle('tgt', this.bandsUsed.includes(b.oct));
-      b.hint.textContent = '';
-      if (b.oct === lo) {
-        b.hint.textContent = lo === hi ? (roomy ? `play in octave C${lo}` : 'play here') : (roomy ? `play in octaves C${lo}–C${hi}` : `play C${lo}–C${hi}`);
-      }
-    }
-    this.tintEls.forEach((t, i) => { const o = octOf(this.low) + i, on = this.bandsUsed.includes(o); t.setAttribute('display', on ? 'block' : 'none'); t.classList.toggle('low', o === lo); });
+    for (const b of this.bands) for (const e of [b.lab, b.bar]) e.classList.toggle('tgt', this.bandsUsed.includes(b.oct));
 
     // edge chips: target or pressed notes outside the keyboard are never dropped
     const tgtOut = edgeOf(targets, this.low, this.high);
@@ -247,7 +215,7 @@ export class Keyboard {
     const spelled = new Map([...now, ...melody].filter((n) => n.name || n.display).map((n) => [n.midi, noteName(n.display ?? n.name) + octOf(n.midi)]));
     const nm = (m) => spelled.get(m) ?? midiName(m);
     this.edgeL.textContent = ''; this.edgeR.textContent = '';
-    const mkchip = (host, cls, text) => { const c = document.createElement('span'); c.className = 'echip ' + cls; c.textContent = text; host.append(c); return c; };
+    const mkchip = (host, cls, text) => { const c = document.createElement('span'); c.className = 'echip say ' + cls; c.textContent = text; host.append(c); return c; };
     const chip = (host, below, list, who) => {
       if (!list.length) return;
       const far = below ? list[0] : list[list.length - 1];   // lowest below, highest above
@@ -257,12 +225,10 @@ export class Keyboard {
       if (who === 'target') { txt = `${n} ${word}: ${nm(far)} · play in octave ${o}`; cls = 'target'; }
       else if (bad) { txt = `✕ ${nm(far)} not in this shape (off keyboard)`; cls = 'pressed bad'; }
       else { txt = `played ${nm(far)}: off keyboard, counts`; cls = 'pressed neutral'; }
-      mkchip(host, cls, below ? `◀ ${txt}` : `${txt} ▶`);
+      mkchip(host, cls, below ? `← ${txt}` : `${txt} →`);
     };
     chip(this.edgeL, true, tgtOut.below, 'target'); chip(this.edgeL, true, prsOut.below, 'pressed');
     chip(this.edgeR, false, tgtOut.above, 'target'); chip(this.edgeR, false, prsOut.above, 'pressed');
-    // in-range chord tone in another octave: say what the amber hatching means
-    const amber = [...perKey].some(([m, st]) => st === 'octave' && m >= this.low && m <= this.high);
-    if (amber) mkchip(this.edgeL, 'pressed oct', '⇅ right note, other octave');
+    if (this.far.length) { const [name, by] = this.far[0], n = Math.abs(by); mkchip(this.edgeL, 'pressed', `${name} counts. It is shown ${n === 1 ? 'an octave' : n + ' octaves'} ${by > 0 ? 'higher' : 'lower'}.`); }
   }
 }
